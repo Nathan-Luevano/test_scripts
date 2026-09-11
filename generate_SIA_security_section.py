@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 try:
     import yaml
@@ -257,7 +257,7 @@ def joined(values: list[str]) -> str:
 class MergingAliasLoader(yaml.SafeLoader):
     """Load the alias file without silently losing repeated app names."""
 
-    repeated_names: list[str] = []
+    repeated_names: ClassVar[list[str]] = []
 
 
 def merge_yaml_mappings(loader, node, deep=False):
@@ -363,7 +363,7 @@ class Adapter:
 
 class NessusAdapter(Adapter):
     scanner = Scanner.NESSUS
-    signatures = (frozenset({"application", "severity", "vulnerability name", "age on network"}),)
+    signatures = (frozenset({"application", "severity", "vulnerability name"}),)
     required = frozenset({"application", "severity", "vulnerability name"})
 
     def parse(self, rows):
@@ -388,7 +388,7 @@ class NessusAdapter(Adapter):
 
 class InvictiAdapter(Adapter):
     scanner = Scanner.INVICTI
-    signatures = (frozenset({"application", "websitename", "title", "vuln_age"}),)
+    signatures = (frozenset({"application", "websitename", "title", "severity"}),)
     required = frozenset({"application", "websitename", "title", "severity"})
 
     def parse(self, rows):
@@ -565,7 +565,10 @@ def choose_folder_with_dialog() -> Path | None:
 def imported_filename(scanner: Scanner, source: Path) -> str:
     """Give a downloaded CSV a clean name based on its scanner and date."""
     scanner_name = slug(scanner.value).lower()
-    timestamp = datetime.fromtimestamp(source.stat().st_mtime).strftime("%Y-%m-%d_%H%M%S")
+    timestamp = datetime.fromtimestamp(
+        source.stat().st_mtime,
+        timezone.utc,
+    ).strftime("%Y-%m-%d_%H%M%S")
     return f"{scanner_name}_{timestamp}.csv"
 
 
@@ -635,10 +638,14 @@ def group_findings(findings: list[Finding]) -> list[FindingGroup]:
     ))
 
 
-def dry_run_preview(findings: list[Finding]) -> str:
+def dry_run_preview(findings: list[Finding], loaded_scanners: set[Scanner]) -> str:
     counts = Counter(finding.scanner.value for finding in findings)
     lines = ["SIA dry-run preview", f"Findings: {len(findings)}", "Scanners:"]
-    lines.extend(f"  {name}: {count}" for name, count in sorted(counts.items()))
+    lines.extend(
+        f"  {scanner.value}: {counts.get(scanner.value, 0)}"
+        for scanner in Scanner
+        if scanner in loaded_scanners
+    )
     lines.append("Groups:")
     lines.extend(
         f"  {g.scanner.value} | {g.timeframe.value} | {g.responsibility} | {g.severity} | {g.name} | {g.count}"
@@ -787,19 +794,31 @@ def scanner_intro(scanner: Scanner, findings: list[Finding], application: str) -
     )
 
 
-def add_scanner_summaries(document, findings: list[Finding], application: str) -> None:
+def add_scanner_summaries(
+    document,
+    findings: list[Finding],
+    application: str,
+    loaded_scanners: set[Scanner],
+) -> None:
     cursor = find_heading(document, "Security Tool Vulnerability Summaries")
     if cursor is None:
         raise SIAError("Template is missing the 'Security Tool Vulnerability Summaries' heading.")
     all_groups = group_findings(findings)
     for scanner in Scanner:
         scanner_findings = [finding for finding in findings if finding.scanner is scanner]
-        if not scanner_findings:
+        if scanner not in loaded_scanners:
             continue
         cursor = insert_after(cursor)
         run = cursor.add_run(SCANNER_HEADINGS[scanner])
         run.bold = run.underline = True
-        cursor = insert_after(cursor, scanner_intro(scanner, scanner_findings, application))
+        if scanner_findings:
+            intro = scanner_intro(scanner, scanner_findings, application)
+        else:
+            intro = (
+                f"The selected {scanner.value} export contained no findings "
+                f"mapped to {application}."
+            )
+        cursor = insert_after(cursor, intro)
         cursor = insert_after(cursor, "For detailed information, see the ")
         add_hyperlink(cursor, f"{scanner.value} vulnerability dashboard", DASHBOARDS[scanner])
         cursor.add_run(".")
@@ -833,7 +852,13 @@ def add_scanner_summaries(document, findings: list[Finding], application: str) -
                             cursor = insert_after(cursor, f"{group.count} {plural('Instance', group.count)}{kind} of {group.name} — Present since {date}", "SIA Finding 3")
 
 
-def generate_document(template: Path, output: Path, context: CRContext, findings: list[Finding]) -> Path:
+def generate_document(
+    template: Path,
+    output: Path,
+    context: CRContext,
+    findings: list[Finding],
+    loaded_scanners: set[Scanner] | None = None,
+) -> Path:
     if not template.exists():
         raise SIAError(f"Official SIA template not found: {template}")
     try:
@@ -852,7 +877,12 @@ def generate_document(template: Path, output: Path, context: CRContext, findings
     })
     append_section(document, "ISD Analysis", [analysis_text(context, findings)])
     append_section(document, "ISD Security Observations", observation_text(context, findings))
-    add_scanner_summaries(document, findings, context.application)
+    add_scanner_summaries(
+        document,
+        findings,
+        context.application,
+        loaded_scanners or {finding.scanner for finding in findings},
+    )
     append_section(document, "Detailed ISD Recommendation", recommendation_text(context, findings))
     scanners = sorted({finding.scanner.value for finding in findings}, key=str.casefold)
     risk_rows = [
@@ -885,28 +915,17 @@ def ask_bool(question: str, current: bool | None) -> bool | None:
         print("Enter y, n, or unknown.")
 
 
-def choose_application(options: list[str], aliases: ApplicationAliases) -> str:
-    if not options:
-        raise SIAError("No application names could be derived from the exports.")
-    if len(options) == 1:
-        show_success(f"Application found in app_aliases.yaml: {options[0]}")
-        return options[0]
+def choose_application(aliases: ApplicationAliases) -> str:
+    """Ask for a name and resolve it only through app_aliases.yaml."""
     if not sys.stdin.isatty():
-        raise SIAError("Pass --application with one of: " + ", ".join(options))
-    print("Applications found in the selected scans:")
-    for value in options:
-        print(f"  - {value}")
-    print("Type an application name or any alias from app_aliases.yaml.")
+        raise SIAError("Pass --application with a name or alias from app_aliases.yaml.")
     while True:
         answer = input("Application name or acronym: ").strip()
         preferred_name = aliases.resolve(answer)
-        if preferred_name in options:
+        if preferred_name:
             show_success(f"Using {preferred_name}")
             return preferred_name
-        if preferred_name:
-            print(f"{preferred_name} is in app_aliases.yaml, but it was not found in these scans.")
-        else:
-            print(f"{answer!r} was not found in app_aliases.yaml.")
+        print(f"{answer!r} was not found in app_aliases.yaml. Please try again.")
 
 
 def argument_parser() -> argparse.ArgumentParser:
@@ -1003,7 +1022,6 @@ def run(argv: list[str] | None = None) -> Path | None:
         )
         show_warning(f"Application names not found in app_aliases.yaml: {details}")
 
-    options = sorted({finding.application for finding in recognized_findings}, key=str.casefold)
     if args.all:
         application = "all"
         # Portfolio mode keeps unknown records visible so they are not lost.
@@ -1012,20 +1030,18 @@ def run(argv: list[str] | None = None) -> Path | None:
             for finding in findings
         ]
     else:
-        requested_application = args.application or choose_application(options, aliases)
+        requested_application = args.application or choose_application(aliases)
         application = aliases.resolve(requested_application)
         if application is None:
             raise SIAError(
                 f"{requested_application!r} is not a preferred name or alias in app_aliases.yaml."
             )
         selected = [finding for finding in recognized_findings if finding.application == application]
-    if not selected:
-        raise SIAError(f"No findings matched {application!r}. Available: {', '.join(options)}")
     as_of = datetime.fromisoformat(args.as_of).replace(tzinfo=timezone.utc) if args.as_of else None
     selected = apply_policy(selected, as_of)
     if args.dry_run:
         show_heading("Interpretation preview")
-        print(dry_run_preview(selected))
+        print(dry_run_preview(selected, seen))
         return None
     context = CRContext(
         application=application,
@@ -1040,8 +1056,15 @@ def run(argv: list[str] | None = None) -> Path | None:
         records_impact=ask_bool("Does the CR have a records-management impact?", args.records_impact),
         analyst_name=args.analyst_name,
     )
-    output = args.output or finished_sia_folder / f"SIA_{slug(args.cr_id or application)}_{datetime.now().date().isoformat()}.docx"
-    result = generate_document(args.template.resolve(), output.resolve(), context, selected)
+    today = datetime.now().astimezone().date().isoformat()
+    output = args.output or finished_sia_folder / f"SIA_{slug(args.cr_id or application)}_{today}.docx"
+    result = generate_document(
+        args.template.resolve(),
+        output.resolve(),
+        context,
+        selected,
+        seen,
+    )
     show_success(f"Finished SIA written to {result}")
     if os.name == "nt":
         try:
