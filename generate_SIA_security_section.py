@@ -111,7 +111,8 @@ required_files_folder = sia_folder / "Required Files"
 scan_data_folder = sia_folder / "Vulnerability Data"
 finished_sia_folder = sia_folder / "Generated SIAs"
 template_file = required_files_folder / "list_template.docx"
-aliases_file = required_files_folder / "app_aliases.yaml"
+# Keep the alias list next to the script so it is easy to review and update.
+aliases_file = script_folder / "app_aliases.yaml"
 
 scanner_folders = {
     Scanner.NESSUS: scan_data_folder / "Nessus",
@@ -174,12 +175,11 @@ def create_workspace() -> None:
     """Make the folders we need next to this copy of the script."""
     for folder in [required_files_folder, finished_sia_folder, *scanner_folders.values()]:
         folder.mkdir(parents=True, exist_ok=True)
-    # If these were dropped next to the script, put them where they belong.
-    for filename in ("list_template.docx", "app_aliases.yaml"):
-        nearby = script_folder / filename
-        managed = required_files_folder / filename
-        if nearby.exists() and not managed.exists():
-            shutil.copy2(nearby, managed)
+    # If the Word template was dropped next to the script, file it for us.
+    # app_aliases.yaml stays next to the script so there is only one copy to edit.
+    nearby_template = script_folder / "list_template.docx"
+    if nearby_template.exists() and not template_file.exists():
+        shutil.copy2(nearby_template, template_file)
 
 
 # Small cleanup helpers
@@ -254,19 +254,76 @@ def joined(values: list[str]) -> str:
 # Application name and alias matching
 
 
+class MergingAliasLoader(yaml.SafeLoader):
+    """Load the alias file without silently losing repeated app names."""
+
+    repeated_names: list[str] = []
+
+
+def merge_yaml_mappings(loader, node, deep=False):
+    """Merge repeated YAML lists, such as the repeated Not Identified entry."""
+    mapping = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=True)
+        value = loader.construct_object(value_node, deep=True)
+        if key not in mapping:
+            mapping[key] = value
+            continue
+        MergingAliasLoader.repeated_names.append(str(key))
+        old_items = mapping[key] or []
+        new_items = value or []
+        if not isinstance(old_items, list) or not isinstance(new_items, list):
+            raise SIAError(f"Repeated YAML entry {key!r} must contain alias lists.")
+        mapping[key] = list(dict.fromkeys([*old_items, *new_items]))
+    return mapping
+
+
+MergingAliasLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    merge_yaml_mappings,
+)
+
+
 class ApplicationAliases:
     def __init__(self, path: Path):
+        self.exact_lookup: dict[str, str] = {}
         self.lookup: dict[str, str] = {}
+        self.preferred_names: set[str] = set()
         if not path.exists():
-            return
+            raise SIAError(
+                f"The required application alias file was not found: {path}. "
+                "Keep app_aliases.yaml next to this script or use --aliases."
+            )
         try:
-            raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            MergingAliasLoader.repeated_names = []
+            raw = yaml.load(
+                path.read_text(encoding="utf-8"),
+                Loader=MergingAliasLoader,
+            ) or {}
         except (OSError, yaml.YAMLError) as exc:
             raise SIAError(f"Could not read aliases from {path}: {exc}") from exc
         if not isinstance(raw, dict):
             raise SIAError(f"Aliases file must contain a mapping: {path}")
+        if MergingAliasLoader.repeated_names:
+            repeated = ", ".join(sorted(set(MergingAliasLoader.repeated_names), key=str.casefold))
+            show_warning(f"Merged repeated app entries in app_aliases.yaml: {repeated}")
         for preferred, aliases in raw.items():
+            if not isinstance(preferred, str) or not preferred.strip():
+                raise SIAError("Every preferred application name in app_aliases.yaml must be text.")
+            if aliases is not None and not isinstance(aliases, list):
+                raise SIAError(f"Aliases for {preferred!r} must be a YAML list.")
+            preferred = preferred.strip()
+            self.preferred_names.add(preferred)
             for value in [preferred, *(aliases or [])]:
+                if not isinstance(value, str) or not value.strip():
+                    raise SIAError(f"Every alias under {preferred!r} must be non-empty text.")
+                value = value.strip()
+                exact_match = self.exact_lookup.get(value)
+                if exact_match and exact_match != preferred:
+                    raise SIAError(
+                        f"Alias collision: {value!r} maps to both {exact_match!r} and {preferred!r}."
+                    )
+                self.exact_lookup[value] = preferred
                 key = normalize_application(value)
                 existing = self.lookup.get(key)
                 if existing and existing != preferred:
@@ -275,12 +332,10 @@ class ApplicationAliases:
                     )
                 self.lookup[key] = str(preferred)
 
-    def canonical(self, value: object) -> str:
+    def resolve(self, value: object) -> str | None:
+        """Try the YAML spelling first, then a safe punctuation/case cleanup."""
         text = clean(value)
-        return self.lookup.get(normalize_application(text), text)
-
-    def matches(self, candidate: object, preferred: str) -> bool:
-        return self.canonical(candidate) == self.canonical(preferred)
+        return self.exact_lookup.get(text) or self.lookup.get(normalize_application(text))
 
 
 # Scanner CSV readers
@@ -921,9 +976,40 @@ def run(argv: list[str] | None = None) -> Path | None:
         for reason in skipped:
             print(f"  - {reason}", file=sys.stderr)
     aliases = ApplicationAliases(args.aliases.resolve())
-    options = sorted({aliases.canonical(f.application) for f in findings if f.application}, key=str.casefold)
-    application = "all" if args.all else aliases.canonical(args.application or choose_application(options))
-    selected = findings if application == "all" else [f for f in findings if aliases.matches(f.application, application)]
+
+    # Store the preferred YAML name on every recognized finding. Unknown names
+    # stay visible in the warning instead of quietly becoming new applications.
+    recognized_findings = []
+    unknown_app_counts: Counter[str] = Counter()
+    for finding in findings:
+        preferred_name = aliases.resolve(finding.application)
+        if preferred_name:
+            recognized_findings.append(replace(finding, application=preferred_name))
+        else:
+            unknown_app_counts[finding.application or "(blank)"] += 1
+    if unknown_app_counts:
+        details = ", ".join(
+            f"{name} ({count})"
+            for name, count in sorted(unknown_app_counts.items(), key=lambda item: item[0].casefold())
+        )
+        show_warning(f"Application names not found in app_aliases.yaml: {details}")
+
+    options = sorted({finding.application for finding in recognized_findings}, key=str.casefold)
+    if args.all:
+        application = "all"
+        # Portfolio mode keeps unknown records visible so they are not lost.
+        selected = [
+            replace(finding, application=aliases.resolve(finding.application) or finding.application)
+            for finding in findings
+        ]
+    else:
+        requested_application = args.application or choose_application(options)
+        application = aliases.resolve(requested_application)
+        if application is None:
+            raise SIAError(
+                f"{requested_application!r} is not a preferred name or alias in app_aliases.yaml."
+            )
+        selected = [finding for finding in recognized_findings if finding.application == application]
     if not selected:
         raise SIAError(f"No findings matched {application!r}. Available: {', '.join(options)}")
     as_of = datetime.fromisoformat(args.as_of).replace(tzinfo=timezone.utc) if args.as_of else None
