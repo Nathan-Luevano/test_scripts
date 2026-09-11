@@ -885,19 +885,28 @@ def ask_bool(question: str, current: bool | None) -> bool | None:
         print("Enter y, n, or unknown.")
 
 
-def choose_application(options: list[str]) -> str:
+def choose_application(options: list[str], aliases: ApplicationAliases) -> str:
     if not options:
         raise SIAError("No application names could be derived from the exports.")
+    if len(options) == 1:
+        show_success(f"Application found in app_aliases.yaml: {options[0]}")
+        return options[0]
     if not sys.stdin.isatty():
         raise SIAError("Pass --application with one of: " + ", ".join(options))
-    print("Recognized applications:")
-    for index, value in enumerate(options, 1):
-        print(f"  {index}. {value}")
+    print("Applications found in the selected scans:")
+    for value in options:
+        print(f"  - {value}")
+    print("Type an application name or any alias from app_aliases.yaml.")
     while True:
-        answer = input("Select application number: ").strip()
-        if answer.isdigit() and 1 <= int(answer) <= len(options):
-            return options[int(answer) - 1]
-        print(f"Enter a number from 1 to {len(options)}.")
+        answer = input("Application name or acronym: ").strip()
+        preferred_name = aliases.resolve(answer)
+        if preferred_name in options:
+            show_success(f"Using {preferred_name}")
+            return preferred_name
+        if preferred_name:
+            print(f"{preferred_name} is in app_aliases.yaml, but it was not found in these scans.")
+        else:
+            print(f"{answer!r} was not found in app_aliases.yaml.")
 
 
 def argument_parser() -> argparse.ArgumentParser:
@@ -1003,7 +1012,7 @@ def run(argv: list[str] | None = None) -> Path | None:
             for finding in findings
         ]
     else:
-        requested_application = args.application or choose_application(options)
+        requested_application = args.application or choose_application(options, aliases)
         application = aliases.resolve(requested_application)
         if application is None:
             raise SIAError(
