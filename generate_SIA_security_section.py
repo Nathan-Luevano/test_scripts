@@ -1,1085 +1,1265 @@
-"""Build an SIA from scanner exports already on your computer.
-
-Copy this one script anywhere. Put list_template.docx next to it the first time
-you run it, and the script will set up the rest of its folders.
-"""
-
-from __future__ import annotations
-
-import argparse
-import csv
-import os
-import re
-import shutil
-import sys
-from collections import Counter, defaultdict
-from dataclasses import dataclass, field, replace
-from datetime import datetime, timezone
-from enum import Enum
 from pathlib import Path
-from typing import Any, ClassVar
+from dataclasses import dataclass, field
+from collections import defaultdict
+from datetime import datetime, date
+import importlib
+import re
+import sys
+import difflib
 
-try:
-    import yaml
-    from docx import Document
-    from docx.enum.style import WD_STYLE_TYPE
-    from docx.oxml import OxmlElement
-    from docx.oxml.ns import qn
-    from docx.text.paragraph import Paragraph
-except ImportError as exc:
-    raise SystemExit(
-        "Missing dependency. Install with: pip install python-docx PyYAML"
-    ) from exc
+SCRIPT_DIR = Path(__file__).resolve().parent
+REQUIRED_FILES_DIR = SCRIPT_DIR
+VULN_DATA_DIR = SCRIPT_DIR / "Vulnerability Data"
+OUTPUT_DIR = SCRIPT_DIR / "Generated SIAs"
+ALIASES_PATH = REQUIRED_FILES_DIR / "app_aliases.yaml"
+TEMPLATE_PATH = REQUIRED_FILES_DIR / "list_template.docx"
+
+for folder in (VULN_DATA_DIR, OUTPUT_DIR):
+    folder.mkdir(exist_ok=True, parents=True)
+
+REQUIRED_IMPORTS = {
+    "pandas": "pandas",
+    "yaml": "pyyaml",
+    "docx": "python-docx",
+}
+
+missing_packages = []
+for import_name, pip_name in REQUIRED_IMPORTS.items():
+    try:
+        importlib.import_module(import_name)
+    except ImportError:
+        missing_packages.append(pip_name)
+
+if missing_packages:
+    print(f"ERROR: Missing packages: {' '.join(missing_packages)}")
+    print(f"Install with: pip install {' '.join(missing_packages)}")
+    sys.exit(1)
+
+import pandas as pd
+import yaml
+from docx import Document
+from docx.oxml.ns import qn
+from docx.oxml import OxmlElement
+from docx.shared import RGBColor
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+BOLD = "\033[1m"
+UNDERLINE = "\033[4m"
+END = "\033[0m"
+
+TODAY = datetime.now().date()
+
+USDA_DR_TIMEFRAMES = {"critical": 14, "high": 30, "medium": 30, "low": 30}
+RESPONSIBILITY_ORDER = ["Application Team", "Platform Owner", "FNS Infrastructure Team"]
+SEVERITY_ORDER = ["blocker", "critical", "high", "major", "medium", "minor", "low", "info"]
+
+LIST_STYLES = {
+    1: "List Bullet",
+    2: "List Bullet 2",
+    3: "List Bullet 3",
+    4: "List Bullet 4",
+}
+
+POLICY_LINKS = {
+    "DR 3530-006": (
+        "USDA Departmental Regulation (DR) 3530-006, Scanning and Remediation of Configuration and Patch Vulnerabilities",
+        "https://www.ocio.usda.gov/sites/default/files/docs/2021/DR3530-006.htm",
+    ),
+    "DR 3530-007": (
+        "USDA Departmental Regulation (DR) 3530-007: Encryption Security and Public Key Infrastructure (PKI)",
+        "https://www.ocio.usda.gov/sites/default/files/docs/2021/DR3530-007.htm",
+    ),
+    "DR 3545-003": (
+        "USDA DR 3545-003: Suitability Requirements Permitting Personnel Access to Information Systems",
+        "https://www.ocio.usda.gov/sites/default/files/docs/2021/DR3545-003.htm",
+    ),
+    "DR 3580-004": (
+        "USDA DR 3580-004: Securing Remote Access to USDA Information Systems and Client Devices",
+        "https://www.ocio.usda.gov/sites/default/files/docs/2021/DR3580-004.htm",
+    ),
+    "FNA DevOps": (
+        "FNA DevOps Platform Security Compliance Requirements",
+        "https://fns.sharepoint.usda.gov/sites/OIT/devops/compliance",
+    ),
+}
+
+FNA_LEADERSHIP_POCS = [
+    "Acting ACIO - Christopher Rottler",
+    "ACISO - Joseph Binns",
+    "OIT TD Director - Sonja Farrell",
+    "OIT PMD Director - Nita Worley",
+    "OIT PMD ADB Chief - Alexander Pyle",
+]
+
+NESSUS_SIGNATURE = {"Application", "Vulnerability Name", "Severity", "Last Observed"}
+INVICTI_SIGNATURE = {"WebsiteName", "Title", "Severity", "VulnerabilityOpenDate"}
+SONARQUBE_SIGNATURE = {"project", "message", "isd_severity", "FindingType"}
+DEFENDER_SIGNATURE = {"subscriptionName", "severity", "recommendationDisplayName"}
+
+SCANNER_SIGNATURES = {
+    "Nessus": NESSUS_SIGNATURE,
+    "Invicti": INVICTI_SIGNATURE,
+    "SonarQube": SONARQUBE_SIGNATURE,
+    "Defender for Cloud": DEFENDER_SIGNATURE,
+}
+
+SCANNER_APP_FIELD = {
+    "Nessus": "Application",
+    "Invicti": "WebsiteName",
+    "SonarQube": "project",
+    "Defender for Cloud": "subscriptionName",
+}
+
+ALL_SEC_TOOLS = ["Nessus", "Invicti", "SonarQube", "Defender for Cloud"]
+
+data_issues = []
+analyst_flags = []
 
 
-# The basic pieces we use for every scan
+def normalize(text):
+    return re.sub(r"[\s_-]+", "", str(text).strip().lower())
 
 
-class SIAError(Exception):
-    """Something went wrong that we can explain without a long traceback."""
+def loose_tokenize(text):
+    return [t for t in re.split(r"[\s_\-./]+", str(text).strip().lower()) if t]
 
 
-class Scanner(str, Enum):
-    NESSUS = "Nessus"
-    INVICTI = "Invicti"
-    SONARQUBE = "SonarQube"
-    DEFENDER = "Microsoft Defender for Cloud"
+def plural(word, n):
+    if word.lower() == "vulnerability":
+        if n == 1:
+            return word
+        return "vulnerabilities" if word == "vulnerability" else "Vulnerabilities"
+    if n == 1 or word.endswith("s") or word.endswith(")"):
+        return word
+    return word + "s"
 
 
-class Timeframe(str, Enum):
-    OUTSIDE = "Outside Permitted Remediation Timeframes"
-    WITHIN = "Within Permitted Remediation Timeframes"
-    UNKNOWN = "Remediation Timeframe Could Not Be Determined"
+def in_order(keys, preference):
+    seen = set()
+    for k in preference:
+        if k in keys:
+            seen.add(k)
+            yield k
+    for k in keys:
+        if k not in seen:
+            yield k
 
 
-@dataclass(frozen=True)
-class Finding:
-    scanner: Scanner
-    application: str
-    asset: str
-    name: str
-    finding_type: str
-    severity: str
-    responsibility: str = "Application Team"
-    first_seen: datetime | None = None
-    last_seen: datetime | None = None
-    source_id: str = ""
-    url: str = ""
-    metadata: dict[str, Any] = field(default_factory=dict, compare=False)
-    timeframe: Timeframe | None = None
+def safe_date(series, fmt="%m/%d/%Y"):
+    values = pd.to_datetime(series, errors="coerce", utc=True, format="mixed")
+    values = values.dropna()
+    if len(values) == 0:
+        return "Unknown"
+    return values.max().strftime(fmt)
 
 
-@dataclass(frozen=True)
-class FindingGroup:
-    scanner: Scanner
-    asset: str
-    timeframe: Timeframe
-    responsibility: str
-    severity: str
-    finding_type: str
-    name: str
-    count: int
-    first_seen: datetime | None
-    last_seen: datetime | None
+def ask(prompt, default=None):
+    suffix = f" [{default}]" if default is not None else ""
+    answer = input(f"{prompt}{suffix}: ").strip()
+    return answer if answer else (default or "")
+
+
+def ask_yes_no(prompt, default=None):
+    default_hint = {"y": "Y/n", "n": "y/N"}.get(default, "y/n")
+    while True:
+        answer = input(f"{prompt} ({default_hint}): ").strip().lower()
+        if not answer and default:
+            return default == "y"
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False
+        print("ERROR: please answer yes or no.")
+
+
+def ask_choice(prompt, options):
+    menu = "\n".join(f"{i + 1}. {o}" for i, o in enumerate(options))
+    while True:
+        print(prompt)
+        print(menu)
+        raw = input("Enter a number: ").strip()
+        if raw.isdigit() and 1 <= int(raw) <= len(options):
+            return options[int(raw) - 1]
+        print("ERROR: invalid selection.")
+
+
+def ask_multi_choice(prompt, options):
+    menu = "\n".join(f"{i + 1}. {o}" for i, o in enumerate(options))
+    while True:
+        print(prompt)
+        print(menu)
+        raw = input('Enter numbers separated by commas (e.g. "1,3"): ').strip()
+        try:
+            picks = sorted({int(x.strip()) - 1 for x in raw.split(",") if x.strip()})
+        except ValueError:
+            print("ERROR: invalid selection.")
+            continue
+        if picks and all(0 <= p < len(options) for p in picks):
+            return [options[p] for p in picks]
+        print("ERROR: invalid selection.")
 
 
 @dataclass
-class CRContext:
-    application: str
-    cr_identifier: str = ""
-    change_summary: str = ""
-    recommendation: str = "Unknown"
-    firewall_change: bool | None = None
-    server_build: bool | None = None
-    decommissioning: bool | None = None
-    encryption_or_authentication: bool | None = None
-    privacy_impact: bool | None = None
-    records_impact: bool | None = None
-    analyst_name: str = ""
+class AppAliasBook:
+    preferred_to_aliases: dict
+    alias_to_preferred: dict
+
+    def resolve(self, name):
+        return self.alias_to_preferred.get(normalize(name))
+
+    def preferred_names(self):
+        return list(self.preferred_to_aliases.keys())
 
 
-# Things you may want to change
+def load_alias_book(path):
+    if not path.exists():
+        data_issues.append(f"Alias file not found at {path}; starting with an empty mapping.")
+        return AppAliasBook({}, {})
 
-# Put your name here. You normally only need to change this one time.
-your_name = "Nathan Luevano"
+    with path.open() as f:
+        raw = yaml.safe_load(f) or {}
 
-# Everything the script makes will stay in this folder next to the script.
-# This means you can move the script somewhere else without fixing paths.
-script_folder = Path(__file__).resolve().parent
-sia_folder = script_folder / "SIA Program"
-required_files_folder = sia_folder / "Required Files"
-scan_data_folder = sia_folder / "Vulnerability Data"
-finished_sia_folder = sia_folder / "Generated SIAs"
-template_file = required_files_folder / "list_template.docx"
-# Keep the alias list next to the script so it is easy to review and update.
-aliases_file = script_folder / "app_aliases.yaml"
+    alias_to_preferred = {}
+    for preferred_name, aliases in raw.items():
+        for name in [preferred_name, *(aliases or [])]:
+            key = normalize(name)
+            existing = alias_to_preferred.get(key)
+            if existing and existing != preferred_name:
+                analyst_flags.append(
+                    f"Alias collision: {name!r} maps to both {existing!r} and {preferred_name!r} in app_aliases.yaml."
+                )
+                continue
+            alias_to_preferred[key] = preferred_name
 
-scanner_folders = {
-    Scanner.NESSUS: scan_data_folder / "Nessus",
-    Scanner.INVICTI: scan_data_folder / "Invicti",
-    Scanner.SONARQUBE: scan_data_folder / "SonarQube",
-    Scanner.DEFENDER: scan_data_folder / "Defender for Cloud",
+    return AppAliasBook(raw, alias_to_preferred)
+
+
+def save_alias_book(book, path):
+    with path.open("w") as f:
+        yaml.safe_dump(book.preferred_to_aliases, f, sort_keys=True, allow_unicode=True)
+
+
+@dataclass
+class AliasSuggestion:
+    unmapped_value: str
+    source: str
+    suggested_app: str
+    confidence: str
+    reason: str
+
+
+STRUCTURAL_TOKENS = {
+    "fns", "fnc", "fnp", "fna", "azure", "aws", "usda",
+    "prod", "production", "dev", "development", "test", "uat", "qa",
+    "preprod", "stage", "staging", "app", "apps", "web", "api", "db",
 }
 
-# Update these here if the remediation rules or dashboard links ever change.
-REMEDIATION_DAYS = {"Critical": 14, "High": 30, "Medium": 30, "Low": 30}
-DASHBOARDS = {
-    Scanner.NESSUS: "https://fnssplunk.usda.net/en-US/app/fncs_nessus_vulns/nessus_vulnerability_instance_metrics",
-    Scanner.INVICTI: "https://fnssplunk.usda.net/en-US/app/fncs_netsparker_vulns/netsparker_vulnerability_instance_dashboard",
-    Scanner.SONARQUBE: "https://fnssplunk.usda.net/en-US/app/fncs_nessus_vulns/sonarqube_dashboard",
-    Scanner.DEFENDER: "https://portal.azure.com/#view/Microsoft_Azure_Security/SecurityMenuBlade/~/recommendations",
-}
-SCANNER_HEADINGS = {
-    Scanner.NESSUS: "Tenable Nessus Vulnerability Summary:",
-    Scanner.INVICTI: "Invicti Vulnerability Summary:",
-    Scanner.SONARQUBE: "SonarQube Vulnerability Summary:",
-    Scanner.DEFENDER: "Microsoft Defender for Cloud Vulnerability Summary:",
-}
-SCANNER_PURPOSES = {
-    Scanner.NESSUS: "infrastructure and network vulnerability scanning",
-    Scanner.INVICTI: "dynamic application security testing (DAST)",
-    Scanner.SONARQUBE: "static application security testing (SAST)",
-    Scanner.DEFENDER: "cloud security posture and workload protection",
-}
-TIMEFRAME_ORDER = {Timeframe.OUTSIDE: 0, Timeframe.WITHIN: 1, Timeframe.UNKNOWN: 2}
-RESPONSIBILITY_ORDER = {"Application Team": 0, "Platform Owner": 1, "FNS Infrastructure Team": 2}
-SEVERITY_ORDER = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Unknown": 4}
+
+def score_candidate(unmapped_norm, unmapped_tokens, preferred_name, book):
+    candidate_names = [preferred_name, *book.preferred_to_aliases.get(preferred_name, [])]
+    best_score = 0.0
+    best_reason = ""
+    meaningful_unmapped_tokens = [t for t in unmapped_tokens if t not in STRUCTURAL_TOKENS]
+
+    for candidate in candidate_names:
+        candidate_norm = normalize(candidate)
+        candidate_tokens = loose_tokenize(candidate)
+        meaningful_candidate_tokens = [t for t in candidate_tokens if t not in STRUCTURAL_TOKENS]
+
+        if candidate_norm and (candidate_norm in unmapped_norm or unmapped_norm in candidate_norm):
+            specificity = min(len(candidate_norm), len(unmapped_norm)) / max(len(candidate_norm), len(unmapped_norm))
+            score = 0.85 + 0.1 * specificity
+            reason = f"substring match against known name/alias {candidate!r}"
+        else:
+            meaningful_overlap = set(meaningful_unmapped_tokens) & set(meaningful_candidate_tokens)
+            if meaningful_overlap:
+                score = 0.35 + 0.15 * len(meaningful_overlap)
+                reason = f"token overlap ({sorted(meaningful_overlap)}) with {candidate!r}"
+            else:
+                meaningful_unmapped_norm = "".join(meaningful_unmapped_tokens)
+                meaningful_candidate_norm = "".join(meaningful_candidate_tokens)
+                ratio = difflib.SequenceMatcher(None, meaningful_unmapped_norm, meaningful_candidate_norm).ratio()
+                score = ratio * 0.5
+                reason = f"fuzzy similarity to {candidate!r}"
+
+        if score > best_score:
+            best_score, best_reason = score, reason
+
+    return best_score, best_reason
 
 
-# A little terminal color to make the results easier to skim
-
-USE_COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
-
-
-def color(text: str, code: str) -> str:
-    return f"\033[{code}m{text}\033[0m" if USE_COLOR else text
-
-
-def show_heading(text: str) -> None:
-    print(f"\n{color(text, '1;36')}")
+def confidence_bucket(score):
+    if score >= 0.75:
+        return "High"
+    if score >= 0.45:
+        return "Medium"
+    return "Low"
 
 
-def show_info(text: str) -> None:
-    print(f"{color('INFO', '36')}: {text}")
+def suggest_alias(unmapped_value, source, book):
+    unmapped_norm = normalize(unmapped_value)
+    unmapped_tokens = loose_tokenize(unmapped_value)
 
+    best_app, best_score, best_reason = None, 0.0, ""
+    for preferred_name in book.preferred_names():
+        score, reason = score_candidate(unmapped_norm, unmapped_tokens, preferred_name, book)
+        if score > best_score:
+            best_app, best_score, best_reason = preferred_name, score, reason
 
-def show_success(text: str) -> None:
-    print(f"{color('OK', '1;32')}: {text}")
-
-
-def show_warning(text: str) -> None:
-    print(f"{color('WARNING', '1;33')}: {text}", file=sys.stderr)
-
-
-def create_workspace() -> None:
-    """Make the folders we need next to this copy of the script."""
-    for folder in [required_files_folder, finished_sia_folder, *scanner_folders.values()]:
-        folder.mkdir(parents=True, exist_ok=True)
-    # If the Word template was dropped next to the script, file it for us.
-    # app_aliases.yaml stays next to the script so there is only one copy to edit.
-    nearby_template = script_folder / "list_template.docx"
-    if nearby_template.exists() and not template_file.exists():
-        shutil.copy2(nearby_template, template_file)
-
-
-# Small cleanup helpers
-
-
-def clean(value: object) -> str:
-    return "" if value is None else str(value).strip()
-
-
-def first(row: dict[str, str], *names: str) -> str:
-    lookup = {str(key).strip().casefold(): value for key, value in row.items()}
-    for name in names:
-        value = clean(lookup.get(name.casefold()))
-        if value:
-            return value
-    return ""
-
-
-def parse_date(value: object) -> datetime | None:
-    text = clean(value)
-    if not text:
+    if best_app is None or best_score < 0.3:
         return None
-    for candidate in (text.replace("Z", "+00:00"), text.splitlines()[0]):
-        try:
-            parsed = datetime.fromisoformat(candidate)
-            return parsed.replace(tzinfo=parsed.tzinfo or timezone.utc)
-        except ValueError:
-            pass
-        for fmt in ("%m/%d/%Y", "%m/%d/%Y %H:%M:%S", "%Y-%m-%d", "%Y/%m/%d"):
-            try:
-                return datetime.strptime(candidate, fmt).replace(tzinfo=timezone.utc)
-            except ValueError:
-                continue
-    return None
+
+    return AliasSuggestion(unmapped_value, source, best_app, confidence_bucket(best_score), best_reason)
 
 
-def normalize_severity(value: object) -> str:
-    aliases = {
-        "blocker": "Critical", "critical": "Critical", "crit": "Critical", "4": "Critical",
-        "high": "High", "major": "High", "3": "High",
-        "medium": "Medium", "moderate": "Medium", "minor": "Medium", "2": "Medium",
-        "low": "Low", "info": "Low", "informational": "Low", "1": "Low", "0": "Low",
-    }
-    return aliases.get(clean(value).casefold(), "Unknown")
-
-
-def normalize_application(value: object) -> str:
-    return re.sub(r"[^a-z0-9]+", "", str(value).casefold())
-
-
-def plural(noun: str, count: int) -> str:
-    if count == 1:
-        return noun
-    if noun.casefold() == "vulnerability":
-        return "Vulnerabilities" if noun[:1].isupper() else "vulnerabilities"
-    return noun + "s"
-
-
-def slug(value: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]+", "-", value).strip("-") or "SIA"
-
-
-def joined(values: list[str]) -> str:
-    items = list(dict.fromkeys(value for value in values if value))
-    if len(items) < 2:
-        return "".join(items)
-    if len(items) == 2:
-        return " and ".join(items)
-    return f"{', '.join(items[:-1])}, and {items[-1]}"
-
-
-# Application name and alias matching
-
-
-class MergingAliasLoader(yaml.SafeLoader):
-    """Load the alias file without silently losing repeated app names."""
-
-    repeated_names: ClassVar[list[str]] = []
-
-
-def merge_yaml_mappings(loader, node, deep=False):
-    """Merge repeated YAML lists, such as the repeated Not Identified entry."""
-    mapping = {}
-    for key_node, value_node in node.value:
-        key = loader.construct_object(key_node, deep=True)
-        value = loader.construct_object(value_node, deep=True)
-        if key not in mapping:
-            mapping[key] = value
+def collect_unmapped_identifiers(datasets, book):
+    unmapped = {}
+    for tool, df in datasets.items():
+        field = SCANNER_APP_FIELD[tool]
+        if df is None or field not in df.columns:
             continue
-        MergingAliasLoader.repeated_names.append(str(key))
-        old_items = mapping[key] or []
-        new_items = value or []
-        if not isinstance(old_items, list) or not isinstance(new_items, list):
-            raise SIAError(f"Repeated YAML entry {key!r} must contain alias lists.")
-        mapping[key] = list(dict.fromkeys([*old_items, *new_items]))
-    return mapping
+        for value in df[field].dropna().unique():
+            if book.resolve(value) is None:
+                unmapped.setdefault(normalize(value), (str(value), tool))
+    return list(unmapped.values())
 
 
-MergingAliasLoader.add_constructor(
-    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
-    merge_yaml_mappings,
-)
+def audit_unmapped_identifiers(datasets, book):
+    suggestions = []
+    for value, tool in collect_unmapped_identifiers(datasets, book):
+        suggestion = suggest_alias(value, tool, book)
+        if suggestion:
+            suggestions.append(suggestion)
+        else:
+            analyst_flags.append(f"Unmapped identifier {value!r} (from {tool}) has no confident match to any known application.")
+    return suggestions
 
 
-class ApplicationAliases:
-    def __init__(self, path: Path):
-        self.exact_lookup: dict[str, str] = {}
-        self.lookup: dict[str, str] = {}
-        self.preferred_names: set[str] = set()
-        if not path.exists():
-            raise SIAError(
-                f"The required application alias file was not found: {path}. "
-                "Keep app_aliases.yaml next to this script or use --aliases."
-            )
+def review_alias_suggestions(suggestions, book):
+    if not suggestions:
+        return
+
+    print(f"\n{BOLD}{UNDERLINE}Application Alias Audit{END}")
+    print("The following identifiers were found in scanner data but are not in app_aliases.yaml:\n")
+
+    for s in sorted(suggestions, key=lambda x: {"High": 0, "Medium": 1, "Low": 2}[x.confidence]):
+        print(f"Unmapped: {s.unmapped_value}  (source: {s.source})")
+        print(f"  Suggested application: {s.suggested_app}")
+        print(f"  Confidence: {s.confidence}")
+        print(f"  Reason: {s.reason}")
+
+        if s.confidence != "Low" and ask_yes_no(f"  Add {s.unmapped_value!r} as an alias of {s.suggested_app!r}?", default="n"):
+            book.preferred_to_aliases.setdefault(s.suggested_app, [])
+            if s.unmapped_value not in book.preferred_to_aliases[s.suggested_app]:
+                book.preferred_to_aliases[s.suggested_app].append(s.unmapped_value)
+                book.alias_to_preferred[normalize(s.unmapped_value)] = s.suggested_app
+                save_alias_book(book, ALIASES_PATH)
+                print(f"  Added. app_aliases.yaml updated.\n")
+            else:
+                print()
+        else:
+            print()
+
+
+def belongs_to_app(record_name, preferred_name, book):
+    return book.resolve(record_name) == preferred_name
+
+
+def detect_scanner_type(columns, filename):
+    columns = set(columns)
+    best_tool, best_score = None, 0
+    for tool, signature in SCANNER_SIGNATURES.items():
+        score = len(signature & columns)
+        if score > best_score:
+            best_tool, best_score = tool, score
+
+    if best_score == 0:
+        lowered = filename.lower()
+        for tool in ALL_SEC_TOOLS:
+            if tool.split()[0].lower() in lowered:
+                return tool
+        return None
+
+    return best_tool
+
+
+def discover_scanner_files(root):
+    by_tool = defaultdict(list)
+    for csv_path in root.rglob("*.csv"):
         try:
-            MergingAliasLoader.repeated_names = []
-            raw = yaml.load(
-                path.read_text(encoding="utf-8"),
-                Loader=MergingAliasLoader,
-            ) or {}
-        except (OSError, yaml.YAMLError) as exc:
-            raise SIAError(f"Could not read aliases from {path}: {exc}") from exc
-        if not isinstance(raw, dict):
-            raise SIAError(f"Aliases file must contain a mapping: {path}")
-        if MergingAliasLoader.repeated_names:
-            repeated = ", ".join(sorted(set(MergingAliasLoader.repeated_names), key=str.casefold))
-            show_warning(f"Merged repeated app entries in app_aliases.yaml: {repeated}")
-        for preferred, aliases in raw.items():
-            if not isinstance(preferred, str) or not preferred.strip():
-                raise SIAError("Every preferred application name in app_aliases.yaml must be text.")
-            if aliases is not None and not isinstance(aliases, list):
-                raise SIAError(f"Aliases for {preferred!r} must be a YAML list.")
-            preferred = preferred.strip()
-            self.preferred_names.add(preferred)
-            for value in [preferred, *(aliases or [])]:
-                if not isinstance(value, str) or not value.strip():
-                    raise SIAError(f"Every alias under {preferred!r} must be non-empty text.")
-                value = value.strip()
-                exact_match = self.exact_lookup.get(value)
-                if exact_match and exact_match != preferred:
-                    raise SIAError(
-                        f"Alias collision: {value!r} maps to both {exact_match!r} and {preferred!r}."
-                    )
-                self.exact_lookup[value] = preferred
-                key = normalize_application(value)
-                existing = self.lookup.get(key)
-                if existing and existing != preferred:
-                    raise SIAError(
-                        f"Alias collision: {value!r} maps to both {existing!r} and {preferred!r}."
-                    )
-                self.lookup[key] = str(preferred)
+            header = pd.read_csv(csv_path, nrows=0).columns
+        except Exception as exc:
+            data_issues.append(f"Could not read header of {csv_path.name}: {exc}")
+            continue
 
-    def resolve(self, value: object) -> str | None:
-        """Try the YAML spelling first, then a safe punctuation/case cleanup."""
-        text = clean(value)
-        return self.exact_lookup.get(text) or self.lookup.get(normalize_application(text))
+        tool = detect_scanner_type(header, csv_path.name)
+        if tool is None:
+            data_issues.append(f"Could not determine scanner type for {csv_path.name}; skipping.")
+            continue
+
+        by_tool[tool].append(csv_path)
+
+    for tool in by_tool:
+        by_tool[tool].sort(key=lambda p: p.stat().st_mtime, reverse=True)
+
+    return by_tool
 
 
-# Scanner CSV readers
-# Each reader turns its export into the same simple finding format. That keeps
-# the rest of the script from needing four copies of the same logic.
+def select_files_for_tool(tool, candidates):
+    if len(candidates) == 1:
+        return candidates
+
+    print(f"\nMultiple {tool} CSV files were found:")
+    for i, path in enumerate(candidates):
+        mtime = datetime.fromtimestamp(path.stat().st_mtime).strftime("%m/%d/%Y %I:%M %p")
+        print(f"{i + 1}. {path.name}  (modified {mtime})")
+
+    if ask_yes_no(f"Use only the most recently modified {tool} file?", default="y"):
+        return [candidates[0]]
+
+    raw = input('Enter numbers to include, separated by commas (e.g. "1,2"): ').strip()
+    try:
+        picks = sorted({int(x.strip()) - 1 for x in raw.split(",") if x.strip()})
+        chosen = [candidates[i] for i in picks if 0 <= i < len(candidates)]
+        return chosen or [candidates[0]]
+    except ValueError:
+        return [candidates[0]]
 
 
-class Adapter:
-    scanner: Scanner
-    signatures: tuple[frozenset[str], ...] = ()
-    required: frozenset[str] = frozenset()
-
-    def recognizes(self, headers: set[str]) -> bool:
-        folded = {header.casefold() for header in headers}
-        return any(signature <= folded for signature in self.signatures)
-
-    def validate(self, headers: set[str]) -> None:
-        missing = sorted(self.required - {header.casefold() for header in headers})
-        if missing:
-            raise SIAError(f"{self.scanner.value} export is missing: {', '.join(missing)}")
-
-    def parse(self, rows: list[dict[str, str]]) -> tuple[list[Finding], list[str]]:
-        raise NotImplementedError
-
-
-class NessusAdapter(Adapter):
-    scanner = Scanner.NESSUS
-    signatures = (frozenset({"application", "severity", "vulnerability name"}),)
-    required = frozenset({"application", "severity", "vulnerability name"})
-
-    def parse(self, rows):
-        findings, skipped = [], []
-        for number, row in enumerate(rows, 2):
-            app, name = first(row, "Application"), first(row, "Vulnerability Name", "Plugin Name")
-            severity = normalize_severity(first(row, "Severity", "Risk"))
-            if not app or not name or severity == "Unknown":
-                skipped.append(f"row {number}: missing application/name or unknown severity")
-                continue
-            findings.append(Finding(
-                self.scanner, app, first(row, "Asset", "DNS Name", "Host", "IP Address") or app,
-                name, "Vulnerability", severity, first(row, "Responsibility") or "Application Team",
-                parse_date(first(row, "First Discovered", "First Seen")),
-                parse_date(first(row, "Last Observed", "Last Seen")),
-                first(row, "Plugin ID", "Finding ID"), metadata={
-                    "kev_due_date": first(row, "Department_Due_Date", "Department Due Date")
-                },
-            ))
-        return findings, skipped
-
-
-class InvictiAdapter(Adapter):
-    scanner = Scanner.INVICTI
-    signatures = (frozenset({"application", "websitename", "title", "severity"}),)
-    required = frozenset({"application", "websitename", "title", "severity"})
-
-    def parse(self, rows):
-        findings, skipped = [], []
-        for number, row in enumerate(rows, 2):
-            app, site, name = first(row, "Application"), first(row, "WebsiteName"), first(row, "Title")
-            severity = normalize_severity(first(row, "Severity"))
-            if not app or not site or not name or severity == "Unknown":
-                skipped.append(f"row {number}: missing application/site/title or unknown severity")
-                continue
-            findings.append(Finding(
-                self.scanner, app, site, name, "Vulnerability", severity,
-                first_seen=parse_date(first(row, "VulnerabilityOpenDate", "FirstSeenDate")),
-                last_seen=parse_date(first(row, "LastSeenDate")),
-                source_id=first(row, "VulnerabilityId", "Id"), url=first(row, "URL", "Url"),
-            ))
-        return findings, skipped
-
-
-class SonarQubeAdapter(Adapter):
-    scanner = Scanner.SONARQUBE
-    signatures = (frozenset({"project", "message", "creationdate", "findingtype"}),)
-    required = frozenset({"project", "message", "creationdate", "findingtype"})
-
-    def parse(self, rows):
-        findings, skipped = [], []
-        for number, row in enumerate(rows, 2):
-            if first(row, "resolution"):
-                continue
-            project, name = first(row, "project"), first(row, "message")
-            severity = normalize_severity(first(row, "isd_severity", "severity"))
-            if not project or not name or severity == "Unknown":
-                skipped.append(f"row {number}: missing project/message or unknown severity")
-                continue
-            kind = first(row, "FindingType", "type")
-            findings.append(Finding(
-                self.scanner, first(row, "Application") or project, project, name.replace(";", ""),
-                "Security Hotspot" if "hotspot" in kind.casefold() else "Vulnerability", severity,
-                first(row, "Responsibility") or "Application Team",
-                parse_date(first(row, "creationDate")), parse_date(first(row, "updateDate")),
-                first(row, "key", "id"), first(row, "url", "link"),
-            ))
-        return findings, skipped
-
-
-class DefenderAdapter(Adapter):
-    scanner = Scanner.DEFENDER
-    signatures = (
-        frozenset({"subscriptionname", "recommendationdisplayname", "severity", "firstevaluationdate"}),
-        frozenset({"subscriptionname", "recommendationdisplayname", "severity", "assessmentfirsttime"}),
-        frozenset({"subscriptionname", "recommendationdisplayname", "severity", "firstseen"}),
-    )
-    required = frozenset({"subscriptionname", "recommendationdisplayname", "severity"})
-
-    def parse(self, rows):
-        findings, skipped = [], []
-        for number, row in enumerate(rows, 2):
-            subscription = first(row, "subscriptionName")
-            name = first(row, "recommendationDisplayName")
-            severity = normalize_severity(first(row, "severity"))
-            if not subscription or not name or severity == "Unknown":
-                skipped.append(f"row {number}: missing subscription/recommendation or unknown severity")
-                continue
-            first_seen = first(row, "FirstEvaluationDate", "assessmentFirstTime", "firstSeen")
-            findings.append(Finding(
-                self.scanner, first(row, "Application", "applicationName") or subscription,
-                subscription, name, "Recommendation", severity,
-                first(row, "Responsibility", "owner") or "Application Team",
-                parse_date(first_seen),
-                parse_date(first(row, "statusChangeDate", "lastSeen", "assessmentLastTime")),
-                first(row, "assessmentKey", "recommendationId", "resourceId"),
-                first(row, "portalLink", "link"), metadata={
-                    "resource": first(row, "resourceName", "resourceId", "asset")
-                },
-            ))
-        return findings, skipped
-
-
-ADAPTERS = (NessusAdapter(), InvictiAdapter(), SonarQubeAdapter(), DefenderAdapter())
-
-
-# Finding, checking, and filing the CSV exports
-
-
-def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
-    for encoding in ("utf-8-sig", "latin-1"):
+def read_csv_defensively(path):
+    for encoding in ("utf-8", "latin1"):
         try:
-            with path.open("r", encoding=encoding, newline="") as handle:
-                reader = csv.DictReader(handle)
-                if not reader.fieldnames:
-                    raise SIAError(f"CSV has no header row: {path}")
-                return [header.strip() for header in reader.fieldnames], list(reader)
+            df = pd.read_csv(path, encoding=encoding)
+            break
         except UnicodeDecodeError:
             continue
-        except (OSError, csv.Error) as exc:
-            raise SIAError(f"Could not read CSV {path}: {exc}") from exc
-    raise SIAError(f"Could not decode CSV: {path}")
-
-
-def classify_csv(path: Path) -> Adapter:
-    headers, _ = read_csv(path)
-    matches = [adapter for adapter in ADAPTERS if adapter.recognizes(set(headers))]
-    if not matches:
-        raise SIAError(f"Unsupported CSV schema: {path}")
-    if len(matches) > 1:
-        raise SIAError(
-            f"Ambiguous CSV schema for {path}: " + ", ".join(a.scanner.value for a in matches)
-        )
-    matches[0].validate(set(headers))
-    return matches[0]
-
-
-def parse_csv(path: Path) -> tuple[Scanner, list[Finding], list[str]]:
-    headers, rows = read_csv(path)
-    adapter = classify_csv(path)
-    adapter.validate(set(headers))
-    findings, skipped = adapter.parse(rows)
-    return adapter.scanner, findings, skipped
-
-
-def discover_csvs(locations: list[Path]) -> tuple[list[Path], list[str]]:
-    candidates: dict[Scanner, list[Path]] = defaultdict(list)
-    rejected: list[str] = []
-    seen: set[Path] = set()
-    for location in locations:
-        if not location.exists():
-            continue
-        paths = location.rglob("*.csv") if location.is_dir() else [location]
-        for path in paths:
-            path = path.resolve()
-            if path in seen:
-                continue
-            seen.add(path)
-            try:
-                candidates[classify_csv(path).scanner].append(path)
-            except SIAError as exc:
-                rejected.append(str(exc))
-    selected = []
-    for scanner in Scanner:
-        if candidates[scanner]:
-            selected.append(max(candidates[scanner], key=lambda p: (p.stat().st_mtime, str(p).casefold())))
-    return selected, rejected
-
-
-def choose_csvs_with_dialog() -> list[Path]:
-    try:
-        import tkinter as tk
-        from tkinter import filedialog
-        root = tk.Tk()
-        root.withdraw()
-        names = filedialog.askopenfilenames(
-            title="Select scanner CSV exports", filetypes=[("CSV exports", "*.csv")]
-        )
-        root.destroy()
-        return [Path(name) for name in names]
-    except Exception as exc:
-        raise SIAError(f"Could not open native file picker: {exc}. Use --files instead.") from exc
-
-
-def choose_folder_with_dialog() -> Path | None:
-    """Open a normal folder picker so you do not have to type a path."""
-    try:
-        import tkinter as tk
-        from tkinter import filedialog
-        root = tk.Tk()
-        root.withdraw()
-        name = filedialog.askdirectory(title="Select a folder containing scanner CSV exports")
-        root.destroy()
-        return Path(name) if name else None
-    except Exception as exc:
-        raise SIAError(f"Could not open folder picker: {exc}. Use --data-dir instead.") from exc
-
-
-def imported_filename(scanner: Scanner, source: Path) -> str:
-    """Give a downloaded CSV a clean name based on its scanner and date."""
-    scanner_name = slug(scanner.value).lower()
-    timestamp = datetime.fromtimestamp(
-        source.stat().st_mtime,
-        timezone.utc,
-    ).strftime("%Y-%m-%d_%H%M%S")
-    return f"{scanner_name}_{timestamp}.csv"
-
-
-def import_exports(paths: list[Path]) -> list[Path]:
-    """Sort selected CSVs into the right scanner folders."""
-    imported: list[Path] = []
-    seen: set[Scanner] = set()
-    for source in paths:
-        source = source.resolve()
-        adapter = classify_csv(source)
-        if adapter.scanner in seen:
-            raise SIAError(f"More than one {adapter.scanner.value} export was selected. Select one per scanner.")
-        seen.add(adapter.scanner)
-        destination_dir = scanner_folders[adapter.scanner]
-        destination = destination_dir / imported_filename(adapter.scanner, source)
-        base_stem = destination.stem
-        counter = 2
-        while destination.exists() and not destination.samefile(source):
-            destination = destination_dir / f"{base_stem}_{counter}.csv"
-            counter += 1
-        if source.parent == destination_dir.resolve():
-            imported.append(source)
-            show_info(f"{adapter.scanner.value}: already stored as {source.name}")
-            continue
-        shutil.copy2(source, destination)
-        imported.append(destination.resolve())
-        show_success(f"Imported {source.name} → {adapter.scanner.value}/{destination.name}")
-    return imported
-
-
-# Remediation dates and grouping
-
-
-def apply_policy(findings: list[Finding], as_of: datetime | None = None) -> list[Finding]:
-    now = as_of or datetime.now(timezone.utc)
-    result = []
-    for finding in findings:
-        kev_due = parse_date(finding.metadata.get("kev_due_date"))
-        if kev_due is not None:
-            status = Timeframe.OUTSIDE if now > kev_due else Timeframe.WITHIN
-        elif finding.first_seen is None or finding.severity not in REMEDIATION_DAYS:
-            status = Timeframe.UNKNOWN
-        else:
-            age = (now - finding.first_seen.astimezone(timezone.utc)).total_seconds() / 86400
-            status = Timeframe.OUTSIDE if age >= REMEDIATION_DAYS[finding.severity] else Timeframe.WITHIN
-        result.append(replace(finding, timeframe=status))
-    return result
-
-
-def group_findings(findings: list[Finding]) -> list[FindingGroup]:
-    grouped: dict[tuple, list[Finding]] = defaultdict(list)
-    for finding in findings:
-        key = (
-            finding.scanner, finding.asset, finding.timeframe or Timeframe.UNKNOWN,
-            finding.responsibility, finding.severity, finding.finding_type, finding.name,
-        )
-        grouped[key].append(finding)
-    groups = []
-    for key, items in grouped.items():
-        first_dates = [item.first_seen for item in items if item.first_seen]
-        last_dates = [item.last_seen for item in items if item.last_seen]
-        groups.append(FindingGroup(*key, len(items), min(first_dates) if first_dates else None, max(last_dates) if last_dates else None))
-    return sorted(groups, key=lambda group: (
-        list(Scanner).index(group.scanner), group.asset.casefold(), TIMEFRAME_ORDER[group.timeframe],
-        RESPONSIBILITY_ORDER.get(group.responsibility, 99), group.responsibility.casefold(),
-        SEVERITY_ORDER.get(group.severity, 99), group.finding_type.casefold(), group.name.casefold(),
-    ))
-
-
-def dry_run_preview(findings: list[Finding], loaded_scanners: set[Scanner]) -> str:
-    counts = Counter(finding.scanner.value for finding in findings)
-    lines = ["SIA dry-run preview", f"Findings: {len(findings)}", "Scanners:"]
-    lines.extend(
-        f"  {scanner.value}: {counts.get(scanner.value, 0)}"
-        for scanner in Scanner
-        if scanner in loaded_scanners
-    )
-    lines.append("Groups:")
-    lines.extend(
-        f"  {g.scanner.value} | {g.timeframe.value} | {g.responsibility} | {g.severity} | {g.name} | {g.count}"
-        for g in group_findings(findings)
-    )
-    return "\n".join(lines)
-
-
-# Wording used in the SIA
-
-
-def analysis_text(context: CRContext, findings: list[Finding]) -> str:
-    if context.recommendation.casefold().startswith("defer"):
-        lead = "ISD has identified security impacts that must be addressed before the change can be recommended for approval."
-    elif context.recommendation.casefold().startswith("approve"):
-        lead = "ISD has not identified a significant adverse security impact caused by the proposed change based on the information reviewed."
+        except pd.errors.EmptyDataError:
+            data_issues.append(f"{path.name} is empty.")
+            return pd.DataFrame()
+        except pd.errors.ParserError as exc:
+            data_issues.append(f"{path.name} is malformed: {exc}")
+            return pd.DataFrame()
     else:
-        lead = "ISD has not recorded a final security recommendation for the proposed change."
-    if findings:
-        scanners = joined(sorted({finding.scanner.value for finding in findings}, key=str.casefold))
-        return f"{lead} Outstanding findings were identified by {scanners}; those findings remain subject to applicable remediation requirements."
-    return f"{lead} No outstanding scanner findings were present in the exports analyzed for this SIA."
+        data_issues.append(f"{path.name} could not be decoded with utf-8 or latin1.")
+        return pd.DataFrame()
+
+    before = len(df)
+    df = df.dropna(how="all")
+    if len(df) != before:
+        data_issues.append(f"{path.name}: dropped {before - len(df)} fully blank row(s).")
+
+    return df
 
 
-def observation_text(context: CRContext, findings: list[Finding]) -> list[str]:
-    rules: list[tuple[bool, str]] = [
-        (context.firewall_change is True, "Firewall rules, ports, and services must be limited to the approved business function and reviewed under configuration-management procedures."),
-        (context.server_build is True, "New or rebuilt servers must use an approved, hardened baseline configuration and be scanned before production deployment."),
-        (context.decommissioning is True, "Decommissioned components must be removed from inventories, monitoring, access paths, and vulnerability-scanning scope."),
-        (any(f.timeframe is Timeframe.OUTSIDE for f in findings), "Findings outside permitted remediation timeframes require prompt remediation or documented risk acceptance through the approved process."),
-        (context.encryption_or_authentication is True, "Encryption and authentication changes must use agency-approved cryptography, secure key handling, and approved authenticator-management practices."),
+def load_dataset(tool, paths):
+    frames = [read_csv_defensively(p) for p in paths]
+    frames = [f for f in frames if len(f) > 0]
+    if not frames:
+        return None
+    df = pd.concat(frames, ignore_index=True) if len(frames) > 1 else frames[0]
+
+    if "Severity" in df.columns:
+        df["Severity"] = df["Severity"].astype(str).str.strip().str.title()
+    if "severity" in df.columns:
+        df["severity"] = df["severity"].astype(str).str.strip().str.title()
+    if "isd_severity" in df.columns:
+        df["isd_severity"] = df["isd_severity"].astype(str).str.strip().str.title()
+
+    return df
+
+
+def load_all_datasets(selected_tools):
+    print("\nScanning for CSV exports...")
+    discovered = discover_scanner_files(VULN_DATA_DIR)
+    datasets = {}
+
+    for tool in selected_tools:
+        candidates = discovered.get(tool, [])
+        if not candidates:
+            print(f"WARNING: No {tool} CSV export found under {VULN_DATA_DIR}.")
+            datasets[tool] = None
+            continue
+
+        chosen = select_files_for_tool(tool, candidates)
+        print(f"INFO: Using {tool} file(s): {', '.join(p.name for p in chosen)}")
+        datasets[tool] = load_dataset(tool, chosen)
+
+    return datasets
+
+
+def classify_timeframe_status(row, tool):
+    if tool in ("SonarQube", "Defender for Cloud"):
+        cutoff = 30
+    else:
+        cutoff = USDA_DR_TIMEFRAMES.get(str(row.get("Severity", "")).lower())
+
+    if cutoff is None:
+        return "Within Permitted Remediation Timeframes"
+
+    if tool == "Nessus":
+        age = row.get("Age On Network", 0)
+        age = 0 if pd.isnull(age) else age
+        if age > cutoff:
+            return "Outside Permitted Remediation Timeframes"
+        due_date_raw = row.get("Department_Due_Date")
+        if pd.notnull(due_date_raw):
+            try:
+                due_date = datetime.strptime(str(due_date_raw).split("\n")[0], "%m/%d/%Y").date()
+                if TODAY > due_date:
+                    return "Outside Permitted Remediation Timeframes"
+            except ValueError:
+                data_issues.append(f"Nessus row has unparseable Department_Due_Date: {due_date_raw!r}")
+        return "Within Permitted Remediation Timeframes"
+
+    if tool == "Invicti":
+        age = row.get("Vuln_Age", 0)
+        age = 0 if pd.isnull(age) else age
+        return "Within Permitted Remediation Timeframes" if age < cutoff else "Outside Permitted Remediation Timeframes"
+
+    if tool == "SonarQube":
+        created = pd.to_datetime(row.get("creationDate"), errors="coerce", utc=True)
+        if pd.isnull(created):
+            return "Within Permitted Remediation Timeframes"
+        age_days = (pd.Timestamp.now(tz="UTC") - created).days
+        return "Outside Permitted Remediation Timeframes" if age_days >= cutoff else "Within Permitted Remediation Timeframes"
+
+    if tool == "Defender for Cloud":
+        first_seen = pd.to_datetime(row.get("FirstEvaluationDate"), errors="coerce", utc=True)
+        if pd.isnull(first_seen):
+            return "Within Permitted Remediation Timeframes"
+        age_days = (pd.Timestamp.now(tz="UTC") - first_seen).days
+        return "Outside Permitted Remediation Timeframes" if age_days >= cutoff else "Within Permitted Remediation Timeframes"
+
+    return "Within Permitted Remediation Timeframes"
+
+
+def is_kev(row, tool):
+    if tool == "Nessus":
+        return pd.notnull(row.get("Department_Due_Date"))
+    return False
+
+
+@dataclass
+class ToolResult:
+    tool: str
+    intro: str
+    outline: list = field(default_factory=list)
+    total_findings: int = 0
+    overdue_findings: int = 0
+    severity_counts: dict = field(default_factory=dict)
+    groups: list = field(default_factory=list)
+
+
+def build_severity_summary_clause(counts, order):
+    parts = [f"{counts[s]} {s}" for s in order if counts.get(s)]
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return f" ({parts[0]})"
+    if len(parts) == 2:
+        return f" ({' and '.join(parts)})"
+    return f" ({', '.join(parts[:-1])}, and {parts[-1]})"
+
+
+def render_tool_outline(df, group_field, vuln_name_col, severity_col, responsibility_col, first_seen_col, finding_type_col=None):
+    outline = []
+    groups = df[group_field].dropna().unique() if group_field in df.columns else ["Unknown"]
+
+    for group_value in groups:
+        group_df = df[df[group_field] == group_value] if group_field in df.columns else df
+        if len(group_df) == 0:
+            continue
+
+        scan_date = safe_date(group_df[first_seen_col], "%m/%d/%Y %I:%M:%S %p") if first_seen_col in group_df.columns else "Unknown"
+        outline.append({"level": "group", "text": f"{group_value} | Scan results from {scan_date} ET"})
+
+        for timeframe in ("Outside Permitted Remediation Timeframes", "Within Permitted Remediation Timeframes"):
+            timeframe_df = group_df[group_df["Remediation Status"] == timeframe]
+            if len(timeframe_df) == 0:
+                continue
+
+            type_counts = {}
+            if finding_type_col and finding_type_col in timeframe_df.columns:
+                for ftype in timeframe_df[finding_type_col].dropna().unique():
+                    type_counts[ftype] = len(timeframe_df[timeframe_df[finding_type_col] == ftype])
+                label = "; ".join(f"{n} {plural(t, n)}" for t, n in type_counts.items())
+            else:
+                label = f"{len(timeframe_df)} {plural('Vulnerability', len(timeframe_df))}"
+
+            outline.append({"level": "timeframe", "text": f"{timeframe} | {label}:"})
+
+            if responsibility_col and responsibility_col in timeframe_df.columns:
+                responsibilities = list(in_order(timeframe_df[responsibility_col].dropna().unique(), RESPONSIBILITY_ORDER))
+            else:
+                responsibilities = ["Application Team"]
+
+            for resp in responsibilities:
+                resp_df = timeframe_df[timeframe_df[responsibility_col] == resp] if responsibility_col in timeframe_df.columns else timeframe_df
+                if len(resp_df) == 0:
+                    continue
+
+                outline.append({"level": "responsibility", "text": f"Responsibility of {resp} | {len(resp_df)} {plural('Vulnerability', len(resp_df))}:"})
+
+                severity_keys = list(in_order([str(v).lower() for v in resp_df[severity_col].dropna().unique()], SEVERITY_ORDER))
+                for severity in severity_keys:
+                    severity_df = resp_df[resp_df[severity_col].astype(str).str.lower() == severity]
+                    if len(severity_df) == 0:
+                        continue
+
+                    outline.append({
+                        "level": "severity",
+                        "text": f"{len(severity_df)} {severity.title()} Severity {plural('Vulnerability', len(severity_df))}:",
+                    })
+
+                    for vuln_name in sorted(severity_df[vuln_name_col].dropna().unique(), key=lambda x: str(x).casefold()):
+                        vuln_df = severity_df[severity_df[vuln_name_col] == vuln_name]
+                        qty = len(vuln_df)
+                        first_seen_text = safe_date(vuln_df[first_seen_col]) if first_seen_col and first_seen_col in vuln_df.columns else None
+                        kev_flag = "kev" in vuln_df.columns and vuln_df["kev"].any()
+
+                        line = f"{qty} {plural('Instance', qty)} of {str(vuln_name).replace(chr(59), '')}"
+                        if first_seen_text:
+                            line += f" - Present since {first_seen_text}"
+
+                        outline.append({"level": "vuln", "text": line, "kev": bool(kev_flag)})
+
+        outline.append({"level": "blank", "text": ""})
+
+    return outline
+
+
+def analyze_tool(tool, df, app_preferred_name, book):
+    field = SCANNER_APP_FIELD[tool]
+    if df is None:
+        return ToolResult(tool, intro="")
+
+    if app_preferred_name.lower() == "all":
+        filtered = df.copy()
+    elif field in df.columns:
+        mask = df[field].apply(lambda n: belongs_to_app(n, app_preferred_name, book))
+        filtered = df[mask].copy()
+    else:
+        data_issues.append(f"{tool} data has no {field!r} column to filter by application.")
+        filtered = df.iloc[0:0].copy()
+
+    if len(filtered) == 0:
+        label = {"Nessus": "assets", "Invicti": "websites", "SonarQube": "codebases", "Defender for Cloud": "assets"}[tool]
+        intro = (
+            f"The {tool} tool identified 0 vulnerabilities within {app_preferred_name} {label} "
+            f"(as of {TODAY.strftime('%m/%d/%Y')})."
+        )
+        return ToolResult(tool, intro=intro)
+
+    filtered["Remediation Status"] = filtered.apply(classify_timeframe_status, axis=1, tool=tool)
+    filtered["kev"] = filtered.apply(is_kev, axis=1, tool=tool)
+
+    severity_col = "isd_severity" if tool == "SonarQube" else "severity" if tool == "Defender for Cloud" else "Severity"
+    vuln_name_col = {
+        "Nessus": "Vulnerability Name",
+        "Invicti": "Title",
+        "SonarQube": "message",
+        "Defender for Cloud": "recommendationDisplayName",
+    }[tool]
+    responsibility_col = "Responsibility" if "Responsibility" in filtered.columns else None
+    first_seen_col = {
+        "Nessus": "First Discovered",
+        "Invicti": "VulnerabilityOpenDate",
+        "SonarQube": "creationDate",
+        "Defender for Cloud": "FirstEvaluationDate",
+    }[tool]
+    finding_type_col = "FindingType" if tool == "SonarQube" else None
+
+    for required_col in (severity_col, vuln_name_col):
+        if required_col not in filtered.columns:
+            data_issues.append(f"{tool} data is missing expected column {required_col!r}; treating as Unknown.")
+            filtered[required_col] = "Unknown"
+    if first_seen_col not in filtered.columns:
+        first_seen_col = None
+
+    if tool == "SonarQube" and "resolution" in filtered.columns:
+        filtered = filtered[filtered["resolution"].isna()]
+
+    severity_counts = {
+        s: len(filtered[filtered[severity_col].astype(str).str.lower() == s])
+        for s in SEVERITY_ORDER
+        if len(filtered[filtered[severity_col].astype(str).str.lower() == s])
+    }
+
+    total = len(filtered)
+    overdue = len(filtered[filtered["Remediation Status"] == "Outside Permitted Remediation Timeframes"])
+    scan_date = safe_date(filtered[first_seen_col], "%m/%d/%Y %I:%M:%S %p") if first_seen_col in filtered.columns else TODAY.strftime("%m/%d/%Y")
+
+    tool_labels = {
+        "Nessus": "The Tenable Nessus tool-used for infrastructure and network vulnerability scanning",
+        "Invicti": "The Invicti tool-used for dynamic application security testing (DAST)",
+        "SonarQube": "The SonarQube tool-used for static application security testing (SAST)",
+        "Defender for Cloud": "The Defender for Cloud tool-used for cloud infrastructure and network vulnerability scanning",
+    }
+
+    if tool == "SonarQube" and "FindingType" in filtered.columns:
+        vulns_df = filtered[filtered["FindingType"].astype(str).str.lower() == "vulnerability"]
+        hotspots_df = filtered[filtered["FindingType"].astype(str).str.lower() == "hotspot"]
+        vuln_severity_counts = {
+            s.title(): len(vulns_df[vulns_df[severity_col].astype(str).str.lower() == s])
+            for s in SEVERITY_ORDER
+            if len(vulns_df[vulns_df[severity_col].astype(str).str.lower() == s])
+        }
+        hotspot_severity_counts = {
+            s.title(): len(hotspots_df[hotspots_df[severity_col].astype(str).str.lower() == s])
+            for s in SEVERITY_ORDER
+            if len(hotspots_df[hotspots_df[severity_col].astype(str).str.lower() == s])
+        }
+        vuln_clause = build_severity_summary_clause(vuln_severity_counts, [s.title() for s in SEVERITY_ORDER])
+        hotspot_clause = build_severity_summary_clause(hotspot_severity_counts, [s.title() for s in SEVERITY_ORDER])
+
+        if len(vulns_df) == 0:
+            intro = f"{tool_labels[tool]}-identified {len(hotspots_df)} security {plural('hotspot', len(hotspots_df))}{hotspot_clause}"
+        else:
+            intro = f"{tool_labels[tool]}-identified {len(vulns_df)} {plural('vulnerability', len(vulns_df))}{vuln_clause}"
+            if len(hotspots_df) > 0:
+                intro += f" and {len(hotspots_df)} security {plural('hotspot', len(hotspots_df))}{hotspot_clause}"
+        intro += f" within {app_preferred_name} repositories (scan results from {scan_date} ET)."
+    else:
+        intro = f"{tool_labels[tool]}-identified {total} {plural('vulnerability', total)}"
+        intro += build_severity_summary_clause({s.title(): c for s, c in severity_counts.items()}, [s.title() for s in SEVERITY_ORDER])
+        intro += f" within {app_preferred_name} assets (scan results from {scan_date} ET)."
+
+    outline = render_tool_outline(filtered, field, vuln_name_col, severity_col, responsibility_col, first_seen_col, finding_type_col)
+    groups = list(filtered[field].dropna().unique()) if field in filtered.columns else []
+
+    return ToolResult(tool, intro=intro, outline=outline, total_findings=total, overdue_findings=overdue, severity_counts=severity_counts, groups=groups)
+
+
+@dataclass
+class CRInfo:
+    cr_number: str = ""
+    proposed_change_summary: str = ""
+    change_type: str = ""
+    request_date: str = ""
+    due_date: str = ""
+    categorization_level: str = ""
+    hva: str = ""
+    isd_poc: str = ""
+    fisma_boundary: str = ""
+    ato_expiration: str = ""
+    is_emergency: bool = False
+    network_rules: list = field(default_factory=list)
+
+
+CHANGE_TYPES = ["Release", "Firewall", "Configuration", "Infrastructure", "Emergency", "Other"]
+CATEGORIZATION_LEVELS = ["Low", "Moderate", "High"]
+
+
+def collect_cr_info():
+    print(f"\n{BOLD}{UNDERLINE}CR Information{END}")
+    info = CRInfo()
+    info.cr_number = ask("CCB Change Request (CR) number")
+    info.proposed_change_summary = ask('Proposed Change Summary (e.g. "AppName-Production FY26 Release 4")')
+    info.change_type = ask_choice("Change Type:", CHANGE_TYPES)
+    info.request_date = ask("Request Date (MM/DD/YYYY)", TODAY.strftime("%m/%d/%Y"))
+    info.due_date = ask("Planned Deployment Date / Due Date (MM/DD/YYYY)")
+    info.categorization_level = ask_choice("Current System Categorization Level:", CATEGORIZATION_LEVELS)
+    info.hva = "Yes" if ask_yes_no("Is this a High Value Asset (HVA)?", default="n") else "No"
+    info.isd_poc = ask("ISD POC(s) for this SIA")
+    info.fisma_boundary = ask("FISMA ATO Boundary")
+    info.ato_expiration = ask("ATO Expiration Date (MM/DD/YYYY)")
+    info.is_emergency = ask_yes_no("Is this an emergency CR?", default="n")
+
+    if info.change_type == "Firewall" and ask_yes_no("Enter network firewall rule details?", default="y"):
+        while True:
+            rule = {
+                "local_function": ask("Local Server Function"),
+                "local_env": ask("Local Server Environment"),
+                "local_hostname": ask("Local Hostname"),
+                "local_ip": ask("Local IP Address"),
+                "remote_hostname": ask("Remote Hostname"),
+                "remote_ip": ask("Remote IP Address"),
+                "port": ask("Port"),
+                "protocol": ask("Protocol (TCP/UDP/ICMP)"),
+                "direction": ask("Inbound or Outbound"),
+                "reason": ask("Reason"),
+            }
+            info.network_rules.append(rule)
+            if not ask_yes_no("Add another network rule?", default="n"):
+                break
+
+    return info
+
+
+def derive_isd_analysis(info, tool_results, applicable_tools):
+    if not applicable_tools:
+        return f"ISD has identified no security impacts from this change request. There are no vulnerability scanning tools related to this change request."
+
+    tools_with_findings = [t for t in applicable_tools if tool_results[t].total_findings > 0]
+    tools_overdue = [t for t in applicable_tools if tool_results[t].overdue_findings > 0]
+
+    if not tools_with_findings:
+        return (
+            f"ISD has identified no security impacts from this change request. "
+            f"There are no outstanding vulnerabilities identified by the following vulnerability scanning tool(s): {', '.join(applicable_tools)}."
+        )
+
+    impact_clause = "positive" if not tools_overdue else ""
+    lead = "ISD has identified positive security impacts from this" if impact_clause else "ISD has identified security impacts from this"
+    text = (
+        f"{lead} change request. There are outstanding vulnerabilities identified by the following vulnerability "
+        f"scanning tool(s): {', '.join(tools_with_findings)}."
+    )
+    return text
+
+
+def derive_recommendation(tool_results, applicable_tools):
+    tools_overdue = [t for t in applicable_tools if tool_results[t].overdue_findings > 0]
+    critical_overdue = any(
+        tool_results[t].severity_counts.get("critical", 0) > 0 and tool_results[t].overdue_findings > 0
+        for t in applicable_tools
+    )
+    if critical_overdue:
+        return "Conditionally Approve", "Overdue critical-severity findings are present; conditions require prioritized remediation."
+    return "Conditionally Approve", "Standard remediation-timeframe and compliance conditions apply to nearly every CR."
+
+
+def derive_conditions(info, tool_results, applicable_tools):
+    conditions = []
+    tools_overdue = [t for t in applicable_tools if tool_results[t].overdue_findings > 0]
+
+    if tools_overdue:
+        conditions.append(("text", "Prioritize the delayed remediation of overdue vulnerabilities based on risk posed and severity score."))
+    if applicable_tools:
+        conditions.append(("link", "Remediate vulnerabilities within permitted remediation timeframes in accordance with ", "DR 3530-006", "."))
+        conditions.append(("text", "Make certain that vulnerabilities are remediated within the permitted remediation timeframes going forward:"))
+        conditions.append(("subtext", "Critical vulnerabilities must be remediated in 14 days."))
+        conditions.append(("subtext", "High, Medium, and Low vulnerabilities must be remediated within 30 days."))
+
+    if info.change_type == "Firewall":
+        conditions.insert(0, ("link", "Follow the firewall guidelines in accordance with ", "DR 3530-007", "."))
+        conditions.insert(1, ("subtext", "Require Encryption using FIPS 140-2/140-3 validated cryptographic modules with the strongest cipher strength (e.g., AES-256 instead of DES or AES-128)."))
+        conditions.insert(2, ("subtext", "Implement secure authentication for the application to the extent that is technically feasible (e.g., complex randomly generated API keys or PKI authentication)."))
+
+    return conditions
+
+
+def derive_nist_controls(info, applicable_tools):
+    controls = []
+    if applicable_tools:
+        controls.append(("Risk Assessment (RA-5)", "Vulnerability Monitoring and Scanning", "Critical vulnerabilities must be remediated within 14 days\nHigh, Medium, and Low vulnerabilities must be remediated within 30 days"))
+    if info.change_type == "Firewall":
+        controls.append(("System and Communications Protection (SC-8)", "Transmission Confidentiality and Integrity", "Require encryption using FIPS 140-2/140-3 validated cryptographic modules"))
+        controls.append(("Identification and Authentication (IA-5)", "Authenticator Management", "Implement secure authentication for the application"))
+    return controls
+
+
+def derive_risk_management_summary(tool_results, applicable_tools):
+    any_findings = any(tool_results[t].total_findings > 0 for t in applicable_tools)
+    return {
+        "Is the technical lead/project lead aware of potential security-related issues/challenges?": "Yes",
+        "Have components and/or software been scanned for vulnerabilities / baseline compliance?": "Yes" if applicable_tools else "No",
+        "Are there any known vulnerabilities based on the information provided in the change request?": "Yes" if any_findings else "No",
+        "Were any privacy/PII concerns identified based on the information provided in the change request?": None,
+        "Were any record management concerns identified based on the information provided in the change request?": None,
+    }
+
+
+def derive_security_observations(info, tool_results, applicable_tools):
+    observations = []
+    for rule in info.network_rules:
+        if rule.get("local_ip") and rule.get("remote_ip"):
+            observations.append(
+                f"The source IP address of {rule['local_ip']} communicates with the destination IP address of {rule['remote_ip']} "
+                f"over port {rule.get('port', 'Unknown')}/{rule.get('protocol', 'Unknown')} ({rule.get('direction', 'Unknown')})."
+            )
+    for tool in applicable_tools:
+        result = tool_results[tool]
+        for entry in result.outline:
+            if entry.get("kev"):
+                observations.append(f"{tool}: a Known Exploited Vulnerability (KEV) is present - {entry['text']}")
+    return observations
+
+
+def detect_missing_information(info, applicable_tools):
+    missing = []
+    if not info.due_date:
+        missing.append("What is the planned deployment/due date for this CR?")
+    if not info.fisma_boundary:
+        missing.append("What is the FISMA ATO Boundary for this application?")
+    if not info.ato_expiration:
+        missing.append("What is the current ATO expiration date for this application?")
+    if not applicable_tools:
+        missing.append("Which security scanning tools (if any) are applicable to this change?")
+    return missing
+
+
+def draft_missing_info_email(app_name, cr_info, missing_questions):
+    if not missing_questions:
+        return None
+
+    lines = [
+        f"Subject: Information Needed for SIA - {app_name} CR#{cr_info.cr_number or '[CR NUMBER]'}",
+        "",
+        "Hello,",
+        "",
+        f"To finish the Security Impact Analysis for {app_name} CR#{cr_info.cr_number or '[CR NUMBER]'}, "
+        "ISD needs a bit more information:",
+        "",
     ]
-    return [text for applies, text in rules if applies]
+    lines.extend(f"  - {q}" for q in missing_questions)
+    lines.extend(["", "Thank you,", "ISD Cybersecurity Programs Branch"])
+
+    email_text = "\n".join(lines)
+    email_path = OUTPUT_DIR / f"missing_info_email_{app_name.replace(' ', '-')}.txt"
+    email_path.write_text(email_text, encoding="utf-8")
+    return email_path
 
 
-def recommendation_text(context: CRContext, findings: list[Finding]) -> list[str]:
-    rules: list[tuple[bool, str]] = [
-        (True, "Implement the change in accordance with approved USDA and FNS security policies, configuration-management procedures, and authorized system security documentation."),
-        (context.server_build is True, "Document the approved baseline, inventory new components, and complete authenticated vulnerability scans before production use."),
-        (context.decommissioning is True, "Confirm removal of decommissioned components from inventories, credentials, firewall rules, monitoring, backups, and scanner targets."),
-        (context.firewall_change is True, "Document the business purpose, source, destination, protocol, port, owner, and review date for each firewall rule."),
-        (any(f.timeframe is Timeframe.OUTSIDE for f in findings), "Remediate overdue findings before release when feasible; otherwise obtain documented risk acceptance with owners and target dates."),
-    ]
-    return [text for applies, text in rules if applies]
+@dataclass
+class SIAContent:
+    app_name: str
+    cr_info: CRInfo
+    applicable_tools: list
+    tool_results: dict
+    recommendation: str
+    recommendation_rationale: str
+    isd_analysis: str
+    observations: list
+    conditions: list
+    nist_controls: list
+    risk_management: dict
 
 
-def impacted_controls(context: CRContext, findings: list[Finding]) -> list[str]:
-    mappings: list[tuple[bool, str]] = [
-        (context.server_build is True, "CM-2 Baseline Configuration"),
-        (context.server_build is True or context.decommissioning is True, "CM-8 System Component Inventory"),
-        (bool(findings), "RA-5 Vulnerability Monitoring and Scanning"),
-        (context.encryption_or_authentication is True, "SC-8 Transmission Confidentiality and Integrity"),
-        (context.encryption_or_authentication is True, "IA-5 Authenticator Management"),
-    ]
-    return [control for applies, control in mappings if applies]
+def build_sia_content(app_name, cr_info, applicable_tools, tool_results):
+    recommendation, rationale = derive_recommendation(tool_results, applicable_tools)
+    return SIAContent(
+        app_name=app_name,
+        cr_info=cr_info,
+        applicable_tools=applicable_tools,
+        tool_results=tool_results,
+        recommendation=recommendation,
+        recommendation_rationale=rationale,
+        isd_analysis=derive_isd_analysis(cr_info, tool_results, applicable_tools),
+        observations=derive_security_observations(cr_info, tool_results, applicable_tools),
+        conditions=derive_conditions(cr_info, tool_results, applicable_tools),
+        nist_controls=derive_nist_controls(cr_info, applicable_tools),
+        risk_management=derive_risk_management_summary(tool_results, applicable_tools),
+    )
 
 
-# Filling in the Word template
+def present_review(content):
+    print(f"\n{BOLD}{UNDERLINE}Pre-Generation Review{END}")
+    print(f"Application: {content.app_name}")
+    print(f"CR Number: {content.cr_info.cr_number}")
+    print(f"Change Type: {content.cr_info.change_type}")
+    print(f"Applicable Scanners: {', '.join(content.applicable_tools) or 'None'}")
+
+    for tool in content.applicable_tools:
+        r = content.tool_results[tool]
+        print(f"\n{tool}: {r.total_findings} finding(s), {r.overdue_findings} overdue")
+        print(f"  {r.intro}")
+
+    print(f"\nProposed ISD Recommendation: {content.recommendation}")
+    print(f"  Rationale: {content.recommendation_rationale}")
+
+    if content.observations:
+        print(f"\nSecurity Observations:")
+        for obs in content.observations:
+            print(f"  - {obs}")
+
+    print(f"\nImpacted NIST Controls:")
+    for control, desc, status in content.nist_controls:
+        print(f"  - {control}: {desc}")
+
+    print(f"\nRisk Management Summary:")
+    for question, answer in content.risk_management.items():
+        print(f"  {question} {answer if answer is not None else '[unresolved]'}")
+
+    if data_issues:
+        print(f"\n{BOLD}Data Issues Detected:{END}")
+        for issue in data_issues:
+            print(f"  - {issue}")
+
+    if analyst_flags:
+        print(f"\n{BOLD}Analyst Attention Needed:{END}")
+        for flagged in analyst_flags:
+            print(f"  - {flagged}")
 
 
-def add_hyperlink(paragraph: Paragraph, text: str, url: str) -> None:
-    rel = paragraph.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
-    hyperlink, run, properties = OxmlElement("w:hyperlink"), OxmlElement("w:r"), OxmlElement("w:rPr")
-    hyperlink.set(qn("r:id"), rel)
-    color, underline = OxmlElement("w:color"), OxmlElement("w:u")
+def resolve_open_items(content):
+    for question in list(content.risk_management):
+        if content.risk_management[question] is None:
+            content.risk_management[question] = "Yes" if ask_yes_no(question, default="n") else "No"
+
+    if not ask_yes_no(f"\nUse proposed ISD Recommendation of '{content.recommendation}'?", default="y"):
+        content.recommendation = ask_choice("Select ISD Recommendation:", ["Approve", "Conditionally Approve", "Defer", "Unknown"])
+
+
+def delete_paragraph(paragraph):
+    p = paragraph._element
+    p.getparent().remove(p)
+
+
+def add_hyperlink(paragraph, text, url):
+    part = paragraph.part
+    r_id = part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    run = OxmlElement("w:r")
+    rpr = OxmlElement("w:rPr")
+    color = OxmlElement("w:color")
     color.set(qn("w:val"), "0563C1")
+    underline = OxmlElement("w:u")
     underline.set(qn("w:val"), "single")
-    properties.extend([color, underline])
-    node = OxmlElement("w:t")
-    node.text = text
-    run.extend([properties, node])
+    rpr.append(color)
+    rpr.append(underline)
+    run.append(rpr)
+    text_el = OxmlElement("w:t")
+    text_el.text = text
+    run.append(text_el)
     hyperlink.append(run)
+
     paragraph._p.append(hyperlink)
 
 
-def insert_after(cursor: Paragraph, text: str = "", style: str | None = None) -> Paragraph:
-    element = OxmlElement("w:p")
-    cursor._p.addnext(element)
-    paragraph = Paragraph(element, cursor._parent)
-    if style:
-        try:
-            paragraph.style = style
-        except KeyError:
-            pass
-    if text:
-        paragraph.add_run(text)
-    return paragraph
+def shade_cell(cell, hex_color):
+    shading = OxmlElement("w:shd")
+    shading.set(qn("w:val"), "clear")
+    shading.set(qn("w:fill"), hex_color)
+    cell._tc.get_or_add_tcPr().append(shading)
 
 
-def find_heading(document, needle: str) -> Paragraph | None:
-    target = needle.casefold()
-    return next((p for p in document.paragraphs if target in p.text.strip().casefold()), None)
-
-
-def replace_placeholders(document, replacements: dict[str, str]) -> None:
-    paragraphs = list(document.paragraphs)
-    for section in document.sections:
-        paragraphs.extend(section.header.paragraphs)
-        paragraphs.extend(section.footer.paragraphs)
-    for table in document.tables:
-        for row in table.rows:
-            for cell in row.cells:
-                paragraphs.extend(cell.paragraphs)
-    for paragraph in paragraphs:
-        updated = paragraph.text
-        for old, new in replacements.items():
-            updated = updated.replace(old, new)
-        if updated != paragraph.text:
-            if paragraph.runs:
-                paragraph.runs[0].text = updated
-                for run in paragraph.runs[1:]:
-                    run.text = ""
-            else:
-                paragraph.add_run(updated)
-
-
-def append_section(document, heading: str, texts: list[str]) -> None:
-    cursor = find_heading(document, heading)
-    if cursor:
-        for text in texts:
-            cursor = insert_after(cursor, text)
-
-
-def append_table(document, heading: str, rows: list[tuple[str, str]]) -> None:
-    anchor = find_heading(document, heading)
-    if not anchor:
-        return
-    table = document.add_table(rows=1, cols=2)
+def add_two_col_table(doc, rows, header=None):
+    table = doc.add_table(rows=0, cols=2)
     table.style = "Table Grid"
-    table.rows[0].cells[0].text, table.rows[0].cells[1].text = "Item", "Assessment"
+    if header:
+        row = table.add_row()
+        row.cells[0].text, row.cells[1].text = header
+        for cell in row.cells:
+            shade_cell(cell, "1F3B73")
+            cell.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+            cell.paragraphs[0].runs[0].font.bold = True
     for left, right in rows:
-        cells = table.add_row().cells
-        cells[0].text, cells[1].text = left, right
-    anchor._p.addnext(table._tbl)
+        row = table.add_row()
+        row.cells[0].text = str(left)
+        row.cells[1].text = str(right)
+    return table
 
 
-def scanner_intro(scanner: Scanner, findings: list[Finding], application: str) -> str:
-    dates = [f.last_seen or f.first_seen for f in findings if f.last_seen or f.first_seen]
-    date = max(dates).strftime("%m/%d/%Y") if dates else "Unknown"
-    assets = {f.asset for f in findings if f.asset}
-    target = next(iter(assets)) if len(assets) == 1 else f"{len(assets)} assets/sites/repositories"
-    return (
-        f"The {scanner.value} tool—used for {SCANNER_PURPOSES[scanner]}—identified "
-        f"{len(findings)} {plural('vulnerability', len(findings))} for {application} "
-        f"in {target} (scan results through {date})."
-    )
+def add_section_banner(doc, text):
+    table = doc.add_table(rows=1, cols=1)
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    cell = table.rows[0].cells[0]
+    cell.text = text
+    shade_cell(cell, "1F3B73")
+    run = cell.paragraphs[0].runs[0]
+    run.font.bold = True
+    run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
-def add_scanner_summaries(
-    document,
-    findings: list[Finding],
-    application: str,
-    loaded_scanners: set[Scanner],
-) -> None:
-    cursor = find_heading(document, "Security Tool Vulnerability Summaries")
-    if cursor is None:
-        raise SIAError("Template is missing the 'Security Tool Vulnerability Summaries' heading.")
-    all_groups = group_findings(findings)
-    for scanner in Scanner:
-        scanner_findings = [finding for finding in findings if finding.scanner is scanner]
-        if scanner not in loaded_scanners:
-            continue
-        cursor = insert_after(cursor)
-        run = cursor.add_run(SCANNER_HEADINGS[scanner])
-        run.bold = run.underline = True
-        if scanner_findings:
-            intro = scanner_intro(scanner, scanner_findings, application)
+def add_bold_underline_line(doc, text):
+    p = doc.add_paragraph()
+    run = p.add_run(text)
+    run.bold = True
+    run.underline = True
+    return p
+
+
+def add_recommendation_banner(doc, recommendation):
+    add_section_banner(doc, "ISD Recommendation")
+    table = doc.add_table(rows=1, cols=1)
+    cell = table.rows[0].cells[0]
+    cell.text = recommendation
+    shade_cell(cell, "92D050")
+    cell.paragraphs[0].runs[0].font.bold = True
+    cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+
+def add_outline_to_doc(doc, outline):
+    level_style = {
+        "group": None,
+        "timeframe": "Heading 3",
+        "responsibility": 1,
+        "severity": 2,
+        "vuln": 3,
+    }
+    for entry in outline:
+        level = entry["level"]
+        text = entry["text"]
+        if level == "blank":
+            doc.add_paragraph()
+        elif level == "group":
+            p = doc.add_paragraph()
+            run = p.add_run(text)
+            run.bold = True
+            run.underline = True
+        elif level == "timeframe":
+            doc.add_heading(text.rstrip(":"), level=3)
         else:
-            intro = (
-                f"The selected {scanner.value} export contained no findings "
-                f"mapped to {application}."
-            )
-        cursor = insert_after(cursor, intro)
-        cursor = insert_after(cursor, "For detailed information, see the ")
-        add_hyperlink(cursor, f"{scanner.value} vulnerability dashboard", DASHBOARDS[scanner])
-        cursor.add_run(".")
-        groups = [group for group in all_groups if group.scanner is scanner]
-        by_asset: dict[str, list[FindingGroup]] = defaultdict(list)
-        for group in groups:
-            by_asset[group.asset].append(group)
-        for asset, asset_groups in by_asset.items():
-            cursor = insert_after(cursor, asset, "Heading 2")
-            by_timeframe: dict[Timeframe, list[FindingGroup]] = defaultdict(list)
-            for group in asset_groups:
-                by_timeframe[group.timeframe].append(group)
-            for timeframe in sorted(by_timeframe, key=lambda value: TIMEFRAME_ORDER[value]):
-                tf_groups = by_timeframe[timeframe]
-                cursor = insert_after(cursor, f"{timeframe.value} | {sum(g.count for g in tf_groups)} Findings", "Heading 3")
-                by_resp: dict[str, list[FindingGroup]] = defaultdict(list)
-                for group in tf_groups:
-                    by_resp[group.responsibility].append(group)
-                for responsibility in sorted(by_resp, key=str.casefold):
-                    resp_groups = by_resp[responsibility]
-                    cursor = insert_after(cursor, f"Responsibility of {responsibility} | {sum(g.count for g in resp_groups)} Findings", "SIA Finding 1")
-                    by_severity: dict[str, list[FindingGroup]] = defaultdict(list)
-                    for group in resp_groups:
-                        by_severity[group.severity].append(group)
-                    for severity in sorted(by_severity, key=lambda value: SEVERITY_ORDER.get(value, 99)):
-                        sev_groups = by_severity[severity]
-                        cursor = insert_after(cursor, f"{severity} Severity | {sum(g.count for g in sev_groups)} Findings", "SIA Finding 2")
-                        for group in sev_groups:
-                            date = group.first_seen.strftime("%m/%d/%Y") if group.first_seen else "Unknown"
-                            kind = " Security Hotspot" if group.finding_type == "Security Hotspot" else ""
-                            cursor = insert_after(cursor, f"{group.count} {plural('Instance', group.count)}{kind} of {group.name} — Present since {date}", "SIA Finding 3")
+            style_level = level_style[level]
+            doc.add_paragraph(text, style=LIST_STYLES.get(style_level))
 
 
-def generate_document(
-    template: Path,
-    output: Path,
-    context: CRContext,
-    findings: list[Finding],
-    loaded_scanners: set[Scanner] | None = None,
-) -> Path:
-    if not template.exists():
-        raise SIAError(f"Official SIA template not found: {template}")
-    try:
-        document = Document(template)
-    except Exception as exc:
-        raise SIAError(f"Could not open template {template}: {exc}") from exc
-    for name, base in (("SIA Finding 1", "List Bullet"), ("SIA Finding 2", "List Bullet 2"), ("SIA Finding 3", "List Bullet 3")):
-        if name not in document.styles:
-            style = document.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
-            if base in document.styles:
-                style.base_style = document.styles[base]
-    replace_placeholders(document, {
-        "{{APPLICATION}}": context.application, "{{CR_IDENTIFIER}}": context.cr_identifier,
-        "{{CHANGE_SUMMARY}}": context.change_summary, "{{ISD_RECOMMENDATION}}": context.recommendation,
-        "{{ANALYST_NAME}}": context.analyst_name,
-    })
-    append_section(document, "ISD Analysis", [analysis_text(context, findings)])
-    append_section(document, "ISD Security Observations", observation_text(context, findings))
-    add_scanner_summaries(
-        document,
-        findings,
-        context.application,
-        loaded_scanners or {finding.scanner for finding in findings},
-    )
-    append_section(document, "Detailed ISD Recommendation", recommendation_text(context, findings))
-    scanners = sorted({finding.scanner.value for finding in findings}, key=str.casefold)
-    risk_rows = [
-        ("Components scanned", f"Yes — scanner data loaded from {joined(scanners)}" if scanners else "No scanner data loaded"),
-        ("Findings outside remediation timeframe", "Yes" if any(f.timeframe is Timeframe.OUTSIDE for f in findings) else "No"),
-        ("Privacy impact", "Analyst response required" if context.privacy_impact is None else ("Yes" if context.privacy_impact else "No")),
-        ("Records-management impact", "Analyst response required" if context.records_impact is None else ("Yes" if context.records_impact else "No")),
-    ]
-    append_table(document, "Risk Management Summary", risk_rows)
-    append_table(document, "Impacted NIST SP 800-53 Controls", [(item, "Applicable") for item in impacted_controls(context, findings)])
-    output.parent.mkdir(parents=True, exist_ok=True)
-    document.save(output)
-    return output.resolve()
+def add_conditions_to_doc(doc, conditions):
+    for entry in conditions:
+        kind = entry[0]
+        if kind == "text":
+            doc.add_paragraph(entry[1], style="List Bullet")
+        elif kind == "subtext":
+            doc.add_paragraph(entry[1], style="List Bullet 2")
+        elif kind == "link":
+            _, prefix, link_key, suffix = entry
+            label, url = POLICY_LINKS[link_key]
+            p = doc.add_paragraph(style="List Bullet")
+            p.add_run(prefix)
+            add_hyperlink(p, label, url)
+            p.add_run(suffix)
 
 
-# Questions and the main run sequence
+def add_network_rules_table(doc, rules):
+    if not rules:
+        return
+    headers = ["Local Function", "Local Env", "Local Hostname", "Local IP", "Remote Hostname", "Remote IP", "Port", "Protocol", "Direction", "Reason"]
+    table = doc.add_table(rows=1, cols=len(headers))
+    table.style = "Table Grid"
+    for cell, header in zip(table.rows[0].cells, headers):
+        cell.text = header
+        shade_cell(cell, "1F3B73")
+        cell.paragraphs[0].runs[0].font.bold = True
+        cell.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    for rule in rules:
+        row = table.add_row()
+        values = [rule.get(k, "") for k in ("local_function", "local_env", "local_hostname", "local_ip", "remote_hostname", "remote_ip", "port", "protocol", "direction", "reason")]
+        for cell, value in zip(row.cells, values):
+            cell.text = str(value)
 
 
-def ask_bool(question: str, current: bool | None) -> bool | None:
-    if current is not None or not sys.stdin.isatty():
-        return current
-    while True:
-        answer = input(f"{question} [y/n/unknown]: ").strip().casefold()
-        if answer in {"y", "yes"}:
-            return True
-        if answer in {"n", "no"}:
-            return False
-        if answer in {"", "u", "unknown"}:
-            return None
-        print("Enter y, n, or unknown.")
+def generate_document(content):
+    doc = Document(TEMPLATE_PATH)
+    if doc.paragraphs and not doc.paragraphs[0].text.strip():
+        delete_paragraph(doc.paragraphs[0])
+
+    doc.add_heading("FNA OIT | ISD Cybersecurity Programs Branch", level=0)
+    doc.add_paragraph(f"CCB Change Request (CR)#{content.cr_info.cr_number} | Security Impact Analysis (SIA)")
+
+    cr = content.cr_info
+    add_two_col_table(doc, [
+        ("Proposed Change Summary", cr.proposed_change_summary),
+        ("Change Type", cr.change_type),
+        ("Request Date", cr.request_date),
+        ("Planned Deployment Date (Due Date)", cr.due_date),
+        ("Current System Categorization Level", cr.categorization_level),
+        ("High Value Asset (HVA)", cr.hva),
+        ("ISD POC(s) for this SIA", cr.isd_poc),
+        ("FISMA ATO Boundary", cr.fisma_boundary),
+        ("ATO Expiration Date", cr.ato_expiration),
+    ], header=("CR Information", "Details"))
+
+    add_section_banner(doc, "Description of Proposed Changes")
+    doc.add_paragraph(cr.proposed_change_summary or "No description provided.")
+    add_network_rules_table(doc, cr.network_rules)
+
+    add_recommendation_banner(doc, content.recommendation)
+
+    add_section_banner(doc, "ISD Analysis: Potential Cybersecurity/Privacy Issues and Challenges")
+    doc.add_paragraph(content.isd_analysis)
+
+    if content.observations:
+        add_bold_underline_line(doc, "ISD Security Observations:")
+        for obs in content.observations:
+            doc.add_paragraph(obs, style="List Bullet")
+
+    add_section_banner(doc, "Security Tool Vulnerability Summaries")
+    if not content.applicable_tools:
+        doc.add_paragraph("There are no Vulnerability Scanning Tools that are directly related to this change request.")
+    for tool in content.applicable_tools:
+        result = content.tool_results[tool]
+        add_bold_underline_line(doc, f"{tool} Vulnerability Summary:")
+        doc.add_paragraph(result.intro)
+        doc.add_paragraph(f"For detailed information on {tool} vulnerabilities, please see the {tool} Vulnerability Instance Dashboard.")
+        add_outline_to_doc(doc, result.outline)
+
+    add_section_banner(doc, "Detailed ISD Recommendation with Conditions")
+    doc.add_paragraph(f"ISD recommends {content.recommendation.lower()} with the following conditions:")
+    add_conditions_to_doc(doc, content.conditions)
+
+    doc.add_paragraph("Separate from the conditions of the CR recommendation, the application team must also comply with the following USDA and FNA requirements:")
+    doc.add_paragraph("Application Teams should notify their Project Manager to inform FNA Leadership of any outages that occur in their Production environments. The following FNA Leadership POCs must be notified:", style="List Bullet")
+    for poc in FNA_LEADERSHIP_POCS:
+        doc.add_paragraph(poc, style="List Bullet 2")
+    for key in ("FNA DevOps", "DR 3545-003", "DR 3580-004"):
+        label, url = POLICY_LINKS[key]
+        p = doc.add_paragraph(style="List Bullet")
+        add_hyperlink(p, label, url)
+
+    add_section_banner(doc, "Risk Management Summary")
+    add_two_col_table(doc, list(content.risk_management.items()))
+
+    add_section_banner(doc, "Impacted NIST SP 800-53 Controls")
+    table = doc.add_table(rows=1, cols=3)
+    table.style = "Table Grid"
+    for cell, header in zip(table.rows[0].cells, ["NIST 800-53 Control", "Description", "Status"]):
+        cell.text = header
+        shade_cell(cell, "ADD8E6")
+        cell.paragraphs[0].runs[0].font.bold = True
+    for control, desc, status in content.nist_controls:
+        row = table.add_row()
+        row.cells[0].text = control
+        row.cells[1].text = desc
+        row.cells[2].text = status
+
+    safe_app = content.app_name.replace(" ", "-").split("-")[0] if "-" in content.app_name else content.app_name.replace(" ", "-")
+    app_folder = OUTPUT_DIR / safe_app
+    app_folder.mkdir(exist_ok=True)
+    cr_suffix = content.cr_info.cr_number or TODAY.strftime("%m-%d-%Y")
+    outfile = app_folder / f"SIA_{safe_app}_CR{cr_suffix}.docx"
+    doc.save(outfile)
+    return outfile
 
 
-def choose_application(aliases: ApplicationAliases) -> str:
-    """Ask for a name and resolve it only through app_aliases.yaml."""
-    if not sys.stdin.isatty():
-        raise SIAError("Pass --application with a name or alias from app_aliases.yaml.")
-    while True:
-        answer = input("Application name or acronym: ").strip()
-        preferred_name = aliases.resolve(answer)
-        if preferred_name:
-            show_success(f"Using {preferred_name}")
-            return preferred_name
-        print(f"{answer!r} was not found in app_aliases.yaml. Please try again.")
+def main():
+    book = load_alias_book(ALIASES_PATH)
 
+    selected_tools = ask_multi_choice("Which security tools may have scan data available for this run?", ALL_SEC_TOOLS)
+    datasets = load_all_datasets(selected_tools)
 
-def argument_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Generate an SIA from local scanner CSV exports.")
-    parser.add_argument("--files", nargs="*", type=Path, help="CSV exports; scanner type is detected by schema")
-    parser.add_argument("--manual", action="store_true", help="Use the native multi-file picker")
-    parser.add_argument("--browse-folder", action="store_true", help="Browse to a folder and import its newest exports")
-    parser.add_argument("--data-dir", action="append", type=Path, help="Discover and import exports from this folder; repeatable")
-    parser.add_argument("--no-import", action="store_true", help="Read selected exports in place instead of copying them")
-    parser.add_argument("--application")
-    parser.add_argument("--all", action="store_true", help="Portfolio mode: include all applications")
-    parser.add_argument("--aliases", type=Path, default=aliases_file)
-    parser.add_argument("--template", type=Path, default=template_file)
-    parser.add_argument("--output", type=Path)
-    parser.add_argument("--cr-id", default="")
-    parser.add_argument("--analyst-name", default=your_name)
-    parser.add_argument("--change-summary", default="")
-    parser.add_argument("--recommendation", choices=("Approve", "Defer", "Unknown"), default="Unknown")
-    parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--as-of", help="Policy evaluation date: YYYY-MM-DD")
-    boolean = argparse.BooleanOptionalAction
-    parser.add_argument("--firewall", action=boolean, default=None)
-    parser.add_argument("--server-build", action=boolean, default=None)
-    parser.add_argument("--decommission", action=boolean, default=None)
-    parser.add_argument("--encryption-auth", action=boolean, default=None)
-    parser.add_argument("--privacy-impact", action=boolean, default=None)
-    parser.add_argument("--records-impact", action=boolean, default=None)
-    return parser
+    suggestions = audit_unmapped_identifiers(datasets, book)
+    review_alias_suggestions(suggestions, book)
 
-
-def run(argv: list[str] | None = None) -> Path | None:
-    args = argument_parser().parse_args(argv)
-    create_workspace()
-    show_heading("Security Impact Analysis Automation")
-    show_info(f"Working folder: {sia_folder}")
-
-    if args.manual:
-        paths = choose_csvs_with_dialog()
-    elif args.browse_folder:
-        selected_folder = choose_folder_with_dialog()
-        paths, rejected = discover_csvs([selected_folder] if selected_folder else [])
-        if rejected:
-            show_warning(f"Ignored {len(rejected)} unsupported CSV file(s).")
-    elif args.files:
-        paths = [path.resolve() for path in args.files]
-    elif args.data_dir:
-        paths, rejected = discover_csvs(args.data_dir)
-        if rejected:
-            show_warning(f"Ignored {len(rejected)} unsupported CSV file(s).")
+    print(f"\n{BOLD}{UNDERLINE}Application Identification{END}")
+    app_name = ask("What application team submitted this change request (CR)? Name/acronym")
+    resolved = book.resolve(app_name)
+    if resolved:
+        print(f"INFO: {app_name!r} resolved to preferred name {resolved!r}.")
+        app_name = resolved
     else:
-        # Normal repeat runs use the managed scanner folders beside this script.
-        paths, rejected = discover_csvs([scan_data_folder])
-        if rejected:
-            show_warning(f"Ignored {len(rejected)} unsupported CSV file(s).")
-        if not paths and sys.stdin.isatty():
-            print("No stored exports were found. Choose a folder containing your downloads.")
-            selected_folder = choose_folder_with_dialog()
-            paths, rejected = discover_csvs([selected_folder] if selected_folder else [])
-    if not paths:
-        raise SIAError("No valid scanner CSVs found. Use --manual, --browse-folder, --files, or --data-dir.")
-    if not args.no_import:
-        paths = import_exports(paths)
+        print(f"WARNING: {app_name!r} is not a known application name or alias; using it as-is.")
 
-    show_heading("Selected scanner exports")
-    findings, skipped, seen = [], [], set()
-    for path in paths:
-        scanner, parsed, rejected_rows = parse_csv(path)
-        if scanner in seen:
-            raise SIAError(f"More than one {scanner.value} export selected; select one per scanner.")
-        seen.add(scanner)
-        show_info(f"{scanner.value}: {path.name}")
-        findings.extend(parsed)
-        skipped.extend(f"{path.name} {reason}" for reason in rejected_rows)
-    if skipped:
-        show_warning(f"Skipped {len(skipped)} record(s):")
-        for reason in skipped:
-            print(f"  - {reason}", file=sys.stderr)
-    aliases = ApplicationAliases(args.aliases.resolve())
+    cr_info = collect_cr_info()
 
-    # Store the preferred YAML name on every recognized finding. Unknown names
-    # stay visible in the warning instead of quietly becoming new applications.
-    recognized_findings = []
-    unknown_app_counts: Counter[str] = Counter()
-    for finding in findings:
-        preferred_name = aliases.resolve(finding.application)
-        if preferred_name:
-            recognized_findings.append(replace(finding, application=preferred_name))
-        else:
-            unknown_app_counts[finding.application or "(blank)"] += 1
-    if unknown_app_counts:
-        details = ", ".join(
-            f"{name} ({count})"
-            for name, count in sorted(unknown_app_counts.items(), key=lambda item: item[0].casefold())
-        )
-        show_warning(f"Application names not found in app_aliases.yaml: {details}")
+    tool_results = {}
+    applicable_tools = []
+    for tool in selected_tools:
+        result = analyze_tool(tool, datasets.get(tool), app_name, book)
+        tool_results[tool] = result
+        if datasets.get(tool) is not None:
+            applicable_tools.append(tool)
 
-    if args.all:
-        application = "all"
-        # Portfolio mode keeps unknown records visible so they are not lost.
-        selected = [
-            replace(finding, application=aliases.resolve(finding.application) or finding.application)
-            for finding in findings
-        ]
+    content = build_sia_content(app_name, cr_info, applicable_tools, tool_results)
+
+    missing_questions = detect_missing_information(cr_info, applicable_tools)
+    email_path = draft_missing_info_email(app_name, cr_info, missing_questions)
+    if email_path:
+        print(f"\n{BOLD}Missing information detected.{END} A draft email was written to {email_path}")
+
+    present_review(content)
+    resolve_open_items(content)
+
+    if ask_yes_no("\nGenerate the final SIA document now?", default="y"):
+        outfile = generate_document(content)
+        print(f"\nWritten to {outfile.resolve()}")
     else:
-        requested_application = args.application or choose_application(aliases)
-        application = aliases.resolve(requested_application)
-        if application is None:
-            raise SIAError(
-                f"{requested_application!r} is not a preferred name or alias in app_aliases.yaml."
-            )
-        selected = [finding for finding in recognized_findings if finding.application == application]
-    as_of = datetime.fromisoformat(args.as_of).replace(tzinfo=timezone.utc) if args.as_of else None
-    selected = apply_policy(selected, as_of)
-    if args.dry_run:
-        show_heading("Interpretation preview")
-        print(dry_run_preview(selected, seen))
-        return None
-    context = CRContext(
-        application=application,
-        cr_identifier=args.cr_id,
-        change_summary=args.change_summary,
-        recommendation=args.recommendation,
-        firewall_change=ask_bool("Does the CR add or change firewall rules, ports, or services?", args.firewall),
-        server_build=ask_bool("Does the CR build or rebuild a server?", args.server_build),
-        decommissioning=ask_bool("Does the CR decommission a component?", args.decommission),
-        encryption_or_authentication=ask_bool("Does the CR change encryption or authentication?", args.encryption_auth),
-        privacy_impact=ask_bool("Does the CR have a privacy impact?", args.privacy_impact),
-        records_impact=ask_bool("Does the CR have a records-management impact?", args.records_impact),
-        analyst_name=args.analyst_name,
-    )
-    today = datetime.now().astimezone().date().isoformat()
-    output = args.output or finished_sia_folder / f"SIA_{slug(args.cr_id or application)}_{today}.docx"
-    result = generate_document(
-        args.template.resolve(),
-        output.resolve(),
-        context,
-        selected,
-        seen,
-    )
-    show_success(f"Finished SIA written to {result}")
-    if os.name == "nt":
-        try:
-            os.startfile(result)  # type: ignore[attr-defined]
-        except OSError:
-            pass
-    return result
-
-
-def main() -> None:
-    try:
-        run()
-    except (SIAError, ValueError) as exc:
-        print(f"{color('ERROR', '1;31')}: {exc}", file=sys.stderr)
-        raise SystemExit(2) from exc
+        print("Generation cancelled.")
 
 
 if __name__ == "__main__":
