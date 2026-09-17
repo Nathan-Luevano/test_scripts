@@ -40,7 +40,7 @@ import yaml
 from docx import Document
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-from docx.shared import RGBColor
+from docx.shared import RGBColor, Inches, Pt
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
@@ -183,21 +183,6 @@ def ask_choice(prompt, options):
             return options[int(raw) - 1]
         print("ERROR: invalid selection.")
 
-
-def ask_multi_choice(prompt, options):
-    menu = "\n".join(f"{i + 1}. {o}" for i, o in enumerate(options))
-    while True:
-        print(prompt)
-        print(menu)
-        raw = input('Enter numbers separated by commas (e.g. "1,3"): ').strip()
-        try:
-            picks = sorted({int(x.strip()) - 1 for x in raw.split(",") if x.strip()})
-        except ValueError:
-            print("ERROR: invalid selection.")
-            continue
-        if picks and all(0 <= p < len(options) for p in picks):
-            return [options[p] for p in picks]
-        print("ERROR: invalid selection.")
 
 
 @dataclass
@@ -469,15 +454,15 @@ def load_dataset(tool, paths):
     return df
 
 
-def load_all_datasets(selected_tools):
+def load_all_datasets():
     print("\nScanning for CSV exports...")
     discovered = discover_scanner_files(VULN_DATA_DIR)
     datasets = {}
 
-    for tool in selected_tools:
+    for tool in ALL_SEC_TOOLS:
         candidates = discovered.get(tool, [])
         if not candidates:
-            print(f"WARNING: No {tool} CSV export found under {VULN_DATA_DIR}.")
+            print(f"INFO: No {tool} data found under {VULN_DATA_DIR}; skipping {tool}.")
             datasets[tool] = None
             continue
 
@@ -525,7 +510,7 @@ def classify_timeframe_status(row, tool):
         return "Outside Permitted Remediation Timeframes" if age_days >= cutoff else "Within Permitted Remediation Timeframes"
 
     if tool == "Defender for Cloud":
-        first_seen = pd.to_datetime(row.get("FirstEvaluationDate"), errors="coerce", utc=True)
+        first_seen = pd.to_datetime(row.get("firstEvaluationDate"), errors="coerce", utc=True)
         if pd.isnull(first_seen):
             return "Within Permitted Remediation Timeframes"
         age_days = (pd.Timestamp.now(tz="UTC") - first_seen).days
@@ -562,7 +547,7 @@ def build_severity_summary_clause(counts, order):
     return f" ({', '.join(parts[:-1])}, and {parts[-1]})"
 
 
-def render_tool_outline(df, group_field, vuln_name_col, severity_col, responsibility_col, first_seen_col, finding_type_col=None):
+def render_tool_outline(df, group_field, vuln_name_col, severity_col, responsibility_col, first_seen_col, finding_type_col=None, link_col=None):
     outline = []
     groups = df[group_field].dropna().unique() if group_field in df.columns else ["Unknown"]
 
@@ -618,11 +603,22 @@ def render_tool_outline(df, group_field, vuln_name_col, severity_col, responsibi
                         first_seen_text = safe_date(vuln_df[first_seen_col]) if first_seen_col and first_seen_col in vuln_df.columns else None
                         kev_flag = "kev" in vuln_df.columns and vuln_df["kev"].any()
 
-                        line = f"{qty} {plural('Instance', qty)} of {str(vuln_name).replace(chr(59), '')}"
-                        if first_seen_text:
-                            line += f" - Present since {first_seen_text}"
+                        prefix = f"{qty} {plural('Instance', qty)} of "
+                        suffix = f" - Present since {first_seen_text}" if first_seen_text else ""
+                        link = None
+                        if link_col and link_col in vuln_df.columns:
+                            link_values = vuln_df[link_col].dropna().unique()
+                            link = link_values[0] if len(link_values) else None
 
-                        outline.append({"level": "vuln", "text": line, "kev": bool(kev_flag)})
+                        outline.append({
+                            "level": "vuln",
+                            "text": f"{prefix}{str(vuln_name).replace(chr(59), '')}{suffix}",
+                            "prefix": prefix,
+                            "name": str(vuln_name).replace(chr(59), ""),
+                            "suffix": suffix,
+                            "link": link,
+                            "kev": bool(kev_flag),
+                        })
 
         outline.append({"level": "blank", "text": ""})
 
@@ -666,7 +662,7 @@ def analyze_tool(tool, df, app_preferred_name, book):
         "Nessus": "First Discovered",
         "Invicti": "VulnerabilityOpenDate",
         "SonarQube": "creationDate",
-        "Defender for Cloud": "FirstEvaluationDate",
+        "Defender for Cloud": "firstEvaluationDate",
     }[tool]
     finding_type_col = "FindingType" if tool == "SonarQube" else None
 
@@ -679,6 +675,18 @@ def analyze_tool(tool, df, app_preferred_name, book):
 
     if tool == "SonarQube" and "resolution" in filtered.columns:
         filtered = filtered[filtered["resolution"].isna()]
+
+    if tool == "Defender for Cloud" and "state" in filtered.columns:
+        resolved_states = {"healthy", "resolved", "notapplicable"}
+        filtered = filtered[~filtered["state"].astype(str).str.lower().isin(resolved_states)]
+
+    if len(filtered) == 0:
+        label = {"Nessus": "assets", "Invicti": "websites", "SonarQube": "codebases", "Defender for Cloud": "assets"}[tool]
+        intro = (
+            f"The {tool} tool identified 0 vulnerabilities within {app_preferred_name} {label} "
+            f"(as of {TODAY.strftime('%m/%d/%Y')})."
+        )
+        return ToolResult(tool, intro=intro)
 
     severity_counts = {
         s: len(filtered[filtered[severity_col].astype(str).str.lower() == s])
@@ -725,7 +733,8 @@ def analyze_tool(tool, df, app_preferred_name, book):
         intro += build_severity_summary_clause({s.title(): c for s, c in severity_counts.items()}, [s.title() for s in SEVERITY_ORDER])
         intro += f" within {app_preferred_name} assets (scan results from {scan_date} ET)."
 
-    outline = render_tool_outline(filtered, field, vuln_name_col, severity_col, responsibility_col, first_seen_col, finding_type_col)
+    link_col = "azurePortalRecommendationLink" if tool == "Defender for Cloud" else None
+    outline = render_tool_outline(filtered, field, vuln_name_col, severity_col, responsibility_col, first_seen_col, finding_type_col, link_col)
     groups = list(filtered[field].dropna().unique()) if field in filtered.columns else []
 
     return ToolResult(tool, intro=intro, outline=outline, total_findings=total, overdue_findings=overdue, severity_counts=severity_counts, groups=groups)
@@ -745,9 +754,12 @@ class CRInfo:
     ato_expiration: str = ""
     is_emergency: bool = False
     network_rules: list = field(default_factory=list)
+    decommission_date: str = ""
+    decommission_ticket: str = ""
+    decommission_environment: str = ""
 
 
-CHANGE_TYPES = ["Release", "Firewall", "Configuration", "Infrastructure", "Emergency", "Other"]
+CHANGE_TYPES = ["Release", "Firewall", "Configuration", "Infrastructure", "Server Build", "Decommissioning", "Emergency", "Other"]
 CATEGORIZATION_LEVELS = ["Low", "Moderate", "High"]
 
 
@@ -783,6 +795,11 @@ def collect_cr_info():
             info.network_rules.append(rule)
             if not ask_yes_no("Add another network rule?", default="n"):
                 break
+
+    if info.change_type == "Decommissioning":
+        info.decommission_date = ask("Decommission Date (MM/DD/YYYY)")
+        info.decommission_ticket = ask("Decommission Ticket #")
+        info.decommission_environment = ask("Environment (e.g., DISC PaaS, Azure, AWS)")
 
     return info
 
@@ -837,6 +854,23 @@ def derive_conditions(info, tool_results, applicable_tools):
         conditions.insert(1, ("subtext", "Require Encryption using FIPS 140-2/140-3 validated cryptographic modules with the strongest cipher strength (e.g., AES-256 instead of DES or AES-128)."))
         conditions.insert(2, ("subtext", "Implement secure authentication for the application to the extent that is technically feasible (e.g., complex randomly generated API keys or PKI authentication)."))
 
+    if info.change_type == "Server Build":
+        conditions.append(("text", "The application team must submit one or more new CRs that include a decommissioning checklist when they are ready to decommission any old servers."))
+        conditions.append(("text", "The application team must onboard the new server(s) to USDA OCIO and FNA enterprise security tools, including Splunk and Tenable Nessus."))
+        conditions.append(("text", "The application team must work with these POCs for security tool onboarding:"))
+        conditions.append(("subtext", "ISD Splunk POCs - Celeste Huang and Hunter Rowlette"))
+        conditions.append(("subtext", "ISD and OCIO-CPOC Tenable/Vulnerability Management POCs"))
+        conditions.append(("subtext", "ISD - Udhayvir Goraya and CPOC - Mike Fields"))
+
+    if info.change_type == "Decommissioning":
+        conditions.append(("text", "The application team must notify the ISD inventory POC (Udhayvir Goraya) once the decommissioning has been completed."))
+        conditions.append(("text", "This notification must indicate the:"))
+        conditions.append(("subtext", "Application name"))
+        conditions.append(("subtext", "FQDNs and IP addresses of server(s)/resource(s) to decommission"))
+        conditions.append(("subtext", f"Decommission date: {info.decommission_date or 'TBD'}"))
+        conditions.append(("subtext", f"Ticket #: {info.decommission_ticket or 'TBD'}"))
+        conditions.append(("subtext", f"Environment: {info.decommission_environment or 'TBD'}"))
+
     return conditions
 
 
@@ -847,6 +881,9 @@ def derive_nist_controls(info, applicable_tools):
     if info.change_type == "Firewall":
         controls.append(("System and Communications Protection (SC-8)", "Transmission Confidentiality and Integrity", "Require encryption using FIPS 140-2/140-3 validated cryptographic modules"))
         controls.append(("Identification and Authentication (IA-5)", "Authenticator Management", "Implement secure authentication for the application"))
+    if info.change_type in ("Server Build", "Decommissioning"):
+        controls.append(("Configuration Management (CM-2)", "Baseline Configuration", "Requested updates to applicable configuration baseline"))
+        controls.append(("Configuration Management (CM-8)", "System Component Inventory", "Notify inventory POCs once decommissioning has been completed" if info.change_type == "Decommissioning" else "Notify inventory POCs once the new server(s) have been onboarded"))
     return controls
 
 
@@ -877,6 +914,21 @@ def derive_security_observations(info, tool_results, applicable_tools):
     return observations
 
 
+def derive_firewall_guidance(info):
+    if info.change_type != "Firewall":
+        return []
+    return [
+        (1, "Firewall rules"),
+        (2, "FNS-833 (network firewall rules) & FNS-904 (host-based firewall rules), as applicable"),
+        (2, "Identify the resources associated with the IP addresses/ranges in the FNS-833 & FNS-904 form"),
+        (2, "Identify the IANA-registered service names for TCP/UDP ports in the FNS-833 & FNS-904 form"),
+        (3, "TCP/UDP 0-1023 - System Ports"),
+        (3, "TCP/UDP 1024-49151 - User Ports"),
+        (3, "TCP/UDP 49152-65535 - Dynamic, Private, or Ephemeral Ports"),
+        (2, "Identify any specific (such as vendor) use case for the TCP/UDP ports in the FNS-833 & FNS-904 form"),
+    ]
+
+
 def detect_missing_information(info, applicable_tools):
     missing = []
     if not info.due_date:
@@ -885,8 +937,11 @@ def detect_missing_information(info, applicable_tools):
         missing.append("What is the FISMA ATO Boundary for this application?")
     if not info.ato_expiration:
         missing.append("What is the current ATO expiration date for this application?")
-    if not applicable_tools:
-        missing.append("Which security scanning tools (if any) are applicable to this change?")
+    if not applicable_tools and info.change_type not in ("Firewall", "Decommissioning"):
+        missing.append(
+            "No scanner CSV exports were found for this application. Confirm no security tools are "
+            "applicable, or provide the missing export(s)."
+        )
     return missing
 
 
@@ -922,6 +977,7 @@ class SIAContent:
     recommendation_rationale: str
     isd_analysis: str
     observations: list
+    firewall_guidance: list
     conditions: list
     nist_controls: list
     risk_management: dict
@@ -938,6 +994,7 @@ def build_sia_content(app_name, cr_info, applicable_tools, tool_results):
         recommendation_rationale=rationale,
         isd_analysis=derive_isd_analysis(cr_info, tool_results, applicable_tools),
         observations=derive_security_observations(cr_info, tool_results, applicable_tools),
+        firewall_guidance=derive_firewall_guidance(cr_info),
         conditions=derive_conditions(cr_info, tool_results, applicable_tools),
         nist_controls=derive_nist_controls(cr_info, applicable_tools),
         risk_management=derive_risk_management_summary(tool_results, applicable_tools),
@@ -1065,12 +1122,20 @@ def add_bold_underline_line(doc, text):
     return p
 
 
+RECOMMENDATION_COLORS = {
+    "Approve": "A9D18E",
+    "Conditionally Approve": "92D050",
+    "Defer": "FF7C80",
+    "Unknown": "D9D9D9",
+}
+
+
 def add_recommendation_banner(doc, recommendation):
     add_section_banner(doc, "ISD Recommendation")
     table = doc.add_table(rows=1, cols=1)
     cell = table.rows[0].cells[0]
     cell.text = recommendation
-    shade_cell(cell, "92D050")
+    shade_cell(cell, RECOMMENDATION_COLORS.get(recommendation, "D9D9D9"))
     cell.paragraphs[0].runs[0].font.bold = True
     cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
@@ -1095,6 +1160,11 @@ def add_outline_to_doc(doc, outline):
             run.underline = True
         elif level == "timeframe":
             doc.add_heading(text.rstrip(":"), level=3)
+        elif level == "vuln" and entry.get("link"):
+            p = doc.add_paragraph(style=LIST_STYLES.get(level_style[level]))
+            p.add_run(entry["prefix"])
+            add_hyperlink(p, entry["name"], entry["link"])
+            p.add_run(entry["suffix"])
         else:
             style_level = level_style[level]
             doc.add_paragraph(text, style=LIST_STYLES.get(style_level))
@@ -1134,6 +1204,133 @@ def add_network_rules_table(doc, rules):
             cell.text = str(value)
 
 
+def render_outline_as_text(outline, indent="    "):
+    lines = []
+    depth_for_level = {"group": 0, "timeframe": 1, "responsibility": 2, "severity": 3, "vuln": 4}
+    for entry in outline:
+        level = entry["level"]
+        if level == "blank":
+            lines.append("")
+            continue
+        depth = depth_for_level.get(level, 0)
+        prefix = indent * depth + ("- " if depth > 0 else "")
+        if level == "vuln" and entry.get("link"):
+            lines.append(f"{prefix}{entry['prefix']}{entry['name']}{entry['suffix']} ({entry['link']})")
+        else:
+            lines.append(f"{prefix}{entry['text']}")
+    return lines
+
+
+def render_conditions_as_text(conditions, indent="    "):
+    lines = []
+    for entry in conditions:
+        kind = entry[0]
+        if kind == "text":
+            lines.append(f"- {entry[1]}")
+        elif kind == "subtext":
+            lines.append(f"{indent}- {entry[1]}")
+        elif kind == "link":
+            _, prefix, link_key, suffix = entry
+            label, url = POLICY_LINKS[link_key]
+            lines.append(f"- {prefix}{label}{suffix} ({url})")
+    return lines
+
+
+def generate_text_output(content):
+    cr = content.cr_info
+    lines = []
+    lines.append("FNA OIT | ISD Cybersecurity Programs Branch")
+    lines.append(f"CCB Change Request (CR)#{cr.cr_number} | Security Impact Analysis (SIA)")
+    lines.append("")
+
+    lines.append("=== CR INFORMATION ===")
+    for label, value in [
+        ("Proposed Change Summary", cr.proposed_change_summary),
+        ("Change Type", cr.change_type),
+        ("Request Date", cr.request_date),
+        ("Planned Deployment Date (Due Date)", cr.due_date),
+        ("Current System Categorization Level", cr.categorization_level),
+        ("High Value Asset (HVA)", cr.hva),
+        ("ISD POC(s) for this SIA", cr.isd_poc),
+        ("FISMA ATO Boundary", cr.fisma_boundary),
+        ("ATO Expiration Date", cr.ato_expiration),
+    ]:
+        lines.append(f"{label}: {value}")
+    lines.append("")
+
+    lines.append("=== DESCRIPTION OF PROPOSED CHANGES ===")
+    lines.append(cr.proposed_change_summary or "No description provided.")
+    if cr.network_rules:
+        lines.append("")
+        headers = ["Local Function", "Local Env", "Local Hostname", "Local IP", "Remote Hostname", "Remote IP", "Port", "Protocol", "Direction", "Reason"]
+        lines.append(" | ".join(headers))
+        for rule in cr.network_rules:
+            values = [rule.get(k, "") for k in ("local_function", "local_env", "local_hostname", "local_ip", "remote_hostname", "remote_ip", "port", "protocol", "direction", "reason")]
+            lines.append(" | ".join(str(v) for v in values))
+    lines.append("")
+
+    lines.append("=== ISD RECOMMENDATION ===")
+    lines.append(content.recommendation)
+    lines.append("")
+
+    lines.append("=== ISD ANALYSIS: POTENTIAL CYBERSECURITY/PRIVACY ISSUES AND CHALLENGES ===")
+    lines.append(content.isd_analysis)
+    lines.append("")
+
+    if content.observations or content.firewall_guidance:
+        lines.append("ISD Security Observations:")
+        for level, text in content.firewall_guidance:
+            lines.append("    " * (level - 1) + f"- {text}")
+        for obs in content.observations:
+            lines.append(f"- {obs}")
+        lines.append("")
+
+    lines.append("=== SECURITY TOOL VULNERABILITY SUMMARIES ===")
+    if not content.applicable_tools:
+        lines.append("There are no Vulnerability Scanning Tools that are directly related to this change request.")
+    for tool in content.applicable_tools:
+        result = content.tool_results[tool]
+        lines.append("")
+        lines.append(f"{tool} Vulnerability Summary:")
+        lines.append(result.intro)
+        lines.append(f"For detailed information on {tool} vulnerabilities, please see the {tool} Vulnerability Instance Dashboard.")
+        lines.append("")
+        lines.extend(render_outline_as_text(result.outline))
+    lines.append("")
+
+    lines.append("=== DETAILED ISD RECOMMENDATION WITH CONDITIONS ===")
+    lines.append(f"ISD recommends {content.recommendation.lower()} with the following conditions:")
+    lines.extend(render_conditions_as_text(content.conditions))
+    lines.append("")
+    lines.append("Separate from the conditions of the CR recommendation, the application team must also comply with the following USDA and FNA requirements:")
+    lines.append("- Application Teams should notify their Project Manager to inform FNA Leadership of any outages that occur in their Production environments. The following FNA Leadership POCs must be notified:")
+    for poc in FNA_LEADERSHIP_POCS:
+        lines.append(f"    - {poc}")
+    for key in ("FNA DevOps", "DR 3545-003", "DR 3580-004"):
+        label, url = POLICY_LINKS[key]
+        lines.append(f"- {label} ({url})")
+    lines.append("")
+
+    lines.append("=== RISK MANAGEMENT SUMMARY ===")
+    for question, answer in content.risk_management.items():
+        lines.append(f"{question} {answer}")
+    lines.append("")
+
+    lines.append("=== IMPACTED NIST SP 800-53 CONTROLS ===")
+    lines.append("NIST 800-53 Control | Description | Status")
+    for control, desc, status in content.nist_controls:
+        lines.append(f"{control} | {desc} | {status.replace(chr(10), '; ')}")
+
+    text = "\n".join(lines)
+    safe_app = content.app_name.replace(" ", "-").split("-")[0] if "-" in content.app_name else content.app_name.replace(" ", "-")
+    app_folder = OUTPUT_DIR / safe_app
+    app_folder.mkdir(exist_ok=True)
+    cr_suffix = cr.cr_number or TODAY.strftime("%m-%d-%Y")
+    outfile = app_folder / f"SIA_{safe_app}_CR{cr_suffix}.txt"
+    outfile.write_text(text, encoding="utf-8")
+    return outfile
+
+
 def generate_document(content):
     doc = Document(TEMPLATE_PATH)
     if doc.paragraphs and not doc.paragraphs[0].text.strip():
@@ -1164,8 +1361,10 @@ def generate_document(content):
     add_section_banner(doc, "ISD Analysis: Potential Cybersecurity/Privacy Issues and Challenges")
     doc.add_paragraph(content.isd_analysis)
 
-    if content.observations:
+    if content.observations or content.firewall_guidance:
         add_bold_underline_line(doc, "ISD Security Observations:")
+        for level, text in content.firewall_guidance:
+            doc.add_paragraph(text, style=LIST_STYLES.get(level))
         for obs in content.observations:
             doc.add_paragraph(obs, style="List Bullet")
 
@@ -1220,8 +1419,7 @@ def generate_document(content):
 def main():
     book = load_alias_book(ALIASES_PATH)
 
-    selected_tools = ask_multi_choice("Which security tools may have scan data available for this run?", ALL_SEC_TOOLS)
-    datasets = load_all_datasets(selected_tools)
+    datasets = load_all_datasets()
 
     suggestions = audit_unmapped_identifiers(datasets, book)
     review_alias_suggestions(suggestions, book)
@@ -1239,7 +1437,7 @@ def main():
 
     tool_results = {}
     applicable_tools = []
-    for tool in selected_tools:
+    for tool in ALL_SEC_TOOLS:
         result = analyze_tool(tool, datasets.get(tool), app_name, book)
         tool_results[tool] = result
         if datasets.get(tool) is not None:
@@ -1255,11 +1453,13 @@ def main():
     present_review(content)
     resolve_open_items(content)
 
-    if ask_yes_no("\nGenerate the final SIA document now?", default="y"):
-        outfile = generate_document(content)
-        print(f"\nWritten to {outfile.resolve()}")
-    else:
-        print("Generation cancelled.")
+    text_outfile = generate_text_output(content)
+    print(f"\nWritten to {text_outfile.resolve()}")
+    print("Copy the sections above into the SIA template.")
+
+    if ask_yes_no("\nAlso generate a formatted Word document?", default="n"):
+        docx_outfile = generate_document(content)
+        print(f"Written to {docx_outfile.resolve()}")
 
 
 if __name__ == "__main__":
