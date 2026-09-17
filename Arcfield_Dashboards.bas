@@ -12,7 +12,7 @@ Option Explicit
 '   3. Weekly Dashboard Data   (very hidden helper table)
 '   4. Person Dashboard Data   (very hidden helper table)
 '
-' Primary filters are native Excel slicers and support multi-select.
+' Primary filters are native Excel slicers and support multi-select. Project ID is the project filter.
 ' Forecast Method and Revenue Basis use clickable scenario buttons. Assumed ROS is editable.
 '
 ' Run: BuildArcfieldDashboards
@@ -284,6 +284,7 @@ Public Sub BuildArcfieldDashboards()
         periodValue = ToNumber(data(r, idxPeriod))
         weekValue = ToNumber(data(r, idxSubperiod))
         projectID = Trim$(CStr(data(r, idxProjectID)))
+        If Len(projectID) = 0 Then projectID = "(No Project ID)"
         projectNameRaw = Trim$(CStr(data(r, idxProjectName)))
         If Len(projectNameRaw) = 0 Then projectName = "(No Project Name)" Else projectName = projectNameRaw
         personRaw = Trim$(CStr(data(r, idxPersonName)))
@@ -339,6 +340,9 @@ Public Sub BuildArcfieldDashboards()
         End If
     Next r
 
+    SetStage "Math audit", "Validating derived GL rows and accounting identities"
+    AuditModelMath weeklyArr, glRows, personArr, personWrite
+
     wsWeeklyModel.Range("A2").Resize(glRows, 17).Value = weeklyArr
     Set loWeekly = wsWeeklyModel.ListObjects.Add(xlSrcRange, wsWeeklyModel.Range("A1").Resize(glRows + 1, 17), , xlYes)
     loWeekly.Name = WEEKLY_TABLE_NAME
@@ -386,24 +390,24 @@ Public Sub BuildArcfieldDashboards()
     StyleRange wsWeekly.Range("O1:R2"), mNavy, mWhite, 9, True, xlCenter
     wsWeekly.Rows("1:2").RowHeight = 26
 
-    MergeSet wsWeekly, "A3:R3", "FILTERS  |  Fiscal Year, Period, Project Name, and Person"
+    MergeSet wsWeekly, "A3:R3", "FILTERS  |  Fiscal Year, Period, Project ID, and Person"
     StyleRange wsWeekly.Range("A3:R3"), mBlueLight, mNavy, 9, True, xlLeft
     wsWeekly.Rows("4:10").RowHeight = 18
 
-    Dim scWFY As SlicerCache, scWPeriod As SlicerCache, scWProject As SlicerCache, scWPerson As SlicerCache
+    Dim scWFY As SlicerCache, scWPeriod As SlicerCache, scWProjectID As SlicerCache, scWPerson As SlicerCache
     SetStage "Weekly slicers", "Creating Fiscal Year slicer"
     Set scWFY = CreateTableSlicer(wb, loWeekly, "Fiscal Year", wsWeekly, "WGL_FY", "Fiscal Year", "A4:C10", 1)
     SetStage "Weekly slicers", "Creating Period slicer"
     Set scWPeriod = CreateTableSlicer(wb, loWeekly, "Period", wsWeekly, "WGL_Period", "Period", "D4:F10", 1)
-    SetStage "Weekly slicers", "Creating Project Name slicer"
-    Set scWProject = CreateTableSlicer(wb, loWeekly, "Project Name", wsWeekly, "WGL_Project", "Project Name", "G4:L10", 2)
+    SetStage "Weekly slicers", "Creating Project ID slicer"
+    Set scWProjectID = CreateTableSlicer(wb, loWeekly, "Project ID", wsWeekly, "WGL_ProjectID", "Project ID", "G4:L10", 1)
     SetStage "Weekly slicers", "Creating Person slicer"
     Set scWPerson = CreateTableSlicer(wb, loWeekly, "Person Name", wsWeekly, "WGL_Person", "Person", "M4:R10", 2)
 
     SetSlicerSingleSelection scWFY, defaultFY
     SetSlicerSingleSelection scWPeriod, Format$(defaultPeriod, "0")
     On Error Resume Next
-    scWProject.ClearManualFilter
+    scWProjectID.ClearManualFilter
     scWPerson.ClearManualFilter
     On Error GoTo CleanFail
 
@@ -708,20 +712,20 @@ Public Sub BuildArcfieldDashboards()
     StyleRange wsPerson.Range("O1:R2"), mNavy, mWhite, 9, True, xlCenter
     wsPerson.Rows("1:2").RowHeight = 26
 
-    MergeSet wsPerson, "A3:R3", "FILTERS  |  Fiscal Year, Period, Week, Project Name, and Person"
+    MergeSet wsPerson, "A3:R3", "FILTERS  |  Fiscal Year, Period, Week, Project ID, and Person"
     StyleRange wsPerson.Range("A3:R3"), mBlueLight, mNavy, 9, True, xlLeft
     wsPerson.Rows("4:10").RowHeight = 18
 
     Dim scPFY As SlicerCache, scPPeriod As SlicerCache, scPWeek As SlicerCache
-    Dim scPProject As SlicerCache, scPPerson As SlicerCache
+    Dim scPProjectID As SlicerCache, scPPerson As SlicerCache
     SetStage "Person slicers", "Creating Fiscal Year slicer"
     Set scPFY = CreateTableSlicer(wb, loPerson, "Fiscal Year", wsPerson, "PGL_FY", "Fiscal Year", "A4:B10", 1)
     SetStage "Person slicers", "Creating Period slicer"
     Set scPPeriod = CreateTableSlicer(wb, loPerson, "Period", wsPerson, "PGL_Period", "Period", "C4:D10", 1)
     SetStage "Person slicers", "Creating Week slicer"
     Set scPWeek = CreateTableSlicer(wb, loPerson, "Week", wsPerson, "PGL_Week", "Week", "E4:F10", 1)
-    SetStage "Person slicers", "Creating Project Name slicer"
-    Set scPProject = CreateTableSlicer(wb, loPerson, "Project Name", wsPerson, "PGL_Project", "Project Name", "G4:L10", 2)
+    SetStage "Person slicers", "Creating Project ID slicer"
+    Set scPProjectID = CreateTableSlicer(wb, loPerson, "Project ID", wsPerson, "PGL_ProjectID", "Project ID", "G4:L10", 1)
     SetStage "Person slicers", "Creating Person Name slicer"
     Set scPPerson = CreateTableSlicer(wb, loPerson, "Person Name", wsPerson, "PGL_Person", "Person Name", "M4:R10", 2)
 
@@ -729,7 +733,7 @@ Public Sub BuildArcfieldDashboards()
     SetSlicerSingleSelection scPPeriod, Format$(defaultPeriod, "0")
     On Error Resume Next
     scPWeek.ClearManualFilter
-    scPProject.ClearManualFilter
+    scPProjectID.ClearManualFilter
     scPPerson.ClearManualFilter
     On Error GoTo CleanFail
 
@@ -761,7 +765,7 @@ Public Sub BuildArcfieldDashboards()
 
     CreateFormulaKpiCard wsPerson, "A13:C17", "ACTIVE PEOPLE", _
         "=COUNT($AD$2:$AD$" & personSummaryEnd & ")", "0", mNavy
-    CreateFormulaKpiCard wsPerson, "D13:F17", "HOURS", _
+    CreateFormulaKpiCard wsPerson, "D13:F17", "DIRECT LABOR HOURS", _
         BuildVisibleSumFormula(PERSON_MODEL_SHEET, "G", 2, personLastRow), "#,##0;[Red](#,##0);-", mBlue
     CreateFormulaKpiCard wsPerson, "G13:I17", "DIRECT LABOR COST", _
         BuildVisibleSumFormula(PERSON_MODEL_SHEET, "H", 2, personLastRow), "$#,##0;[Red]($#,##0);-", mBlueMid
@@ -939,6 +943,9 @@ Public Sub BuildArcfieldDashboards()
     Application.Calculation = xlCalculationAutomatic
     Application.CalculateFullRebuild
     DoEvents
+
+    SetStage "Math audit", "Validating calculated dashboard totals, profit, and margins"
+    AuditCalculatedDashboard wsWeekly, wsPerson
 
     SetStage "Finalize", "Refreshing dashboard charts after helper columns were hidden"
     RefreshDashboardCharts wsWeekly
@@ -1124,6 +1131,105 @@ Private Sub DeleteGeneratedSlicerCaches(ByVal wb As Workbook)
         If shouldDelete Then sc.Delete
     Next i
     On Error GoTo 0
+End Sub
+
+Private Sub AuditModelMath( _
+    ByRef weeklyArr() As Variant, _
+    ByVal weeklyRows As Long, _
+    ByRef personArr() As Variant, _
+    ByVal personRows As Long)
+
+    Dim r As Long
+    Dim componentTotal As Double
+    Dim expenseValue As Double
+    Dim personLoaded As Double
+
+    For r = 1 To weeklyRows
+        componentTotal = ToNumber(weeklyArr(r, 9)) + ToNumber(weeklyArr(r, 10)) + _
+                         ToNumber(weeklyArr(r, 11)) + ToNumber(weeklyArr(r, 12)) + _
+                         ToNumber(weeklyArr(r, 13)) + ToNumber(weeklyArr(r, 14))
+        expenseValue = ToNumber(weeklyArr(r, 15))
+        If Abs(componentTotal - expenseValue) > 0.01 Then
+            Err.Raise vbObjectError + 1300, "AuditModelMath", _
+                "Weekly model accounting identity failed on derived row " & r & _
+                ". Components=" & Format$(componentTotal, "0.00") & _
+                ", Total Expense=" & Format$(expenseValue, "0.00")
+        End If
+    Next r
+
+    For r = 1 To personRows
+        personLoaded = ToNumber(personArr(r, 8)) + ToNumber(personArr(r, 9))
+        If Abs(personLoaded - ToNumber(personArr(r, 10))) > 0.01 Then
+            Err.Raise vbObjectError + 1301, "AuditModelMath", _
+                "Person model loaded-cost identity failed on derived row " & r
+        End If
+    Next r
+
+    LogTrace "Math audit passed | weekly rows=" & weeklyRows & _
+             " | direct labor person rows=" & personRows
+End Sub
+
+Private Sub AuditCalculatedDashboard(ByVal wsWeekly As Worksheet, ByVal wsPerson As Worksheet)
+    Dim c As Long
+    Dim expenseValue As Double
+    Dim componentTotal As Double
+    Dim profitValue As Double
+    Dim revenueValue As Double
+    Dim expectedValue As Double
+
+    For c = 2 To 9
+        componentTotal = Application.WorksheetFunction.Sum(wsWeekly.Range(wsWeekly.Cells(22, c), wsWeekly.Cells(27, c)))
+        expenseValue = ToNumber(wsWeekly.Cells(29, c).Value2)
+        If Abs(componentTotal - expenseValue) > 0.02 Then
+            Err.Raise vbObjectError + 1310, "AuditCalculatedDashboard", _
+                "Weekly dashboard Total Expenses does not equal cost components in column " & ColumnLetter(c)
+        End If
+
+        profitValue = ToNumber(wsWeekly.Cells(30, c).Value2)
+        revenueValue = ToNumber(wsWeekly.Cells(31, c).Value2)
+        If Abs(profitValue - (revenueValue - expenseValue)) > 0.02 Then
+            Err.Raise vbObjectError + 1311, "AuditCalculatedDashboard", _
+                "Weekly dashboard Profit does not equal Revenue minus Expenses in column " & ColumnLetter(c)
+        End If
+
+        If Abs(expenseValue) > 0.000001 Then
+            expectedValue = profitValue / expenseValue
+        Else
+            expectedValue = 0
+        End If
+        If Abs(ToNumber(wsWeekly.Cells(32, c).Value2) - expectedValue) > 0.0001 Then
+            Err.Raise vbObjectError + 1312, "AuditCalculatedDashboard", _
+                "Margin on Cost validation failed in column " & ColumnLetter(c)
+        End If
+
+        If Abs(revenueValue) > 0.000001 Then
+            expectedValue = profitValue / revenueValue
+        Else
+            expectedValue = 0
+        End If
+        If Abs(ToNumber(wsWeekly.Cells(33, c).Value2) - expectedValue) > 0.0001 Then
+            Err.Raise vbObjectError + 1313, "AuditCalculatedDashboard", _
+                "Margin on Sales validation failed in column " & ColumnLetter(c)
+        End If
+    Next c
+
+    If Abs(ToNumber(wsPerson.Range("M14").Value2) - _
+           (ToNumber(wsPerson.Range("G14").Value2) + ToNumber(wsPerson.Range("J14").Value2))) > 0.02 Then
+        Err.Raise vbObjectError + 1314, "AuditCalculatedDashboard", _
+            "Person dashboard Loaded Cost does not equal Direct Labor Cost plus Burden."
+    End If
+
+    If Abs(ToNumber(wsPerson.Range("D14").Value2)) > 0.000001 Then
+        expectedValue = ToNumber(wsPerson.Range("M14").Value2) / ToNumber(wsPerson.Range("D14").Value2)
+    Else
+        expectedValue = 0
+    End If
+    If Abs(ToNumber(wsPerson.Range("P14").Value2) - expectedValue) > 0.01 Then
+        Err.Raise vbObjectError + 1315, "AuditCalculatedDashboard", _
+            "Person dashboard Loaded Cost per Hour validation failed."
+    End If
+
+    LogTrace "Calculated dashboard math audit passed"
 End Sub
 
 ' ============================================================================
