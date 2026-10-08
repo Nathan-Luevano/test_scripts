@@ -4,7 +4,7 @@
 
 ## Scope and assessment approach
 
-> **Architecture correction, October 8, 2026:** **STARS is hosted on FNA AVS, not DISC PaaS.** NAC remains Azure PaaS. Treat FNA AVS as the current STARS hosting environment for all five pillars. The STARS checklist includes references to the FNA AVS owner/CEC patching, backups, network services and a statement that STARS was fully hosted at DISC. Such statements may describe historical architecture or separately inherited services. **Do not use them to establish the current STARS hosting location or assumed control ownership.** Confirm which common controls actually protect STARS on FNA AVS before granting maturity credit.
+> **Architecture correction, October 8, 2026:** **STARS is hosted on FNA AVS, not DISC PaaS.** NAC remains Azure PaaS. Treat FNA AVS as the current STARS hosting environment for all five pillars. The STARS checklist includes references to DISC/CEC patching, backups and network services, as well as an older statement that STARS was fully hosted at DISC. Such statements may describe historical architecture or separately inherited services. **Do not use them to establish the current STARS hosting location or assumed control ownership.** Confirm which common controls actually protect STARS on FNA AVS before granting maturity credit.
 
 This file has been assembled one pillar at a time. **All five pillars are now available for discussion: Identity, Devices, Networks, Applications/Workloads and Data.**
 
@@ -540,7 +540,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 |---|---|
 | NAC Azure platform/security | Azure Policy and Defender coverage, compliance results, remediation, resource inventory, lifecycle automation and exceptions |
 | ICAM / Entra / enterprise VPN | Access-time device certificate, managed/compliant-device and risk-check policy scope, plus actual enforcement decisions |
-| FNA AVS platform and verified CEC/DISC common-control owners | STARS Windows/Linux inventories, Defender/Tanium/Tenable coverage, patching and baseline management, host isolation/remediation procedures |
+| FNA AVS platform, with any applicable verified CEC/DISC common-control owners | STARS Windows/Linux inventories, Defender/Tanium/Tenable coverage, patching and baseline management, host isolation/remediation procedures |
 | SOC / Splunk | Asset-related telemetry feeds, alerts/anomaly rules, monitoring and response history |
 | Procurement / SCRM | Vendor, acquisition, third-party software and supply-chain controls applicable to both systems |
 
@@ -596,7 +596,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Manager walkthrough:** STARS runs on FNA AVS with separate web/app/database tiers and an OSA/ORA DMZ, establishing isolation of critical services consistent with Initial. Application-specific micro-perimeters needed for Advanced are not documented; verify current FNA AVS rules and topology.
 
-**Meeting question (Networks):** Can we review NAC's current VNets/subnets, NSGs, private endpoints, APIM/WAF paths and Planned segmentation status? For STARS, can DISC show whether segmentation extends beyond the three-tier/DMZ design into application-specific micro-perimeters?
+**Meeting question (Networks):** Can we review NAC's current VNets/subnets, NSGs, private endpoints, APIM/WAF paths and Planned segmentation status? For STARS, can the FNA AVS network owner show whether segmentation extends beyond the three-tier/DMZ design into application-specific micro-perimeters?
 
 ---
 
@@ -688,7 +688,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 >
 > STARS runs on FNA AVS; the checklist describes clustering and historical backup/DR provisions. Advanced is provisional until current FNA AVS failover, redundancy and dynamic service availability are verified; old DISC hosting claims are not current architecture evidence.
 
-**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Related checklist evidence:** The Firewall/IDS/IPS narrative describes clustered web/application servers and disaster recovery. **Historical architecture caveat:** This checklist claim conflicts with confirmed current FNA AVS hosting and must not be used to assign current control ownership.
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Related checklist evidence:** The Firewall/IDS/IPS narrative describes clustered web/application servers and disaster recovery. **Historical architecture caveat:** The quoted DISC hosting statement conflicts with the current FNA AVS designation. Preserve it as source text only; do not use it to support current hosting or ownership.
 
 **Manager walkthrough:** STARS runs on FNA AVS; the checklist describes clustering and historical backup/DR provisions. Advanced is provisional until current FNA AVS failover, redundancy and dynamic service availability are verified; old DISC hosting claims are not current architecture evidence.
 
@@ -752,7 +752,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 >
 > STARS FNA AVS networking has managed firewall/routing controls and formal change processes. Advanced is provisional because the checklist does not show automated network configuration changes; obtain FNA AVS/network-owner tooling and deployment evidence.
 
-**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Evidence caveat:** This identifies provider hosting, not automated network changes. **Historical architecture caveat:** This checklist claim conflicts with confirmed current FNA AVS hosting and must not be used to assign current control ownership.
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Evidence caveat:** This identifies provider hosting, not automated network changes. **Historical architecture caveat:** The quoted DISC hosting statement conflicts with the current FNA AVS designation. Preserve it as source text only; do not use it to support current hosting or ownership.
 
 **Manager walkthrough:** STARS FNA AVS networking has managed firewall/routing controls and formal change processes. Advanced is provisional because the checklist does not show automated network configuration changes; obtain FNA AVS/network-owner tooling and deployment evidence.
 
@@ -1058,7 +1058,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 >
 > STARS FNA AVS operations include application change processes, scanning and enterprise monitoring. Advanced is provisional: provide evidence of a configuration change triggered automatically by security or operational events; AVS hosting alone does not establish orchestration.
 
-**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Note:** Hosting alone is not application orchestration. **Historical architecture caveat:** This checklist claim conflicts with confirmed current FNA AVS hosting and must not be used to assign current control ownership.
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Note:** Hosting alone is not application orchestration. **Historical architecture caveat:** The quoted DISC hosting statement conflicts with the current FNA AVS designation. Preserve it as source text only; do not use it to support current hosting or ownership.
 
 **Manager walkthrough:** STARS FNA AVS operations include application change processes, scanning and enterprise monitoring. Advanced is provisional: provide evidence of a configuration change triggered automatically by security or operational events; AVS hosting alone does not establish orchestration.
 
@@ -1398,7 +1398,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Manager walkthrough:** STARS FNA AVS follows PIA, SSP, access, audit and contingency requirements, supporting coordinated enterprise data governance and working Advanced. Verify consistent enforcement of classification, retention, access and disposal across AVS and any applicable shared services.
 
-**Meeting question (Data):** Do NAC and STARS follow the same enterprise-defined data classification, access, retention, backup, disposal and DLP rules across application, Azure/DISC and agency policy owners? Who validates and enforces them?
+**Meeting question (Data):** Do NAC and STARS follow the same enterprise-defined data classification, access, retention, backup, disposal and DLP rules across application, Azure/FNA AVS and agency policy owners? Who validates and enforces them?
 
 ---
 
