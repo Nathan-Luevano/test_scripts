@@ -4,7 +4,7 @@
 
 ## Scope and assessment approach
 
-This file is being rebuilt one pillar at a time. **Identity is complete for discussion. Devices, Networks, Applications/Workloads and Data will be added after review.**
+This file is being rebuilt one pillar at a time. **Identity and Devices are available for discussion. Networks, Applications/Workloads and Data will be added after review.**
 
 These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICAM, CEC/eAuthentication, Azure and other inherited controls count where applicable. A product's capability or enterprise ownership alone does not establish that the exact CISA maturity characteristic is enforced.
 
@@ -276,6 +276,274 @@ These are the six primary questions to resolve as a group. The goal is to identi
 | STARS app / DISC | FNS Common DB role management, DB/OS/service identities, termination workflow, privileged access approvals |
 | SOC / Splunk | Identity-related log sources, analytics detections, correlation rules and review coverage for NAC and STARS |
 
+## Devices pillar: detailed notes
+
+> **Enterprise-aware preliminary working draft.** This Devices section uses the same format as Identity. NAC Azure PaaS and STARS DISC/CEC inherited controls count when applicable. Higher working levels remain provisional where the precise CISA characteristic is not yet demonstrated. A missing application-team view into an enterprise-managed control is a request for provider evidence, not a finding that the control is absent.
+
+**Framework:** [CISA Zero Trust Maturity Model v2, Devices (Table 3)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
+
+### Devices maturity summary
+
+| Function | NAC maturity | STARS maturity |
+|---|---|---|
+| Policy Enforcement and Compliance Monitoring | **Optimal (provisional)** | **Advanced (provisional)** |
+| Asset and Supply Chain Risk Management | **Initial** | **Initial** |
+| Resource Access | **Optimal (provisional)** | **Advanced (provisional)** |
+| Device Threat Protection | **Optimal (provisional)** | **Advanced (provisional)** |
+| Visibility and Analytics | **Advanced** | **Advanced (provisional)** |
+| Automation and Orchestration | **Advanced** | **Advanced (provisional)** |
+| Governance | **Advanced** | **Advanced (provisional)** |
+
+**Priority validation:** NAC's PaaS-derived Optimal ratings, especially Resource Access, are discussion baselines. Azure PaaS does not itself demonstrate real-time device-risk decisions, comprehensive compliance enforcement or unified threat protection.
+
+---
+
+### 1. Policy Enforcement and Compliance Monitoring
+
+**What CISA requires:** Initial provides basic device attributes and configuration actions. Advanced uses verified device information and automation for most devices/virtual assets. Optimal continuously verifies compliance and enforces security policy across the complete asset lifecycle.
+
+#### NAC | **<u>OPTIMAL</u>** (provisional)
+
+**Excel-ready note**
+
+> **OPTIMAL**
+>
+> NAC primarily operates through Azure PaaS instead of an application-managed server or endpoint fleet. The checklist reports Defender posture findings and identifies cloud configuration requirements. Azure therefore serves as the applicable platform control plane for the virtual assets NAC actually uses. The preliminary Optimal placement follows the meeting's PaaS architecture interpretation. Azure Policy assignments, continuous compliance evaluations, enforcement and automated remediation still need to be verified before this level is considered confirmed.
+
+**Checklist evidence:** *Cloud Platform Hardening* : “Azure Defender shows unhealthy configuration settings.”
+
+**Manager walkthrough:** CISA evaluates asset characteristics, verified security posture and lifecycle policy enforcement. NAC has a platform-managed control boundary, but Defender findings alone do not establish continuous enforcement. The high rating must be substantiated by actual Azure Policy settings and a representative remediation workflow.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS inherits centrally managed endpoint and server security through enterprise/DISC hosting. The checklist identifies automated antivirus updates, Tanium, Tenable scanning, secure baselines and CEC/DISC patch responsibilities. These mechanisms support centralized and partially automated compliance monitoring across the environment rather than solely application-local manual configuration. Advanced remains the working maturity; actual automated enforcement, Linux/Windows host coverage and manual patch exceptions require hosting-provider confirmation.
+
+**Checklist evidence:** *VM/Server Hardening* : “virus definitions are automatically updated daily using a centrally managed update server.”
+
+**Manager walkthrough:** STARS has documented centralized updates and scanning. DISC must demonstrate which hosts are assessed, how baseline violations are enforced and where updates or remediation require manual action.
+
+**Meeting question (Devices):** Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can DISC identify verified STARS host compliance, patch coverage and Linux exceptions?
+
+---
+
+### 2. Asset and Supply Chain Risk Management
+
+**What CISA requires:** Initial tracks physical and some virtual assets and establishes supply-chain policies and baselines. Advanced expands enterprise inventory and vendor/acquisition/third-party verification; Optimal adds comprehensive automated supply-chain risk analysis.
+
+#### NAC | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> NAC maintains a cloud-resource inventory within its Azure subscription, with the SSP and Configuration Management Plan describing the system components. These provide an asset-accountability foundation and support enterprise cloud-security processes. The checklist does not describe a comprehensive automated assessment of vendors, third-party components, acquisitions or software supply-chain exposures. Existing USDA/FNA procurement and supply-chain controls should be credited when their application to NAC is confirmed.
+
+**Checklist evidence:** *Complete Inventory / Software Asset Inventory Automation and Reconciliation* : “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
+
+**Manager walkthrough:** CISA assesses more than Azure Resource Graph-style inventory. Supplier and acquisition controls are important, and the present checklist supports initial inventory without proving the higher supply-chain processes.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS maintains hardware/software inventories, a virtual machine inventory in the SSP and contingency material, and enterprise technology lifecycle and vulnerability-management processes. Vendor notices and end-of-life technology review are also referenced in the checklist. These demonstrate an inventory and baseline risk management foundation. They do not, by themselves, establish automated supplier, acquisition and third-party risk verification across the enterprise.
+
+**Checklist evidence:** *Complete Inventory* : “Virtual Machines are detailed in the CP (Section 2.1 'System Overview'), and SSP (Section 9 'General System Description/Purpose').”
+
+**Manager walkthrough:** STARS inventories assets and monitors vulnerabilities and technology lifecycle. The system's inherited enterprise procurement/SCRM controls need to be identified before moving beyond Initial.
+
+**Meeting question (Devices):** Which USDA/FNA supplier, acquisition, vendor and component risk processes apply to NAC and STARS, and can teammates point to resulting assessments or SBOMs?
+
+---
+
+### 3. Resource Access
+
+**What CISA requires:** Initial uses device or virtual-asset characteristics to approve access; Advanced verifies those characteristics; Optimal uses real-time device/virtual-asset risk analytics in access decisions.
+
+#### NAC | **<u>OPTIMAL</u>** (provisional)
+
+**Excel-ready note**
+
+> **OPTIMAL**
+>
+> NAC uses enterprise identity and Azure PaaS resource-access mechanisms, rather than locally managing an endpoint fleet. The checklist explicitly states that no client devices are deployed in the NAC environment. NAC's preliminary Optimal mapping reflects the meeting's enterprise-inheritance and PaaS ceiling approach, not direct evidence of a real-time device-risk authorization policy. The NAC-specific ICAM/Entra access policy, checked device/virtual-asset attributes and actual allow/deny decision must be verified before Optimal can be affirmed.
+
+**Checklist evidence:** *Device Posture-Based Access* : “No client devices are deployed in the environment.”
+
+**Manager walkthrough:** This row is about device posture affecting resource access, not just PIV, RBAC or SSO. NAC's absence of locally deployed clients cannot by itself demonstrate the Optimal requirement. This is the top item requiring confirmation.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS uses enterprise-controlled access to hosted resources, and the checklist attributes Device Posture-Based Access to inherited ICAM controls. This identifies an enterprise control provider rather than requiring STARS itself to perform device checks. The provisional Advanced maturity depends on ICAM verifying device characteristics when access is initiated. The actual certificate, device compliance attribute or equivalent access-time posture condition is not described in the checklist.
+
+**Checklist evidence:** *Security Information Event Monitoring / Password Policy / Device Posture-Based Access* : “Inherited by ICAM.”
+
+**Manager walkthrough:** An inherited ICAM posture control is noted for STARS, but Advanced requires proof of a verified device signal that impacts an access decision. The team needs to show the specific rule.
+
+**Meeting question (Devices):** Does ICAM/Entra/VPN require and verify device certificates, managed status, compliance or device risk for NAC and STARS? Are live risk signals considered?
+
+---
+
+### 4. Device Threat Protection
+
+**What CISA requires:** Initial automates some installation or updating of device protections. Advanced consolidates threat protection centrally across most assets; Optimal integrates enterprise threat protection with policy enforcement and compliance monitoring.
+
+#### NAC | **<u>OPTIMAL</u>** (provisional)
+
+**Excel-ready note**
+
+> **OPTIMAL**
+>
+> NAC operates predominantly on Azure PaaS, where conventional antivirus agents on provider-managed hosts are not deployed by the application team. The checklist states that Defender is enabled for applicable resource types. These cloud-native protections represent the relevant threat-protection layer for the current architecture. The provisional Optimal maturity reflects the platform-managed security boundary; the team still needs to confirm Defender plan coverage, integrated security-policy enforcement, compliance monitoring and response workflows for NAC resources.
+
+**Checklist evidence:** *Endpoint Security/AV* : “No endpoints that would require antivirus software exist on NAC. Defender is enabled for all devices and resource types.”
+
+**Manager walkthrough:** NAC should be evaluated against the Azure resources it actually owns, not against endpoint agents it cannot deploy to the PaaS host. The checklist verifies cloud Defender usage, while CISA Optimal needs integrated enforcement and monitoring beyond tool presence.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS has centrally managed Microsoft Defender AntiMalware, Tanium, Tenable/Nessus scanning, antivirus signature updates and enterprise patching. These documented controls provide layered, centrally administered protection for hosted servers and support the Advanced working assessment. The exact deployment scope across Windows/Linux hosts and whether threat events trigger containment, remediation or ongoing compliance enforcement must be confirmed with DISC/CEC.
+
+**Checklist evidence:** *VM/Server Hardening* : “STARS Legacy employs Microsoft Defender AntiMalware.”
+
+**Manager walkthrough:** STARS has several named enterprise protection technologies. Advanced is plausible where they are centrally managed across most hosts, but the inventory and response process need validation.
+
+**Meeting question (Devices):** Which Defender plans cover each NAC PaaS resource type? Are all STARS Windows/Linux hosts covered by Defender, Tanium and Tenable, and what automatic response is configured?
+
+---
+
+### 5. Visibility and Analytics
+
+**What CISA requires:** Advanced automates asset inventory, endpoint or virtual-asset monitoring and anomaly detection. Optimal adds comprehensive monitoring and real-time asset lifecycle/provisioning analysis across the enterprise.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC's Azure subscription supplies cloud-resource inventory, and Defender provides asset posture and vulnerability information. The checklist also states that Azure analytics are enabled for log monitoring and subscription analysis, with enterprise security-monitoring integration. These offer automated visibility into cloud resources rather than manual asset tracking alone, supporting a working Advanced maturity. Actual coverage across resource types and automated detection of abnormal virtual-asset behavior and lifecycle events require confirmation.
+
+**Checklist evidence:** *Complete Inventory / Software Asset Inventory Automation and Reconciliation* : “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
+
+**Manager walkthrough:** CISA wants automated information about assets themselves. NAC has Azure inventory and analytics, but the team should verify concrete alert/detection rules and whether new or deleted resources are tracked.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS documents virtual machine and software inventories, enterprise vulnerability monitoring, Tanium host management, Splunk integration and host/system audit activity. These provide centralized asset and security visibility that can be inherited from DISC/CEC and enterprise monitoring teams. The Advanced working level relies on this managed visibility, while host enrollment completeness, Linux telemetry and automated anomaly detections need confirmation.
+
+**Checklist evidence:** *VM/Server Hardening* : “We have Tanium in place”
+
+**Manager walkthrough:** STARS uses inventory and host-monitoring capabilities, but the actual anomaly detection and asset coverage should be reviewed with DISC and SOC.
+
+**Meeting question (Devices):** Can we show device/virtual-asset inventory completeness, active monitoring and anomaly detections for NAC Azure resources and STARS Windows/Linux servers?
+
+---
+
+### 6. Automation and Orchestration
+
+**What CISA requires:** Initial uses scripts/tools for provisioning and registration. Advanced implements monitoring and enforcement to identify and manually isolate noncompliant assets; Optimal fully automates isolation, remediation and lifecycle handling.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC's PaaS deployment and cloud resource-management model reduces the need for manual operating-system administration. The working session described infrastructure-as-code and centrally managed Azure configuration as additional automation. These processes support a more automated asset configuration and provisioning approach, consistent with an Advanced starting assessment when credited as inherited controls. The checklist does not show a complete noncompliant-asset isolation, remediation and deprovisioning process, so the operational response flow must be verified.
+
+**Checklist evidence:** *Complete Inventory / Software Asset Inventory Automation and Reconciliation* : “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
+
+**Manager walkthrough:** CISA device orchestration includes detection and enforcement, not just generic app CI/CD. NAC PaaS and meeting-described IaC support the working level, but one actual compliance incident or runbook is needed.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS receives centralized patch-related services, antivirus definition updates and vulnerability assessment through DISC/CEC and enterprise tools. The checklist identifies a managed satellite-server patching mechanism, providing evidence of automated or centrally coordinated host management. Advanced remains a working enterprise-aware maturity while the team confirms who detects and isolates noncompliant hosts, whether actions are manual or automated, and which exception cases remain.
+
+**Checklist evidence:** *PKI Management / VM/Server Hardening* : “For the most part, OS patches/etc. are handled via satellite server managed by CEC/DISC.”
+
+**Manager walkthrough:** The hosting provider performs central patching and monitoring for STARS. We need its actual noncompliance response workflow to make the Advanced mapping defensible.
+
+**Meeting question (Devices):** When an asset is noncompliant, which tool detects it and which team isolates, remediates and deprovisions it? Which actions occur automatically?
+
+---
+
+### 7. Governance
+
+**What CISA requires:** Advanced establishes enterprise-wide virtual-asset lifecycle policies, accountability and some automated enforcement. Optimal automates lifecycle governance for all applicable network-connected assets.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC is governed by USDA enterprise/cloud-security requirements, SSP and configuration-management documentation, and the Azure subscription provides an accountable inventory. Defender posture findings create an automated input into configuration oversight and remediation decisions. This supports the working Advanced enterprise-governance assessment for NAC's applicable virtual assets. The team must still verify policy assignments, lifecycle enforcement, exception management and which deviations are automatically remediated rather than manually approved.
+
+**Checklist evidence:** *Cloud Platform Hardening* : “Azure Defender shows unhealthy configuration settings.”
+
+**Manager walkthrough:** NAC combines documented enterprise requirements and cloud posture monitoring. Advanced calls for some automatic policy enforcement, so actual Azure policy assignments and exceptions must be checked.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS host governance includes an SSP, Configuration Management Plan, inventory records, secure baselines, formal change control and enterprise DISC/CEC hosting responsibilities. Central vulnerability monitoring and patching help implement enterprise policy across the hosted estate rather than only through ad hoc local actions. These support Advanced as a working best fit. Provider records are needed to establish automated enforcement, responsible asset owners and exemptions for all applicable Windows/Linux systems.
+
+**Checklist evidence:** *Complete Inventory* : “Virtual Machines are detailed in the CP (Section 2.1 'System Overview'), and SSP (Section 9 'General System Description/Purpose').”
+
+**Manager walkthrough:** STARS follows enterprise baselines and change control under hosting-provider management. The owner should demonstrate what the provider automatically enforces and what remains manual.
+
+**Meeting question (Devices):** Which enterprise device/asset lifecycle policies are automatically enforced for NAC and STARS, and how are exceptions or manual remediation steps governed?
+
+---
+
+## Devices team-call checklist
+
+- [ ] Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can DISC identify verified STARS host compliance, patch coverage and Linux exceptions?
+- [ ] Which USDA/FNA supplier, acquisition, vendor and component risk processes apply to NAC and STARS, and can teammates point to resulting assessments or SBOMs?
+- [ ] Does ICAM/Entra/VPN require and verify device certificates, managed status, compliance or device risk for NAC and STARS? Are live risk signals considered?
+- [ ] Which Defender plans cover each NAC PaaS resource type? Are all STARS Windows/Linux hosts covered by Defender, Tanium and Tenable, and what automatic response is configured?
+- [ ] Can we show device/virtual-asset inventory completeness, active monitoring and anomaly detections for NAC Azure resources and STARS Windows/Linux servers?
+- [ ] When an asset is noncompliant, which tool detects it and which team isolates, remediates and deprovisions it? Which actions occur automatically?
+- [ ] Which enterprise device/asset lifecycle policies are automatically enforced for NAC and STARS, and how are exceptions or manual remediation steps governed?
+
+### Evidence owners
+
+| Owner | Evidence to request |
+|---|---|
+| NAC Azure platform/security | Azure Policy and Defender coverage, compliance results, remediation, resource inventory, lifecycle automation and exceptions |
+| ICAM / Entra / enterprise VPN | Access-time device certificate, managed/compliant-device and risk-check policy scope, plus actual enforcement decisions |
+| DISC/CEC hosting | STARS Windows/Linux inventories, Defender/Tanium/Tenable coverage, patching and baseline management, host isolation/remediation procedures |
+| SOC / Splunk | Asset-related telemetry feeds, alerts/anomaly rules, monitoring and response history |
+| Procurement / SCRM | Vendor, acquisition, third-party software and supply-chain controls applicable to both systems |
+
+**Next review after Devices:** Networks, then Applications/Workloads and Data.
+
 ## Checklist provenance and limits
 
 The quoted excerpts have been transcribed from the NAC and STARS security engineering checklist material reviewed in this conversation. Some source narratives describe **checklist requirements** or **reported configurations**, which have not been independently tested against current production settings. The notes about phishing-resistant ICAM/eAuthentication, CISO VPN, and CCB came from the working-session annotations and are **not attributed to checklist quotations unless the excerpt explicitly supports them**.
@@ -284,4 +552,4 @@ The quoted excerpts have been transcribed from the NAC and STARS security engine
 
 ## Next review
 
-**Next pillar: Devices.** After approval, append Devices to this same file without replacing the reviewed Identity section.
+**Next pillar: Networks.** After approval, append Networks to this same file without replacing the reviewed Identity and Devices sections.
