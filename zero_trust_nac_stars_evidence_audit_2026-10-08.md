@@ -1,6 +1,6 @@
 # NAC and STARS: CISA Zero Trust Maturity Assessment
 
-> **Identity pillar | Working draft for Mike | Updated October 8, 2026**
+> **Five-pillar working assessment for Mike | Updated October 8, 2026**
 
 ## Scope and assessment approach
 
