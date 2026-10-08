@@ -4,6 +4,8 @@
 
 ## Scope and assessment approach
 
+> **Architecture correction, October 8, 2026:** **STARS is hosted on FNA AVS, not DISC PaaS.** NAC remains Azure PaaS. Treat FNA AVS as the current STARS hosting environment for all five pillars. The STARS checklist includes references to DISC/CEC patching, backups, network services and a statement that STARS was fully hosted at DISC. Such statements may describe historical architecture or separately inherited services. **Do not use them to establish the current STARS hosting location or assumed control ownership.** Confirm which common controls actually protect STARS on FNA AVS before granting maturity credit.
+
 This file has been assembled one pillar at a time. **All five pillars are now available for discussion: Identity, Devices, Networks, Applications/Workloads and Data.**
 
 These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICAM, CEC/eAuthentication, Azure and other inherited controls count where applicable. A product's capability or enterprise ownership alone does not establish that the exact CISA maturity characteristic is enforced.
@@ -273,12 +275,12 @@ These are the six primary questions to resolve as a group. The goal is to identi
 | ICAM/eAuthentication / CEC EAD | Authentication policy and MFA strengths by user population; exceptions; user/sign-in risk rules; sign-in enforcement |
 | ICAM / identity governance | Identity-store inventory; source-of-truth mappings; account lifecycle and provisioning logs; privileged approval/expiry records |
 | NAC app / Azure team | Enterprise application settings, managed identities, service principals, NAC-local authorization, conditional access policy targeting (read-only if authorized) |
-| STARS app / DISC | FNS Common DB role management, DB/OS/service identities, termination workflow, privileged access approvals |
+| STARS app / FNA AVS | FNS Common DB role management, DB/OS/service identities, termination workflow, privileged access approvals |
 | SOC / Splunk | Identity-related log sources, analytics detections, correlation rules and review coverage for NAC and STARS |
 
 ## Devices pillar: detailed notes
 
-> **Enterprise-aware preliminary working draft.** This Devices section uses the same format as Identity. NAC Azure PaaS and STARS DISC/CEC inherited controls count when applicable. Higher working levels remain provisional where the precise CISA characteristic is not yet demonstrated. A missing application-team view into an enterprise-managed control is a request for provider evidence, not a finding that the control is absent.
+> **Enterprise-aware preliminary working draft.** This Devices section uses the same format as Identity. NAC Azure PaaS and STARS FNA AVS are different hosting architectures. Inherited CEC/DISC services count only when shown to apply to the FNA AVS deployment. Higher working levels remain provisional where the precise CISA characteristic is not yet demonstrated. Missing direct access to enterprise-managed FNA AVS or inherited-control evidence is a follow-up item, not proof that the control is absent.
 
 **Framework:** [CISA Zero Trust Maturity Model v2, Devices (Table 3)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
 
@@ -320,13 +322,13 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 > **ADVANCED**
 >
-> STARS inherits centrally managed endpoint and server security through enterprise/DISC hosting. The checklist identifies automated antivirus updates, Tanium, Tenable scanning, secure baselines and CEC/DISC patch responsibilities. These mechanisms support centralized and partially automated compliance monitoring across the environment rather than solely application-local manual configuration. Advanced remains the working maturity; actual automated enforcement, Linux/Windows host coverage and manual patch exceptions require hosting-provider confirmation.
+> STARS runs on FNA AVS, with applicable Windows/Linux servers and virtual assets assessed under the Devices pillar. The checklist documents centrally managed antivirus, automated signature updates, Tanium, Tenable scanning, secure baselines, and a CEC/DISC satellite-server patching process. Those named services may be inherited by STARS, but DISC PaaS is not the hosting architecture. The Advanced working level depends on verifying which FNA AVS assets receive policy evaluation, automated patching, configuration enforcement and remediation, including any manually patched Linux systems.
 
 **Checklist evidence:** *VM/Server Hardening* : “virus definitions are automatically updated daily using a centrally managed update server.”
 
-**Manager walkthrough:** STARS has documented centralized updates and scanning. DISC must demonstrate which hosts are assessed, how baseline violations are enforced and where updates or remediation require manual action.
+**Manager walkthrough:** The current platform is FNA AVS, not DISC PaaS. Named enterprise patching and security services can count if they actually cover these FNA AVS hosts. Advanced requires verification of effective asset compliance and automated enforcement, which must be demonstrated by the responsible FNA AVS and shared-control teams.
 
-**Meeting question (Devices):** Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can DISC identify verified STARS host compliance, patch coverage and Linux exceptions?
+**Meeting question (Devices):** Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can FNA AVS and applicable shared-control owners identify verified STARS host compliance, patch coverage and Linux exceptions?
 
 ---
 
@@ -384,11 +386,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 > **ADVANCED**
 >
-> STARS uses enterprise-controlled access to hosted resources, and the checklist attributes Device Posture-Based Access to inherited ICAM controls. This identifies an enterprise control provider rather than requiring STARS itself to perform device checks. The provisional Advanced maturity depends on ICAM verifying device characteristics when access is initiated. The actual certificate, device compliance attribute or equivalent access-time posture condition is not described in the checklist.
+> STARS resource access is governed within the FNA AVS environment and by applicable enterprise ICAM controls. The Device Posture-Based Access checklist row identifies ICAM as an inherited control owner; it does not describe a DISC PaaS enforcement mechanism. Advanced is provisional until the team can show the device or virtual-asset characteristics that are independently verified when users or administrators access STARS resources, including the actual access-policy decision.
 
 **Checklist evidence:** *Security Information Event Monitoring / Password Policy / Device Posture-Based Access* : “Inherited by ICAM.”
 
-**Manager walkthrough:** An inherited ICAM posture control is noted for STARS, but Advanced requires proof of a verified device signal that impacts an access decision. The team needs to show the specific rule.
+**Manager walkthrough:** FNA AVS does not inherently prove device posture-based access. The checklist attributes the control to ICAM. An access decision must actually use independently verified device/virtual-asset characteristics before Advanced can be substantiated.
 
 **Meeting question (Devices):** Does ICAM/Entra/VPN require and verify device certificates, managed status, compliance or device risk for NAC and STARS? Are live risk signals considered?
 
@@ -416,11 +418,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 > **ADVANCED**
 >
-> STARS has centrally managed Microsoft Defender AntiMalware, Tanium, Tenable/Nessus scanning, antivirus signature updates and enterprise patching. These documented controls provide layered, centrally administered protection for hosted servers and support the Advanced working assessment. The exact deployment scope across Windows/Linux hosts and whether threat events trigger containment, remediation or ongoing compliance enforcement must be confirmed with DISC/CEC.
+> STARS is hosted on FNA AVS, so its Windows/Linux virtual-server security must be assessed directly. The checklist identifies Microsoft Defender AntiMalware, Tanium, Tenable/Nessus scanning, centrally managed signature updates, and enterprise patch and host-security processes. These provide a credible centrally managed threat-protection foundation for an Advanced working rating. The FNA AVS host inventory, agent enrollment, exceptions and automatic detection or isolation processes must be verified; DISC/CEC services should be credited only when their applicability is documented.
 
 **Checklist evidence:** *VM/Server Hardening* : “STARS Legacy employs Microsoft Defender AntiMalware.”
 
-**Manager walkthrough:** STARS has several named enterprise protection technologies. Advanced is plausible where they are centrally managed across most hosts, but the inventory and response process need validation.
+**Manager walkthrough:** The controls apply to FNA AVS server and virtual-machine assets rather than a DISC-managed PaaS environment. Named enterprise tools support Advanced as a working level, but the installed tools and response processes must be verified against the actual host inventory.
 
 **Meeting question (Devices):** Which Defender plans cover each NAC PaaS resource type? Are all STARS Windows/Linux hosts covered by Defender, Tanium and Tenable, and what automatic response is configured?
 
@@ -448,11 +450,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 > **ADVANCED**
 >
-> STARS documents virtual machine and software inventories, enterprise vulnerability monitoring, Tanium host management, Splunk integration and host/system audit activity. These provide centralized asset and security visibility that can be inherited from DISC/CEC and enterprise monitoring teams. The Advanced working level relies on this managed visibility, while host enrollment completeness, Linux telemetry and automated anomaly detections need confirmation.
+> STARS has inventories of Windows/Linux and other virtual resources within its FNA AVS environment, with Tenable, Tanium, vulnerability assessment and Splunk reporting referenced in the checklist. These support centralized device and virtual-asset visibility and an Advanced working level. Whether each FNA AVS asset is enrolled in automated telemetry collection and anomaly detection, and which shared security monitoring services apply to it, must be confirmed.
 
 **Checklist evidence:** *VM/Server Hardening* : “We have Tanium in place”
 
-**Manager walkthrough:** STARS uses inventory and host-monitoring capabilities, but the actual anomaly detection and asset coverage should be reviewed with DISC and SOC.
+**Manager walkthrough:** The underlying asset population is FNA AVS. Inventory and agent-based host visibility should be validated there; earlier DISC references do not prove current tool coverage. Automated anomaly detection remains the deciding Advanced feature.
 
 **Meeting question (Devices):** Can we show device/virtual-asset inventory completeness, active monitoring and anomaly detections for NAC Azure resources and STARS Windows/Linux servers?
 
@@ -480,11 +482,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 > **ADVANCED**
 >
-> STARS receives centralized patch-related services, antivirus definition updates and vulnerability assessment through DISC/CEC and enterprise tools. The checklist identifies a managed satellite-server patching mechanism, providing evidence of automated or centrally coordinated host management. Advanced remains a working enterprise-aware maturity while the team confirms who detects and isolates noncompliant hosts, whether actions are manual or automated, and which exception cases remain.
+> STARS uses FNA AVS virtual machines and documented enterprise patching, automatic antivirus updates and vulnerability assessment services. The checklist attributes much operating-system patching to a satellite server managed by CEC/DISC, which is a potentially inherited control rather than evidence of DISC PaaS hosting. Advanced is retained provisionally pending confirmation of the FNA AVS asset provisioning, patching, noncompliance detection, isolation, remediation and deprovisioning workflows, including any Linux exceptions.
 
 **Checklist evidence:** *PKI Management / VM/Server Hardening* : “For the most part, OS patches/etc. are handled via satellite server managed by CEC/DISC.”
 
-**Manager walkthrough:** The hosting provider performs central patching and monitoring for STARS. We need its actual noncompliance response workflow to make the Advanced mapping defensible.
+**Manager walkthrough:** Map the CEC/DISC patching statement to the current FNA AVS inventory before crediting it. This CISA function also requires detecting and acting on noncompliance, so ask for a representative STARS FNA AVS remediation runbook or ticket.
 
 **Meeting question (Devices):** When an asset is noncompliant, which tool detects it and which team isolates, remediates and deprovisions it? Which actions occur automatically?
 
@@ -512,11 +514,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 > **ADVANCED**
 >
-> STARS host governance includes an SSP, Configuration Management Plan, inventory records, secure baselines, formal change control and enterprise DISC/CEC hosting responsibilities. Central vulnerability monitoring and patching help implement enterprise policy across the hosted estate rather than only through ad hoc local actions. These support Advanced as a working best fit. Provider records are needed to establish automated enforcement, responsible asset owners and exemptions for all applicable Windows/Linux systems.
+> STARS FNA AVS assets are governed by its SSP, Configuration Management Plan, asset inventory, secure-server baselines, formal change control and applicable USDA/FNA security requirements. Some patching and other common controls are reported as CEC/DISC services in the checklist, but STARS is not hosted on DISC PaaS. Advanced remains a preliminary level based on centralized lifecycle governance; automated policy enforcement, asset exceptions, and the responsibility split among FNA AVS and inherited services require confirmation.
 
 **Checklist evidence:** *Complete Inventory* : “Virtual Machines are detailed in the CP (Section 2.1 'System Overview'), and SSP (Section 9 'General System Description/Purpose').”
 
-**Manager walkthrough:** STARS follows enterprise baselines and change control under hosting-provider management. The owner should demonstrate what the provider automatically enforces and what remains manual.
+**Manager walkthrough:** The current FNA AVS virtual-machine estate is the asset lifecycle scope. Documented baseline and change-control requirements support governance, while the team must verify which policies are automatically enforced and who owns each common control.
 
 **Meeting question (Devices):** Which enterprise device/asset lifecycle policies are automatically enforced for NAC and STARS, and how are exceptions or manual remediation steps governed?
 
@@ -524,7 +526,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 ## Devices team-call checklist
 
-- [ ] Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can DISC identify verified STARS host compliance, patch coverage and Linux exceptions?
+- [ ] Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can FNA AVS and applicable shared-control owners identify verified STARS host compliance, patch coverage and Linux exceptions?
 - [ ] Which USDA/FNA supplier, acquisition, vendor and component risk processes apply to NAC and STARS, and can teammates point to resulting assessments or SBOMs?
 - [ ] Does ICAM/Entra/VPN require and verify device certificates, managed status, compliance or device risk for NAC and STARS? Are live risk signals considered?
 - [ ] Which Defender plans cover each NAC PaaS resource type? Are all STARS Windows/Linux hosts covered by Defender, Tanium and Tenable, and what automatic response is configured?
@@ -538,7 +540,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 |---|---|
 | NAC Azure platform/security | Azure Policy and Defender coverage, compliance results, remediation, resource inventory, lifecycle automation and exceptions |
 | ICAM / Entra / enterprise VPN | Access-time device certificate, managed/compliant-device and risk-check policy scope, plus actual enforcement decisions |
-| DISC/CEC hosting | STARS Windows/Linux inventories, Defender/Tanium/Tenable coverage, patching and baseline management, host isolation/remediation procedures |
+| FNA AVS platform and verified CEC/DISC common-control owners | STARS Windows/Linux inventories, Defender/Tanium/Tenable coverage, patching and baseline management, host isolation/remediation procedures |
 | SOC / Splunk | Asset-related telemetry feeds, alerts/anomaly rules, monitoring and response history |
 | Procurement / SCRM | Vendor, acquisition, third-party software and supply-chain controls applicable to both systems |
 
