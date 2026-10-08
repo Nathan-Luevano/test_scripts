@@ -4,7 +4,7 @@
 
 ## Scope and assessment approach
 
-> **Architecture correction, October 8, 2026:** **STARS is hosted on FNA AVS, not DISC PaaS.** NAC remains Azure PaaS. Treat FNA AVS as the current STARS hosting environment for all five pillars. The STARS checklist includes references to DISC/CEC patching, backups, network services and a statement that STARS was fully hosted at DISC. Such statements may describe historical architecture or separately inherited services. **Do not use them to establish the current STARS hosting location or assumed control ownership.** Confirm which common controls actually protect STARS on FNA AVS before granting maturity credit.
+> **Architecture correction, October 8, 2026:** **STARS is hosted on FNA AVS, not DISC PaaS.** NAC remains Azure PaaS. Treat FNA AVS as the current STARS hosting environment for all five pillars. The STARS checklist includes references to the FNA AVS owner/CEC patching, backups, network services and a statement that STARS was fully hosted at DISC. Such statements may describe historical architecture or separately inherited services. **Do not use them to establish the current STARS hosting location or assumed control ownership.** Confirm which common controls actually protect STARS on FNA AVS before granting maturity credit.
 
 This file has been assembled one pillar at a time. **All five pillars are now available for discussion: Identity, Devices, Networks, Applications/Workloads and Data.**
 
@@ -47,7 +47,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **SSO for Cloud Access:** “All access to Azure NAC environment is through SSO using PIV cards.”
 
-**Manager walkthrough:** Advanced is the working level because the checklist states all NAC Azure access uses PIV-based SSO and the team confirms ICAM/eAuthentication's phishing-resistant MFA. Verify any external, non-PIV or service identity exceptions before treating the all-identities criterion as confirmed.
+**Manager walkthrough:** NAC uses ICAM/eAuthentication SSO with PIV for Azure access; PIV is phishing-resistant MFA, aligning with CISA Advanced authentication. Optimal would additionally require continuous identity validation.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -59,7 +59,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Cloud Platform Hardening:** “Identification and authentication for STARS is implemented by the USDA Client Experience Center (CEC) Enterprise Active Directory (EAD).”
 
-**Manager walkthrough:** Advanced is the working level because ICAM/eAuthentication supports phishing-resistant MFA and STARS uses PIV/LincPass for applicable users. The checklist also describes a username/password exception for users awaiting LincPass, so confirm whether it remains active and whether every applicable identity is protected.
+**Manager walkthrough:** STARS uses enterprise ICAM/eAuthentication and PIV/LincPass phishing-resistant MFA, supporting an Advanced working level. Optimal continuous identity validation is not demonstrated.
 
 **Question for the team:** Can ICAM confirm whether every applicable NAC and STARS user is required to use phishing-resistant MFA, or whether some populations can authenticate through other mechanisms?
 
@@ -79,7 +79,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **SSO for Cloud Access:** “Fully inherited from Azure AAD as well as CEC/eAuth.”
 
-**Manager walkthrough:** The evidence documents enterprise integration and does not identify a separate NAC human credential store. That supports a high best-fit level in the NAC architecture. The Optimal placement is provisional: serverless hosting alone is not proof that database, service, local and partner identity stores are all appropriately integrated.
+**Manager walkthrough:** NAC federates authentication through Azure AD and CEC/eAuthentication rather than a documented local human-password store, supporting an integrated identity model. Optimal is provisional until local database, administrative and service identities, and cross-environment store integration, are verified.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -91,7 +91,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Cloud Platform Hardening:** “STARS system user permissions are stored within the FNS Common DB and managed by functionality in the STARS application itself.”
 
-**Manager walkthrough:** STARS separates enterprise human authentication from application authorization data in FNS Common DB. This supports integration rather than a purely local identity architecture. We retain Advanced while checking whether local OS, SQL and service identity stores fall outside enterprise lifecycle management.
+**Manager walkthrough:** STARS integrates enterprise EAD/eAuthentication/ICAM with application authorization roles stored in FNS Common DB. Verify local SQL, Linux and service identities before claiming Optimal integration across all environments.
 
 **Question for the team:** Does STARS use SQL Server authentication with database-local usernames/passwords, or are database connections authenticated through centrally managed enterprise identities? For NAC, can we verify managed identities and local application credentials in Azure?
 
@@ -111,7 +111,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Identity Risk Profile:** “The NAC EA Crosswalk has been completed. Additionally, the IAL, AAL and FAL have been determined and evaluated.”
 
-**Manager walkthrough:** The crosswalk and enterprise IAM controls demonstrate formal identity assurance. The CISO VPN annotation adds an automated enterprise access control for the FNA population. But identity assurance and automated network access do not in themselves establish automated risk scoring; we need the ICAM mechanism and examples of dynamic enforcement.
+**Manager walkthrough:** NAC's enterprise identity-assurance crosswalk evaluates IAL, AAL and FAL, and ICAM centrally manages authentication, supporting an Advanced working risk-assessment program. Confirm that automated user/sign-in risk signals dynamically change access decisions; assurance-level documentation alone does not prove that behavior.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -123,7 +123,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Security Information Event Monitoring, Notes from ISD:** “Inherited by ICAM.”
 
-**Manager walkthrough:** IAL2/AAL2 and inherited ICAM show defined identity assurance requirements. Advanced identity risk is a separate CISA behavior involving automated and dynamic risk-based decisions. This remains a working Advanced placement until ICAM confirms that behavior.
+**Manager walkthrough:** STARS documents IAL2/AAL2 identity assurance and inherits ICAM controls. These provide a centrally governed risk-assessment foundation for provisional Advanced; verify automated identity-risk analysis and dynamic access decisions before treating the defining requirement as confirmed.
 
 **Question for the team:** Does ICAM actually perform automated identity-risk assessment, such as suspicious sign-in detection, risk-based access denial, or authentication escalation?
 
@@ -143,7 +143,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Least Privilege for IAM:** “NAC application access will be tested as part of the assessment AC controls.”
 
-**Manager walkthrough:** Enterprise SSO and formal changes help support access governance, but do not prove session-scoped authorization. The NAC checklist says access will be tested under AC controls. CCB requirements address change oversight, which is related but not interchangeable with the CISA Advanced access-management condition.
+**Manager walkthrough:** NAC uses enterprise SSO and documented application access controls, supporting centralized authorization and a provisional Advanced level. Verify whether privileges are need-based, scoped to sessions/resources and automatically expire; CCB approvals alone do not establish session authorization.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -155,7 +155,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Cloud Platform Hardening:** “Only Database Administrators (DBAs) and support personnel can have an account on the SQL Server.”
 
-**Manager walkthrough:** The FNS Common DB role mechanism and DBA account restriction establish controlled authorization. FNS-574 is direct evidence of formal privileged approval, but not of temporary or session-based privileges. The team should show a representative privileged-access request and its expiration.
+**Manager walkthrough:** STARS uses role-based authorization in FNS Common DB and limits privileged SQL access through approved DBA/support accounts. Confirm session-specific and time-limited privileges; Optimal would add automated JIT/JEA authorization.
 
 **Question for the team:** Are privileged NAC and STARS access rights time-limited or tied to an approved session? Does the CCB process apply only to application changes, or also to changes in user access permissions?
 
@@ -175,7 +175,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Security Information Event Monitoring:** “NAC Prod is fully integrated with Splunk. All logs are forwarded and are being analyzed in real-time by Splunk.”
 
-**Manager walkthrough:** NAC has the strongest direct evidence in this function because the checklist expressly reports real-time analysis in Splunk. To map the identity-specific Advanced criterion precisely, we still need to know whether Entra/ICAM sign-in, privileged and other identity-event types are part of that analysis.
+**Manager walkthrough:** The NAC checklist states that production logs are forwarded to Splunk and analyzed in real time. Confirm identity sign-in/audit sources and correlation rules; comprehensive identity behavioral analytics required for Optimal are not shown.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -187,7 +187,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Cloud Platform Hardening:** “All user activity is logged.”
 
-**Manager walkthrough:** STARS logging and recurring review are documented. The Advanced placement reflects the enterprise-wide monitoring context, but the documentation does not itself show identity-specific automated correlation. The SOC can identify the forwarded sources and active detections.
+**Manager walkthrough:** STARS logs user activity and forwards security/application events for enterprise Splunk monitoring. Confirm automated identity-log correlation and behavior alerts; recording activity alone does not prove Advanced analytics.
 
 **Question for the team:** Are authentication failures, privileged account activity, suspicious sign-ins, and identity-related anomalies automatically analyzed in Splunk for both applications?
 
@@ -207,7 +207,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Automated Access Revocation:** “Deprecated accounts are not currently present on the system. NAC is responsible for managing NAC team members.”
 
-**Manager walkthrough:** Enterprise integration is the starting basis, but the NAC entry is not evidence that all account lifecycle operations are automated. In particular, a requirement for automated revocation is not proof that it operates. To support Advanced, the team should demonstrate a joiner/mover/leaver case and service-account handling.
+**Manager walkthrough:** NAC inherits Azure AD/CEC identity administration and has an account-revocation requirement, supporting a working Advanced enterprise lifecycle model. Confirm automated provisioning, role changes and deprovisioning for user, privileged and service identities; a written revocation requirement alone is not automation evidence.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -219,7 +219,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Device Posture-Based Access, implementation discussion:** The checklist references AC-2(3), integration with USDA HR processes and automatic account disabling following personnel termination. **ISD Notes:** “Inherited by ICAM.”
 
-**Manager walkthrough:** STARS has more concrete enterprise lifecycle evidence: automatic disabling of accounts as part of an HR-linked process. We must distinguish disabling enterprise sign-in from automatic deletion or revocation of STARS-local application authorizations and privileged identities.
+**Manager walkthrough:** STARS inherits EAD/ICAM account handling and the checklist describes HR-linked automatic disablement at termination. Verify that STARS application roles, SQL privileges and service identities are also revoked automatically.
 
 **Question for the team:** If an employee's enterprise account is disabled, is NAC/STARS application access immediately revoked, including local roles and privileged accounts, without manual intervention?
 
@@ -239,7 +239,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Identity Risk Profile:** “The NAC EA Crosswalk has been completed. Additionally, the IAL, AAL and FAL have been determined and evaluated.”
 
-**Manager walkthrough:** Formal enterprise integration and the NAC identity-assurance crosswalk establish policy governance. The working Advanced rating relies on the broader inherited enterprise program; the checklist does not directly demonstrate automated periodic policy changes. ICAM should confirm that aspect.
+**Manager walkthrough:** NAC applies enterprise ICAM/SSO policy and documents identity-assurance requirements, supporting centrally governed identity access and provisional Advanced. Confirm periodic policy updates and automated enforcement; continuous dynamic governance needed for Optimal is not documented.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -251,7 +251,7 @@ These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICA
 
 **Checklist evidence:** **Cloud Platform Hardening:** “Only Database Administrators (DBAs) and support personnel can have an account on the SQL Server.” The surrounding checklist narrative describes FNS-574 approval.
 
-**Manager walkthrough:** STARS identifies explicit governing documents and controlled authorization for administrative access. These strongly support formal identity governance. The automated update/enforcement portion of the Advanced criterion still needs to be tied to an enterprise owner and mechanism.
+**Manager walkthrough:** STARS uses ICAM, an Access Control SOP, application roles and formal privileged-account approvals. Verify automated policy enforcement and recurring updates before claiming full Advanced implementation.
 
 **Question for the team:** Does ICAM periodically review and automatically enforce identity policies for NAC and STARS, or are policy changes primarily performed through manual reviews and change requests?
 
@@ -314,7 +314,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Cloud Platform Hardening* : “Azure Defender shows unhealthy configuration settings.”
 
-**Manager walkthrough:** CISA evaluates asset characteristics, verified security posture and lifecycle policy enforcement. NAC has a platform-managed control boundary, but Defender findings alone do not establish continuous enforcement. The high rating must be substantiated by actual Azure Policy settings and a representative remediation workflow.
+**Manager walkthrough:** NAC's Azure PaaS assets are evaluated through Defender security posture findings, providing centralized virtual-asset compliance visibility. Optimal is a provisional PaaS-oriented rating: verify continuous policy enforcement and remediation throughout each applicable resource lifecycle, not merely detection of unhealthy settings.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -326,7 +326,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *VM/Server Hardening* : “virus definitions are automatically updated daily using a centrally managed update server.”
 
-**Manager walkthrough:** The current platform is FNA AVS, not DISC PaaS. Named enterprise patching and security services can count if they actually cover these FNA AVS hosts. Advanced requires verification of effective asset compliance and automated enforcement, which must be demonstrated by the responsible FNA AVS and shared-control teams.
+**Manager walkthrough:** STARS runs on FNA AVS; its checklist documents centrally updated antivirus, host baselines, Tenable and Tanium, with some CEC/DISC patch services reported. Verify actual FNA AVS host coverage, verified posture, enforcement and manual Linux exceptions.
 
 **Meeting question (Devices):** Can NAC's Azure team demonstrate continuous policy evaluation and enforcement? Can FNA AVS and applicable shared-control owners identify verified STARS host compliance, patch coverage and Linux exceptions?
 
@@ -346,7 +346,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Complete Inventory / Software Asset Inventory Automation and Reconciliation* : “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
 
-**Manager walkthrough:** CISA assesses more than Azure Resource Graph-style inventory. Supplier and acquisition controls are important, and the present checklist supports initial inventory without proving the higher supply-chain processes.
+**Manager walkthrough:** NAC inventories its PaaS resources in Azure and documents them in the SSP/CM Plan, satisfying the inventory foundation for Initial. The checklist does not establish supplier, third-party and acquisition risk verification needed to support Advanced.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -358,7 +358,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Complete Inventory* : “Virtual Machines are detailed in the CP (Section 2.1 'System Overview'), and SSP (Section 9 'General System Description/Purpose').”
 
-**Manager walkthrough:** STARS inventories assets and monitors vulnerabilities and technology lifecycle. The system's inherited enterprise procurement/SCRM controls need to be identified before moving beyond Initial.
+**Manager walkthrough:** STARS documents FNA AVS system hardware/software/VM inventories and vendor end-of-life/vulnerability monitoring, supporting Initial asset and lifecycle awareness. Ask enterprise SCRM for vendor/acquisition verification before considering Advanced.
 
 **Meeting question (Devices):** Which USDA/FNA supplier, acquisition, vendor and component risk processes apply to NAC and STARS, and can teammates point to resulting assessments or SBOMs?
 
@@ -378,7 +378,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Device Posture-Based Access* : “No client devices are deployed in the environment.”
 
-**Manager walkthrough:** This row is about device posture affecting resource access, not just PIV, RBAC or SSO. NAC's absence of locally deployed clients cannot by itself demonstrate the Optimal requirement. This is the top item requiring confirmation.
+**Manager walkthrough:** NAC uses enterprise identity/Azure resource access, but the checklist only states that no client devices are deployed within the application environment. Obtain the enforced ICAM/Entra device-risk policy or revise the rating.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -390,7 +390,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Security Information Event Monitoring / Password Policy / Device Posture-Based Access* : “Inherited by ICAM.”
 
-**Manager walkthrough:** FNA AVS does not inherently prove device posture-based access. The checklist attributes the control to ICAM. An access decision must actually use independently verified device/virtual-asset characteristics before Advanced can be substantiated.
+**Manager walkthrough:** STARS lists Device Posture-Based Access as inherited from ICAM for its FNA AVS environment. Enterprise authentication alone is insufficient.
 
 **Meeting question (Devices):** Does ICAM/Entra/VPN require and verify device certificates, managed status, compliance or device risk for NAC and STARS? Are live risk signals considered?
 
@@ -410,7 +410,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Endpoint Security/AV* : “No endpoints that would require antivirus software exist on NAC. Defender is enabled for all devices and resource types.”
 
-**Manager walkthrough:** NAC should be evaluated against the Azure resources it actually owns, not against endpoint agents it cannot deploy to the PaaS host. The checklist verifies cloud Defender usage, while CISA Optimal needs integrated enforcement and monitoring beyond tool presence.
+**Manager walkthrough:** NAC reports Defender enabled for its PaaS resource types and has no application-managed endpoint fleet. Verify actual resource-plan coverage, central security-policy enforcement and compliance monitoring before confirming Optimal.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -422,7 +422,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *VM/Server Hardening* : “STARS Legacy employs Microsoft Defender AntiMalware.”
 
-**Manager walkthrough:** The controls apply to FNA AVS server and virtual-machine assets rather than a DISC-managed PaaS environment. Named enterprise tools support Advanced as a working level, but the installed tools and response processes must be verified against the actual host inventory.
+**Manager walkthrough:** STARS FNA AVS hosts are reported to use Defender AntiMalware, Tanium, Tenable and automatically updated antivirus. Confirm Windows/Linux enrollment and central enforcement; fully integrated policy and compliance capabilities are not yet demonstrated.
 
 **Meeting question (Devices):** Which Defender plans cover each NAC PaaS resource type? Are all STARS Windows/Linux hosts covered by Defender, Tanium and Tenable, and what automatic response is configured?
 
@@ -442,7 +442,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Complete Inventory / Software Asset Inventory Automation and Reconciliation* : “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
 
-**Manager walkthrough:** CISA wants automated information about assets themselves. NAC has Azure inventory and analytics, but the team should verify concrete alert/detection rules and whether new or deleted resources are tracked.
+**Manager walkthrough:** NAC maintains an Azure resource inventory with Defender posture and Azure logging/analytics, supporting automated virtual-asset visibility and working Advanced. Verify anomaly detections and coverage across resource provisioning and retirement before considering Optimal.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -454,7 +454,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *VM/Server Hardening* : “We have Tanium in place”
 
-**Manager walkthrough:** The underlying asset population is FNA AVS. Inventory and agent-based host visibility should be validated there; earlier DISC references do not prove current tool coverage. Automated anomaly detection remains the deciding Advanced feature.
+**Manager walkthrough:** STARS inventories FNA AVS virtual servers and uses Tanium, Tenable and enterprise logging, supporting Advanced asset-monitoring visibility. Confirm coverage across all servers and automated endpoint anomaly detection; a tool inventory alone is not evidence of those analytics.
 
 **Meeting question (Devices):** Can we show device/virtual-asset inventory completeness, active monitoring and anomaly detections for NAC Azure resources and STARS Windows/Linux servers?
 
@@ -474,7 +474,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Complete Inventory / Software Asset Inventory Automation and Reconciliation* : “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
 
-**Manager walkthrough:** CISA device orchestration includes detection and enforcement, not just generic app CI/CD. NAC PaaS and meeting-described IaC support the working level, but one actual compliance incident or runbook is needed.
+**Manager walkthrough:** NAC uses managed PaaS resources and meeting-reported infrastructure-as-code, supporting automated provisioning and configuration. Advanced remains provisional until monitoring and isolation of noncompliant virtual assets are demonstrated; full self-remediation would be needed for Optimal.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -486,7 +486,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *PKI Management / VM/Server Hardening* : “For the most part, OS patches/etc. are handled via satellite server managed by CEC/DISC.”
 
-**Manager walkthrough:** Map the CEC/DISC patching statement to the current FNA AVS inventory before crediting it. This CISA function also requires detecting and acting on noncompliance, so ask for a representative STARS FNA AVS remediation runbook or ticket.
+**Manager walkthrough:** STARS uses centrally managed host scanning, patch-related processes and automatic antivirus updates on its FNA AVS estate, supporting enterprise automation. To confirm Advanced, demonstrate detection and isolation of noncompliant servers and identify manual Linux/patching exceptions.
 
 **Meeting question (Devices):** When an asset is noncompliant, which tool detects it and which team isolates, remediates and deprovisions it? Which actions occur automatically?
 
@@ -506,7 +506,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Cloud Platform Hardening* : “Azure Defender shows unhealthy configuration settings.”
 
-**Manager walkthrough:** NAC combines documented enterprise requirements and cloud posture monitoring. Advanced calls for some automatic policy enforcement, so actual Azure policy assignments and exceptions must be checked.
+**Manager walkthrough:** NAC combines SSP/CM policy, Azure resource inventory and automated Defender posture review, supporting centralized asset governance and provisional Advanced. Show which lifecycle policies are automatically enforced and how exceptions are resolved; Optimal needs broad automated lifecycle enforcement.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -518,7 +518,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** *Complete Inventory* : “Virtual Machines are detailed in the CP (Section 2.1 'System Overview'), and SSP (Section 9 'General System Description/Purpose').”
 
-**Manager walkthrough:** The current FNA AVS virtual-machine estate is the asset lifecycle scope. Documented baseline and change-control requirements support governance, while the team must verify which policies are automatically enforced and who owns each common control.
+**Manager walkthrough:** STARS FNA AVS servers follow SSP/CM records, secure baselines, enterprise vulnerability management and change control. This supports enterprise asset governance and working Advanced; verify automatic policy enforcement and ownership of any CEC/DISC shared control.
 
 **Meeting question (Devices):** Which enterprise device/asset lifecycle policies are automatically enforced for NAC and STARS, and how are exceptions or manual remediation steps governed?
 
@@ -548,7 +548,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 ## Networks pillar: detailed notes
 
-> **Preliminary enterprise-aware working draft.** Network maturity includes application-specific architecture and documented USDA, Azure and DISC/CEC inherited network controls. Advanced ratings are working calibration levels discussed with Mike, not a substitute for evidence of dynamic enforcement, anomaly analytics, automated network changes or resilience. A source establishing PaaS/DISC hosting alone does not demonstrate those advanced functions.
+> **Preliminary enterprise-aware working draft.** Network maturity includes application-specific architecture and documented USDA, Azure and FNA AVS/CEC inherited network controls. Advanced ratings are working calibration levels discussed with Mike, not a substitute for evidence of dynamic enforcement, anomaly analytics, automated network changes or resilience. A source establishing NAC PaaS/STARS FNA AVS hosting alone does not demonstrate those advanced functions.
 
 **Reference:** [CISA Zero Trust Maturity Model v2, Networks (Table 4)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
 
@@ -564,7 +564,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 | Automation and Orchestration | **Advanced (provisional)** | **Advanced (provisional)** |
 | Governance | **Advanced (provisional)** | **Advanced (provisional)** |
 
-**Primary evidence limitations:** NAC's Network Segmentation status was marked Planned in the reviewed checklist; WAF coverage reportedly excludes APIM. STARS Encryption in Transit was marked Partially Implemented, with internal AJP/8009 mentioned. PaaS/DISC provider capabilities are credited when they apply, but features not shown as configured remain to be checked.
+**Primary evidence limitations:** NAC's Network Segmentation status was marked Planned in the reviewed checklist; WAF coverage reportedly excludes APIM. STARS Encryption in Transit was marked Partially Implemented, with internal AJP/8009 mentioned. PaaS/FNA AVS platform/common-control capabilities are credited when they apply, but features not shown as configured remain to be checked.
 
 ---
 
@@ -582,7 +582,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.” **Status caveat:** The separate Network Segmentation control was marked Planned in the reviewed checklist.
 
-**Manager walkthrough:** CISA distinguishes merely having network boundaries from fine-grained ingress/egress isolation tailored to applications. NAC has virtual networks, private connectivity and gateway-level controls, and that supports an Advanced working hypothesis beyond a single static perimeter. To defend it, show the deployed rule and connection architecture for most relevant workloads. Resolve the Planned segmentation status and the reported APIM exception rather than assuming universal microsegmentation.
+**Manager walkthrough:** NAC uses Azure VNets/private connectivity and defined gateway/APIM access paths, supporting finer application-specific boundaries and a working Advanced segmentation level. Reconcile the checklist's Planned segmentation status and prove effective ingress/egress micro-perimeters; Optimal would require dynamic JIT connections.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -594,7 +594,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Firewall/IDS/IPS, implementation narrative:** “The Online Store Application (OSA) and Online Re-authorization Application (ORA) are part of LEGACY STARS but sit within their own Demilitarized Zone (DMZ).”
 
-**Manager walkthrough:** STARS has directly documented internal zones and separate public-facing OSA/ORA DMZs. This is specific, useful evidence for isolating critical components. It does not by itself show that most application endpoints use micro-perimeters, which is the higher stage. DISC may have additional inherited controls, but those need a diagram or policy example.
+**Manager walkthrough:** STARS runs on FNA AVS with separate web/app/database tiers and an OSA/ORA DMZ, establishing isolation of critical services consistent with Initial. Application-specific micro-perimeters needed for Advanced are not documented; verify current FNA AVS rules and topology.
 
 **Meeting question (Networks):** Can we review NAC's current VNets/subnets, NSGs, private endpoints, APIM/WAF paths and Planned segmentation status? For STARS, can DISC show whether segmentation extends beyond the three-tier/DMZ design into application-specific micro-perimeters?
 
@@ -614,7 +614,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.”
 
-**Manager walkthrough:** This is not simply a question of whether a firewall exists. The model asks for application traffic profiles and increasing degrees of automated profile-based rule management. NAC clearly has configured traffic-control paths, but we cannot point to a scheduled profile assessment or automated rule optimization in the checklist. Initial is the responsible baseline until those processes are demonstrated.
+**Manager walkthrough:** NAC uses Azure VNet/APIM and routing controls to define application traffic paths, supporting an Initial traffic-management baseline. Periodic application traffic-profile reviews and dynamic risk-driven rule adjustment needed for higher stages are not documented.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -626,9 +626,9 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Network Segmentation, implementation excerpt:** “AJP over 8009” (identified as one of the documented internal service communications).
 
-**Manager walkthrough:** STARS has clearly bounded network paths and named protocols, supported by DISC firewall/IDS infrastructure. That demonstrates defined service traffic flows. Advanced requires the provider to show dynamic changes tied to assessed application risk or criticality, not merely preapproved static firewall rules.
+**Manager walkthrough:** STARS FNA AVS traffic uses defined protocols, ports and firewall/DMZ boundaries, supporting basic application traffic controls at Initial. Ask the network owner for application profiles and reviews; dynamic risk-based traffic changes are not established.
 
-**Meeting question (Networks):** Do NAC and STARS have documented application traffic profiles and periodic reviews? Can Azure or DISC show automated network rule changes based on risk, application need or mission criticality?
+**Meeting question (Networks):** Do NAC and STARS have documented application traffic profiles and periodic reviews? Can Azure or FNA AVS networking show automated network rule changes based on risk, application need or mission criticality?
 
 ---
 
@@ -646,7 +646,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Encryption in Transit, implementation excerpt:** “all function apps and web applications are configured for both HTTPS using TLS 1.2”
 
-**Manager walkthrough:** NAC's source directly confirms encryption for web and function apps. Advanced calls for broad internal/external encryption plus automation in keys/certificates and cryptographic agility. Azure offers those mechanisms, but we should inspect the actual certificate rotation, service communication and minimum TLS configurations to confirm the higher stage.
+**Manager walkthrough:** NAC's checklist reports HTTPS/TLS 1. Broad encrypted application transport supports a working Advanced level, pending verification of internal paths, certificate/key rotation and cryptographic agility.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -658,7 +658,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Encryption in Transit / PII Storage and Protection, implementation narrative:** “All PII data is encrypted at rest and in transit.” **Status and scope caveat:** Encryption in Transit is also marked Partially Implemented; Network Segmentation identifies “AJP over 8009.”
 
-**Manager walkthrough:** STARS has explicit encryption protections but also an unresolved Partial control status and internal connection details. That limits the defensibility of Advanced. The question is not just whether sensitive PII is encrypted in selected flows, but whether all applicable application transport paths are protected and how cryptographic keys are managed.
+**Manager walkthrough:** STARS uses HTTPS/TLS, SQL/IPsec and PKI protections for some traffic, supporting Initial encryption. The checklist marks transit encryption Partial and identifies AJP/8009; verify those internal connections before considering Advanced.
 
 **Meeting question (Networks):** For NAC, which internal service-to-service paths and certificates/keys are encrypted and automatically rotated? For STARS, what remains Partially Implemented, and is AJP/8009 protected end to end?
 
@@ -678,7 +678,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Complete Inventory, implementation narrative:** “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.” **Evidence caveat:** This establishes managed hosting, not configured redundancy or dynamic resilience.
 
-**Manager walkthrough:** Azure PaaS can provide robust availability, but CISA Advanced specifically asks for dynamic resilience across the majority of applications. The source confirms a managed platform architecture, not the actual NAC redundancy deployment or dynamic failover. The working Advanced score rests on inheritance and requires targeted Azure checks, not a claim that every service has zone redundancy.
+**Manager walkthrough:** NAC runs on Azure PaaS with managed service availability options, supporting a provisional Advanced resilience baseline. Verify actual configured redundancy, recovery/failover and dynamic availability rather than inferring them from the provider.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -688,11 +688,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 >
 > STARS runs on FNA AVS; the checklist describes clustering and historical backup/DR provisions. Advanced is provisional until current FNA AVS failover, redundancy and dynamic service availability are verified; old DISC hosting claims are not current architecture evidence.
 
-**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Related checklist evidence:** The Firewall/IDS/IPS narrative describes clustered web/application servers and disaster recovery.
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Related checklist evidence:** The Firewall/IDS/IPS narrative describes clustered web/application servers and disaster recovery. **Historical architecture caveat:** This checklist claim conflicts with confirmed current FNA AVS hosting and must not be used to assign current control ownership.
 
-**Manager walkthrough:** STARS is supported by clustered application components and DISC disaster-recovery provisions. Those are real resilience features and support a high best-fit baseline. The precise higher-stage requirement is dynamic management of availability for most applications, so ask DISC about failover behavior, recovery drills and how capacity adapts during outages.
+**Manager walkthrough:** STARS runs on FNA AVS; the checklist describes clustering and historical backup/DR provisions. Advanced is provisional until current FNA AVS failover, redundancy and dynamic service availability are verified; old DISC hosting claims are not current architecture evidence.
 
-**Meeting question (Networks):** What NAC Azure redundancy, failover and disaster-recovery settings are actually configured? Does DISC dynamically adjust STARS availability or mainly rely on fixed clusters and DR procedures? Can we review recent failover-test evidence?
+**Meeting question (Networks):** What NAC Azure redundancy, failover and disaster-recovery settings are actually configured? Does the FNA AVS control owner dynamically adjust STARS availability or mainly rely on fixed clusters and DR procedures? Can we review recent failover-test evidence?
 
 ---
 
@@ -710,7 +710,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Security Information Event Monitoring, implementation narrative:** “NAC Prod is fully integrated with Splunk. All logs are forwarded and are being analyzed in real-time by Splunk.”
 
-**Manager walkthrough:** The critical difference between network visibility and generic logging is the source and analytic content. NAC has directly documented real-time Splunk analysis. That gives strong supporting evidence, but we still need WAF, firewall, NSG/flow and other network-specific log coverage plus anomaly detection and automated correlation to map the CISA Advanced statement exactly.
+**Manager walkthrough:** NAC forwards production logs to Splunk for real-time analysis and uses Azure monitoring, supporting working Advanced visibility. Confirm network-specific flow/WAF/firewall sources, anomaly detections and correlation rather than assuming all security logs are network analytics.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -722,9 +722,9 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Security Information Event Monitoring / Application Audit Logging, ISD Notes:** “STARS Legacy has been onboarded to Splunk and the Threat Hunting Program.”
 
-**Manager walkthrough:** STARS has IDS/firewall protection and recorded Splunk/threat-hunting enrollment, so an enterprise-wide visibility benefit is plausible. We need the SOC/DISC owner to identify which network sensor events are delivered and which rules actually correlate or detect network anomalies. The checklist contains some telemetry ownership gaps that should be acknowledged.
+**Manager walkthrough:** STARS FNA AVS is covered by documented application/host logging and reported enterprise firewall/IDS and Splunk monitoring. This supports provisional Advanced network visibility; verify active FNA AVS network sensor feeds and automated anomaly correlation.
 
-**Meeting question (Networks):** What NAC Azure WAF/NSG/flow/firewall diagnostics and STARS DISC firewall/IDS events are monitored centrally? Which automated anomaly rules and cross-source correlations cover each system?
+**Meeting question (Networks):** What NAC Azure WAF/NSG/flow/firewall diagnostics and STARS FNA AVS firewall/IDS events are monitored centrally? Which automated anomaly rules and cross-source correlations cover each system?
 
 ---
 
@@ -742,7 +742,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.” **Evidence caveat:** Infrastructure-as-code is a meeting-reported practice, not established by this excerpt.
 
-**Manager walkthrough:** CISA Advanced is not satisfied merely because Azure can be programmed. We need actual automated network configuration changes, ideally the policy or deployment mechanism. The meeting suggests IaC for NAC, so Advanced is a reasonable place to start, but not yet final. Optimal adds comprehensive network-as-code and automated connection lifecycle handling.
+**Manager walkthrough:** NAC uses Azure network controls and meeting-reported IaC, providing a foundation for automated configuration management and working Advanced. Confirm actual network deployment pipelines, policy-driven changes and rule expiry; platform capability alone is not implementation.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -752,11 +752,11 @@ These are the six primary questions to resolve as a group. The goal is to identi
 >
 > STARS FNA AVS networking has managed firewall/routing controls and formal change processes. Advanced is provisional because the checklist does not show automated network configuration changes; obtain FNA AVS/network-owner tooling and deployment evidence.
 
-**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Evidence caveat:** This identifies provider hosting, not automated network changes.
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Evidence caveat:** This identifies provider hosting, not automated network changes. **Historical architecture caveat:** This checklist claim conflicts with confirmed current FNA AVS hosting and must not be used to assign current control ownership.
 
-**Manager walkthrough:** STARS's DISC-managed infrastructure means the enterprise provider may implement this capability on behalf of the application. Provider ownership alone is not proof of dynamic network changes. To substantiate Advanced, ask for change workflow artifacts, automation schedules, network policy deployments and examples from DISC.
+**Manager walkthrough:** STARS FNA AVS networking has managed firewall/routing controls and formal change processes. Advanced is provisional because the checklist does not show automated network configuration changes; obtain FNA AVS/network-owner tooling and deployment evidence.
 
-**Meeting question (Networks):** Does NAC maintain network controls in IaC and automated deployments? Does DISC use automated network change management for STARS, or primarily manual firewall rule requests? Are temporary rules automatically expired?
+**Meeting question (Networks):** Does NAC maintain network controls in IaC and automated deployments? Does the FNA AVS control owner use automated network change management for STARS, or primarily manual firewall rule requests? Are temporary rules automatically expired?
 
 ---
 
@@ -774,7 +774,7 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Firewall/IDS/IPS / Web Application Firewall, implementation excerpt:** “WAF is in place and configured EXCEPT for APIM.”
 
-**Manager walkthrough:** The governance criterion looks at implementation of tailored network policies and increasing automation, not just whether a policy PDF exists. NAC has application-specific Azure protections and an explicitly described APIM exception. We need evidence of policy implementation automation and reviewed exceptions before concluding the full Advanced criterion is present.
+**Manager walkthrough:** NAC applies enterprise cloud-network rules using VNets, gateway and WAF controls, including a documented APIM exception. Confirm automated enforcement and exception reviews; a firewall alone does not prove Advanced automation.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -786,24 +786,24 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Checklist evidence:** **Firewall/IDS/IPS, implementation narrative:** “The Online Store Application (OSA) and Online Re-authorization Application (ORA) are part of LEGACY STARS but sit within their own Demilitarized Zone (DMZ).”
 
-**Manager walkthrough:** STARS demonstrates inherited enterprise rules plus system-specific DMZ and firewall policy application. It is reasonable to credit the DISC/USDA governance model, but CISA Advanced also asks for automated tailored-policy enforcement. We need the provider's actual change and policy enforcement mechanism, rather than assuming all hosted services use one.
+**Manager walkthrough:** STARS's FNA AVS DMZ, firewall segmentation and change-control requirements establish tailored network governance. Advanced is provisional until automated policy deployment and exception review are demonstrated by its actual network owner.
 
-**Meeting question (Networks):** Who approves and enforces NAC Azure network policies and STARS DISC firewall rules? Are application-specific policies deployed automatically, how are exceptions reviewed, and what is the disposition of NAC's APIM WAF exception?
+**Meeting question (Networks):** Who approves and enforces NAC Azure network policies and STARS FNA AVS firewall rules? Are application-specific policies deployed automatically, how are exceptions reviewed, and what is the disposition of NAC's APIM WAF exception?
 
 ---
 
 ## Networks team-call checklist
 
-Focus on questions that would materially change an Initial/Advanced level. For any inherited DISC or USDA network capability, capture **who owns the control, which NAC/STARS components it covers, what automated mechanism operates, and what artifact verifies it**.
+Focus on questions that would materially change an Initial/Advanced level. For any verified enterprise shared-control or USDA network capability, capture **who owns the control, which NAC/STARS components it covers, what automated mechanism operates, and what artifact verifies it**.
 
 - [ ] Confirm NAC's deployed VNet/subnet, NSG, private endpoint, APIM/Application Gateway/WAF architecture and reconcile the checklist's Planned Network Segmentation status.
-- [ ] Obtain STARS's current DISC segmentation and OSA/ORA DMZ diagram, including any application-specific ingress/egress micro-perimeters.
+- [ ] Obtain STARS's current FNA AVS segmentation and OSA/ORA DMZ diagram, including any application-specific ingress/egress micro-perimeters.
 - [ ] Determine whether NAC/STARS application traffic profiles undergo periodic review or drive automated firewall/routing changes.
 - [ ] Resolve STARS Encryption in Transit: Partially Implemented, including AJP/8009, and verify NAC internal TLS paths and certificate/key rotation.
-- [ ] Identify actual NAC Azure resilience settings and STARS DISC failover, clustering and DR test results, including whether availability adapts dynamically.
-- [ ] List NAC network diagnostic sources and STARS DISC firewall/IDS data sent to Splunk, plus network-specific anomaly detection and correlation rules.
-- [ ] Demonstrate NAC networking IaC/CI/CD or DISC network automation, including change records, temporary rule expiration and policy enforcement ownership.
-- [ ] Confirm Azure/DISC network governance processes, automation, exception reviews and the NAC WAF/APIM exception.
+- [ ] Identify actual NAC Azure resilience settings and STARS FNA AVS failover, clustering and DR test results, including whether availability adapts dynamically.
+- [ ] List NAC network diagnostic sources and STARS FNA AVS firewall/IDS data sent to Splunk, plus network-specific anomaly detection and correlation rules.
+- [ ] Demonstrate NAC networking IaC/CI/CD or FNA AVS network automation, including change records, temporary rule expiration and policy enforcement ownership.
+- [ ] Confirm Azure/FNA AVS network governance processes, automation, exception reviews and the NAC WAF/APIM exception.
 
 ### Network evidence owners
 
@@ -811,17 +811,17 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 |---|---|
 | NAC Azure network/cloud team | Current network topology, effective NSG/route rules, VNet/peering/private endpoint inventory, APIM and WAF association, network policy compliance |
 | NAC DevOps/security team | Azure network infrastructure-as-code and deployment runs, approved changes, automation triggers, temporary-rule expiration |
-| DISC/CEC network engineering | STARS DMZ tiers, segmentation/firewall/IDS architecture, actual application service paths, automated/manual rule-management processes |
-| DISC continuity / application hosting | STARS cluster and DR configuration, resilience objectives, failover exercises and capacity adaptation |
+| FNA AVS network engineering and verified common-control owners | STARS DMZ tiers, segmentation/firewall/IDS architecture, actual application service paths, automated/manual rule-management processes |
+| FNA AVS continuity / application hosting | STARS cluster and DR configuration, resilience objectives, failover exercises and capacity adaptation |
 | ICAM, enterprise VPN and access engineering | Connection/access boundaries where identity/device posture conditions also regulate network-resource access |
-| Enterprise SOC / Splunk | Azure gateway/WAF/flow/firewall sources, STARS DISC IDS/firewall telemetry, automated anomaly detections and correlation rules |
-| Enterprise network governance | Applicable segmentation/encryption policies, cloud/DISC exceptions, policy review cadence and enforcement evidence |
+| Enterprise SOC / Splunk | Azure gateway/WAF/flow/firewall sources, STARS FNA AVS IDS/firewall telemetry, automated anomaly detections and correlation rules |
+| Enterprise network governance | Applicable segmentation/encryption policies, cloud/FNA AVS exceptions, policy review cadence and enforcement evidence |
 
 **Next review after Networks:** Applications/Workloads, followed by Data.
 
 ## Applications/Workloads pillar: detailed notes
 
-> **Enterprise-aware preliminary working draft.** Documented application controls and inherited USDA/ICAM, Azure, DISC/CEC, AppSec and SOC capabilities inform the working scores. Higher ratings remain provisional where the checklist does not establish each CISA characteristic. **An automated security scan is not proof of runtime threat prevention, and CI/CD testing is not proof of automatic application reconfiguration.**
+> **Enterprise-aware preliminary working draft.** NAC uses Azure PaaS, whereas STARS runs on FNA AVS. Count ICAM, SOC and any documented CEC/DISC common-control services only when shown to apply to the current deployment. Higher ratings remain provisional where the checklist does not establish each CISA characteristic. **An automated security scan is not proof of runtime threat prevention, and CI/CD testing is not proof of automatic application reconfiguration.**
 
 **Framework:** [CISA Zero Trust Maturity Model v2, Applications and Workloads (Table 5)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
 
@@ -856,7 +856,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **SSO for Cloud Access:** “Fully inherited from Azure AAD as well as CEC/eAuth. All access to Azure NAC environment is through SSO using PIV cards.”
 
-**Manager walkthrough:** This row assesses authorization for application actions rather than proof of login alone. NAC's centralized enterprise authentication is strong foundational evidence; however, to defend Advanced specifically we need contextual decisions, expiry and least-privilege policy examples. SSO alone does not establish them.
+**Manager walkthrough:** NAC integrates application sign-in with Azure AD/CEC SSO and access-control requirements, supporting centralized access and working Advanced. Confirm contextual authorization, privilege expiry and per-request least-privilege checks; authentication alone does not demonstrate these.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -868,7 +868,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Cloud Platform Hardening:** “STARS system user permissions are stored within the FNS Common DB and managed by functionality in the STARS application itself.”
 
-**Manager walkthrough:** STARS role-based permissions and restricted SQL access show meaningful access governance, but CISA's Advanced access wording also concerns contextual and expiring authorization. Check how role decisions are evaluated and revoked.
+**Manager walkthrough:** STARS uses EAD/eAuth plus application roles in FNS Common DB and controlled DBA access, supporting need-based application authorization and working Advanced. Confirm session/device/time-based decisions and automatic entitlement expiration.
 
 **Meeting question (Applications/Workloads):** Do NAC or STARS evaluate device compliance, user risk, time or session conditions when authorizing application actions? Can a privileged role automatically expire?
 
@@ -888,7 +888,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Web Application Firewall / Firewall/IDS/IPS:** “WAF is in place and configured EXCEPT for APIM.”
 
-**Manager walkthrough:** Separate vulnerability testing from live application defenses. SAST/DAST discovers weaknesses; WAF and runtime controls may block attacks. NAC's APIM exception means we cannot claim full runtime workflow protection without a component-by-component coverage map.
+**Manager walkthrough:** NAC has WAF/gateway controls and cloud security tooling, which provide application-specific defenses supporting working Advanced. The checklist excludes APIM from WAF coverage; confirm protection of that endpoint and other workflows before claiming full Advanced scope.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -900,7 +900,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Host Audit Logging, ISD Notes:** “STARS is being scanned through Invicti.”
 
-**Manager walkthrough:** STARS has application scanning and enterprise perimeter/IDS controls, but 'firewall' is not necessarily a Layer 7 WAF. Confirm OSA/ORA WAF coverage and whether rules are actually enforced.
+**Manager walkthrough:** STARS FNA AVS applications benefit from reported firewall/IDS defenses and Invicti/SonarQube testing. These support layered protection and provisional Advanced, but a scanner is not runtime enforcement; verify an actual Layer 7 WAF for OSA/ORA and other external paths.
 
 **Meeting question (Applications/Workloads):** Which NAC endpoints, including APIM, and which STARS OSA/ORA applications use enforcing WAF or other application-specific runtime threat protections?
 
@@ -920,7 +920,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Limiting Public Access:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.”
 
-**Manager walkthrough:** CISA is assessing secure accessibility, not simply network isolation. The NAC checklist's public-access wording should be reconciled with how authorized users reach the actual app through APIM or gateways. Count applicable applications rather than assuming all are accessible.
+**Manager walkthrough:** NAC routes authorized access through Azure gateway/APIM while restricting direct backend exposure, supporting protected application availability and provisional Advanced. Confirm which mission-critical apps are accessible to each user population to establish the 'most applications' criterion.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -932,7 +932,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Firewall/IDS/IPS:** “The Online Store Application (OSA) and Online Re-authorization Application (ORA) are part of LEGACY STARS but sit within their own Demilitarized Zone (DMZ).”
 
-**Manager walkthrough:** OSA/ORA demonstrate that external functions can be offered through protected connections. We still need to establish whether these represent most relevant mission-critical functions before finalizing Advanced.
+**Manager walkthrough:** STARS provides external OSA/ORA access through a DMZ while keeping backend FNA AVS tiers restricted. Verify whether most applicable critical STARS functions have authorized access paths.
 
 **Meeting question (Applications/Workloads):** Which mission-critical NAC and STARS applications are accessible to authorized internal, external and partner users through public HTTPS gateways versus private/VPN connections?
 
@@ -952,7 +952,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.”
 
-**Manager walkthrough:** Security tools in CI/CD support an integrated workflow, but Advanced specifically requires defined duties and restricted production deployment rights. Ask for actual role permissions and required gates, not just a screenshot of the pipeline.
+**Manager walkthrough:** NAC's checklist documents CI/CD-integrated SAST/DAST and separated release environments, supporting an integrated deployment workflow and working Advanced. Verify developer production privileges, independent release approval and environment separation.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -964,7 +964,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Change Control Board:** “Application Teams are required to submit Change Requests” (**requirement-only excerpt; implementation evidence also describes Agile tools and QA/UAT/staging for STARS 3.0**).
 
-**Manager walkthrough:** The documented Agile process and QA/UAT/Stage are useful Initial evidence; avoid assuming STARS Legacy shares all 3.0 delivery practices or that Change Requests automatically enforce deployment restrictions.
+**Manager walkthrough:** STARS documents Agile SDLC, QA/UAT/staging and formal change requests, supporting Initial controlled development and deployment. 0.
 
 **Meeting question (Applications/Workloads):** Can NAC developers deploy to production without separate approval? Which STARS Legacy and STARS 3.0 CI/CD pipelines, environment gates and production privileges actually exist?
 
@@ -984,7 +984,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.” **Related narrative:** “Sonarqube Scans each of the source code on every commit.”
 
-**Manager walkthrough:** The checklist contains unusually strong evidence for NAC's CI/CD testing automation and regular scanning. CISA Optimal also implies comprehensive coverage across the intended enterprise scope, which needs confirmation using current runs and pipelines.
+**Manager walkthrough:** NAC reports SonarQube on every commit and CI/CD-integrated SAST/DAST with Invicti, supporting a provisional Optimal testing model across the development lifecycle. Confirm current scan runs, release gates and deployed-app coverage; enterprise-wide Optimal scope is not proven from one checklist.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -996,7 +996,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Static Application Security Testing / Database Audit Logging, ISD Notes:** “STARS is being scanned through SonarQube.”
 
-**Manager walkthrough:** Having security tools does not guarantee they gate every release. Separate Legacy STARS from 3.0 and distinguish source scanning, DAST scheduling and vulnerability scanning, especially where older narratives contradict more recent notes.
+**Manager walkthrough:** STARS reports SonarQube and Invicti scanning, supporting repeated application testing and working Advanced. Legacy STARS pre-release/CI/CD descriptions conflict with newer tool-onboarding notes; confirm triggers, gates and version coverage.
 
 **Meeting question (Applications/Workloads):** Can DevOps/AppSec show actual SonarQube and Invicti scan runs for NAC, STARS Legacy and STARS 3.0, with the triggering pipelines and any release-blocking gates?
 
@@ -1016,7 +1016,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Application Audit Logging / Database Audit Logging:** “The NAC Production environment is fully configured for all logs to be forwarded to Splunk.”
 
-**Manager walkthrough:** Splunk forwarding is evidence of centralized telemetry, not proof of application behavioral profiling. Ask which apps, APIs and dependencies are actually monitored and what analytic rules identify anomalous activity.
+**Manager walkthrough:** NAC forwards application/platform logs to Splunk and uses Azure monitoring, supporting automated workload visibility and working Advanced. Confirm application-profile heuristic detections and coverage of dependencies and APIs.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -1028,7 +1028,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Security Information Event Monitoring / Application Audit Logging, ISD Notes:** “STARS Legacy has been onboarded to Splunk and the Threat Hunting Program.”
 
-**Manager walkthrough:** STARS has application telemetry and inherited SOC visibility, but we need to identify specific profile/health/security rules rather than inferring them from onboarding to Splunk.
+**Manager walkthrough:** STARS logs application/Tomcat activity and uses Splunk and threat-hunting services, supporting centralized visibility and provisional Advanced. Verify automated application profiling and missing SQL/database event sources.
 
 **Meeting question (Applications/Workloads):** Which NAC and STARS workloads, APIs and dependencies have automated monitoring, heuristic anomaly alerts and correlated log analysis? Which STARS database or app events stay local?
 
@@ -1048,7 +1048,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.” **Note:** Automated testing is not evidence of automatic app reconfiguration.
 
-**Manager walkthrough:** This is distinct from security testing. CISA is asking whether application settings change automatically in reaction to security or operational conditions. NAC CI/CD and cloud operations make Advanced a reasonable discussion baseline, but the team needs an actual trigger and response example.
+**Manager walkthrough:** NAC uses Azure PaaS and CI/CD automation, supporting an automated workload delivery foundation and working Advanced. The actual CISA condition is automatic application reconfiguration when security or environment changes; demonstrate that trigger rather than using scan automation as a proxy.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -1058,11 +1058,11 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 >
 > STARS FNA AVS operations include application change processes, scanning and enterprise monitoring. Advanced is provisional: provide evidence of a configuration change triggered automatically by security or operational events; AVS hosting alone does not establish orchestration.
 
-**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Note:** Hosting alone is not application orchestration.
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Note:** Hosting alone is not application orchestration. **Historical architecture caveat:** This checklist claim conflicts with confirmed current FNA AVS hosting and must not be used to assign current control ownership.
 
-**Manager walkthrough:** DISC may provide infrastructure automation, but the function applies to workload configuration, not generic hosting. Request a demonstrated STARS application configuration workflow rather than merely citing DISC.
+**Manager walkthrough:** STARS FNA AVS operations include application change processes, scanning and enterprise monitoring. Advanced is provisional: provide evidence of a configuration change triggered automatically by security or operational events; AVS hosting alone does not establish orchestration.
 
-**Meeting question (Applications/Workloads):** Can either app automatically reconfigure itself based on risk, health or environment changes? Can DevOps/DISC show the triggering workflow, configuration change and audit record?
+**Meeting question (Applications/Workloads):** Can either app automatically reconfigure itself based on risk, health or environment changes? Can DevOps/FNA AVS show the triggering workflow, configuration change and audit record?
 
 ---
 
@@ -1080,7 +1080,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.”
 
-**Manager walkthrough:** CISA governance means enforced development/deployment policies, not only written process documentation. NAC has automated scanning integrated in CI/CD, but verify which gates are mandatory, how exceptions are approved and whether policy updates are automatically applied.
+**Manager walkthrough:** NAC has enterprise change control and CI/CD-automated security testing, supporting partial policy enforcement in development and working Advanced. Verify mandatory release gates, policy overrides and dependency controls before confirming Advanced breadth.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -1092,7 +1092,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Change Control Board, requirement excerpt:** “Application Teams are required to submit Change Requests” (**requirement only**). **Supporting reported implementation:** STARS Change Control Board was marked Fully Implemented and SDLC/CCB documentation is referenced.
 
-**Manager walkthrough:** STARS has strong policy and formal change governance, but the checklist does not establish how those requirements are encoded as automated release gates. Confirm separately for Legacy and STARS 3.0.
+**Manager walkthrough:** STARS uses SSP/SDLC/CCB policies and application scanning, supporting structured release governance and working Advanced. 0; written procedures alone are not automated enforcement.
 
 **Meeting question (Applications/Workloads):** Which application development and release requirements are actually enforced automatically for NAC and STARS, including scan gates, approvals, dependency controls and exception handling?
 
@@ -1115,7 +1115,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 |---|---|
 | NAC/STARS app and IAM teams | Application inventory, authorization policy, access roles, approved sessions, mission-critical user paths |
 | NAC Azure/network team | WAF/APIM enforcement and exemptions, ingress routing, actual application/API protection coverage |
-| STARS DISC/CEC infrastructure | OSA/ORA public paths, WAF versus firewall coverage, managed production deployments |
+| STARS FNA AVS infrastructure (including verified inherited controls) | OSA/ORA public paths, WAF versus firewall coverage, managed production deployments |
 | NAC DevOps and STARS Legacy/3.0 release engineering | Pipeline jobs, deployment privileges, release approvals and environment separation |
 | ISD/AppSec | SonarQube, Invicti and Tenable scanning scope, current executions and mandatory gate rules |
 | SOC/Splunk | Application health/security telemetry, heuristic rules, correlation and event source gaps |
@@ -1125,7 +1125,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 ## Data pillar: detailed notes
 
-> **Preliminary enterprise-aware working draft.** This is the fifth and final CISA pillar. It uses the same approach as the reviewed Identity, Devices, Networks and Applications/Workloads sections. Ratings are working best-fit judgments that credit documented application controls and applicable inherited Azure, DISC/CEC, ICAM, data-governance and SOC capabilities. An enterprise service offering is not proof that a particular data-protection feature is configured for NAC or STARS.
+> **Preliminary enterprise-aware working draft.** This is the fifth and final CISA pillar. NAC data runs on Azure PaaS; STARS data is assessed on FNA AVS. Include ICAM, data-governance, SOC and any historically referenced DISC/CEC controls only where their current applicability is verified. An enterprise service offering is not proof that a particular data-protection feature is configured for NAC or STARS.
 
 **Framework:** [CISA Zero Trust Maturity Model v2, Data (Table 6)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
 
@@ -1142,7 +1142,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 | Automation and Orchestration | **Advanced (provisional)** | **Advanced (provisional)** |
 | Governance | **Advanced (provisional)** | **Advanced (provisional)** |
 
-**Critical distinction:** Azure/SQL resource inventory does not demonstrate automated discovery of **data objects**. Splunk application/server logs do not automatically demonstrate **data-access analytics**. The checklists contain contradictory encryption statuses, and the presence of managed cloud or DISC backups does not establish database high availability or automated data lifecycle governance. Those are the most important validation dependencies.
+**Critical distinction:** Azure/SQL resource inventory does not demonstrate automated discovery of **data objects**. Splunk application/server logs do not automatically demonstrate **data-access analytics**. The checklists contain contradictory encryption statuses, and the presence of managed cloud backups or historically described DISC backup services does not establish current FNA AVS database high availability or automated data lifecycle governance. Those are the most important validation dependencies.
 
 ---
 
@@ -1160,7 +1160,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Complete Inventory, implementation narrative:** “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
 
-**Manager walkthrough:** CISA is measuring a data catalog and data-loss prevention, not simply a list of virtual machines, subscriptions, storage accounts or databases. NAC has automated platform-resource discovery through Azure, but we should check whether a data catalog, Purview or equivalent scans actual contents and whether DLP monitors their movement. Initial is a working bridge from the existing inventory to the higher data-specific requirement.
+**Manager walkthrough:** NAC tracks Azure database/storage resources, supporting the asset inventory foundation for Initial. Confirm automated **data-object** discovery and DLP across most data; resource inventory alone does not establish the defining data inventory criterion.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -1172,7 +1172,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Network Segmentation / Privacy Impact Assessment implementation excerpt:** “Data is stored in Microsoft SQL server (PII encrypted).” **Related source:** STARS SSP/PIA and data-flow documentation identify data stores and sensitive data elements.
 
-**Manager walkthrough:** The STARS PIA, SQL Server and data-flow documentation establish that major data stores are known and can be described. DISC hosting adds infrastructure inventory, but that still differs from automated inventory of most data objects. Ask whether FNA or the provider operates a data discovery or DLP system that directly covers STARS.
+**Manager walkthrough:** STARS documents SQL stores, PIA data elements and data flows on FNA AVS, supporting a known data inventory and working Initial. Confirm actual data-object discovery and DLP coverage; server/database lists are not data catalogs.
 
 **Meeting question (Data):** Do we have an enterprise data catalog or automatic data-discovery tool that scans NAC Azure databases/storage and STARS SQL/file data? Does it cover most actual data and identify sensitive content or potential exfiltration?
 
@@ -1192,7 +1192,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII on the Azure NAC subscription is fully protected and encrypted.”
 
-**Manager walkthrough:** Identifying PII is not the same as applying a classification label to a data object. CISA Initial requires defined labels and manual enforcement. The NAC checklist establishes PII protection, so we are using Initial as an enterprise-policy baseline pending the classification schema and operational labeling evidence. Advanced would require consistent automated tiered labeling.
+**Manager walkthrough:** NAC identifies PII and protection requirements, supporting a basic data-categorization foundation at Initial. Confirm a defined labeling taxonomy and manual application of labels; encryption of PII alone is not classification.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -1204,7 +1204,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Privacy Impact Assessment, implementation excerpt:** “STARS collects the name, address, applicant's social security number, birth date” **Related source:** The STARS PIA identifies additional business and financial data categories.
 
-**Manager walkthrough:** The STARS PIA is good evidence of what sensitive data exists and why it requires special handling. It is not proof that the system tags records and files as Public/Internal/Restricted or similar labels. Ask the agency's data governance owner which labels apply to STARS and how they are assigned and reviewed.
+**Manager walkthrough:** STARS's PIA identifies SSNs, DOB, names and business/financial information, supporting sensitive-data identification and working Initial. Confirm documented classification labels and their application; PIA categories are not proof of automated labeling.
 
 **Meeting question (Data):** What defined USDA/FNA classification labels and handling rules apply to NAC and STARS data? Are labels manually applied, automatically assigned, or not applied at the data-object level?
 
@@ -1224,7 +1224,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Database Backup, requirement text:** “Geo-redundant backup should be enabled for PaaS database instances” (**requirement only; not a statement that NAC enabled it**).
 
-**Manager walkthrough:** The model differentiates a backup from a highly available data store. NAC is Azure PaaS-hosted, which offers both, but the selected configuration matters. To defend Advanced, confirm which database/storage services use availability zones, geo-redundancy, failover and accessible historical records; a checklist requirement for backup is not implementation evidence.
+**Manager walkthrough:** NAC has Azure-managed data services and a geo-redundant backup requirement, supporting a provisional Advanced availability baseline. Verify configured high availability, actual backup/restore tests and historical access; a requirement is not evidence of deployment.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -1234,11 +1234,11 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 >
 > STARS FNA AVS has documented contingency/backup processes, including historical DISC service references, supporting a resilience foundation and provisional Advanced. Verify current AVS database redundancy, failover, restorations and historical-data access; backups alone do not prove high availability.
 
-**Checklist evidence:** **Contingency Plan, implementation narrative:** “FNS leverages services provided by DISC to conduct backups of user-level and system-level information”
+**Checklist evidence:** **Contingency Plan, implementation narrative:** “FNS leverages services provided by DISC to conduct backups of user-level and system-level information” **Current scope caveat:** Verify whether this documented DISC service still protects the current FNA AVS deployment.
 
-**Manager walkthrough:** STARS has directly described backup/DR services through DISC, but that is not by itself proof of database-level high availability or historical access. The working Advanced score credits enterprise-managed continuity. Ask for SQL replication, failover and successful restore tests, then adjust the maturity if redundancy is not actually configured.
+**Manager walkthrough:** STARS FNA AVS has documented contingency/backup processes, including historical DISC service references, supporting a resilience foundation and provisional Advanced. Verify current AVS database redundancy, failover, restorations and historical-data access; backups alone do not prove high availability.
 
-**Meeting question (Data):** Can we verify configured redundancy, automatic failover, backup retention, tested restores and historical-data access for NAC Azure data stores and STARS databases within DISC?
+**Meeting question (Data):** Can we verify configured redundancy, automatic failover, backup retention, tested restores and historical-data access for NAC Azure data stores and STARS databases on FNA AVS?
 
 ---
 
@@ -1256,7 +1256,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.” **Related checklist:** Enterprise SSO and Least Privilege for IAM; network privacy does not itself prove data-plane least privilege.
 
-**Manager walkthrough:** This is about who can read, write, copy or share the data itself, not whether the application's VNet is private. NAC identity and private connectivity provide layered control, but CISA Initial specifically requires some automatic least-privilege data authorization. Verify actual database/storage IAM, service principals, managed identities and entitlement reviews rather than assuming the network boundary accomplishes it.
+**Manager walkthrough:** NAC limits database/storage exposure using enterprise IAM and private Azure connectivity, supporting restricted data access and working Initial. Verify automated least-privilege **data-plane** permissions; VNet isolation alone is not data authorization.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -1268,7 +1268,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Cloud Platform Hardening, implementation narrative:** “There are no end-user accounts on the Production STARS SQL Servers.” **Related implementation:** User roles are managed in FNS Common DB.
 
-**Manager walkthrough:** STARS has explicit DB administrative restrictions and app roles, which are meaningful least-privilege safeguards. CISA Advanced goes beyond role assignment to automated conditions involving identity, device, data category, application and time. No such contextual decision is documented, making Initial the defensible starting point.
+**Manager walkthrough:** STARS restricts production SQL accounts and uses application RBAC with formal approvals, supporting basic need-based data access and working Initial. Confirm automatic data entitlement enforcement and review; device/time/data-category context for Advanced is not documented.
 
 **Meeting question (Data):** Who can actually read/write NAC Azure databases and storage or STARS SQL data, including administrators and service accounts? Are permissions centrally enforced and time-limited or conditioned on user/device/data risk?
 
@@ -1288,7 +1288,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Encryption at Rest, implementation narrative:** “All databases and storage accounts were confirmed to be configured for encryption at rest.” **Status caveat:** This same row was marked Planned. **Encryption in Transit:** “all function apps and web applications are configured for both HTTPS using TLS 1.2”
 
-**Manager walkthrough:** Managed Azure service encryption at rest and TLS in transit are strong evidence. CISA Advanced requires extensive coverage plus secure key handling/rotation and some crypto agility. Review real settings, internal connections and key management, especially because the status column and implementation paragraph conflict. A configured resource may be encrypted even if a checklist row is incomplete, but it must be verified rather than presumed.
+**Manager walkthrough:** NAC states that Azure databases/storage encrypt at rest and function/web traffic uses TLS 1. Reconcile the Planned at-rest status; verify internal paths, key rotation and crypto agility before confirming Advanced.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -1300,9 +1300,9 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII data is encrypted at rest and in transit.” **Status caveat:** Dedicated Encryption at Rest was marked Not Applicable and Encryption in Transit was Partially Implemented.
 
-**Manager walkthrough:** STARS encryption statements support protecting sensitive data, but the three contradictory indications cannot all be silently treated as fully implemented. Ask which database, backup, file and internal application connections are encrypted, including AJP, and how encryption keys are stored/rotated. Initial is retained until this scope is clear.
+**Manager walkthrough:** STARS reports PII encryption and protected transport, supporting Initial. Its checklist simultaneously records at-rest encryption N/A and transit encryption Partial, including AJP/8009; resolve these conflicts before considering Advanced.
 
-**Meeting question (Data):** Can NAC's Azure team confirm at-rest encryption for every database/storage resource, internal transit encryption and managed key rotation, and explain the Planned status? Can STARS/DISC reconcile N/A at rest, Partial in transit and internal AJP/8009?
+**Meeting question (Data):** Can NAC's Azure team confirm at-rest encryption for every database/storage resource, internal transit encryption and managed key rotation, and explain the Planned status? Can STARS/FNA AVS reconcile N/A at rest, Partial in transit and internal AJP/8009?
 
 ---
 
@@ -1320,7 +1320,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Application Audit Logging / Database Audit Logging, implementation narrative:** “The NAC Production environment is fully configured for all logs to be forwarded to Splunk.”
 
-**Manager walkthrough:** The distinction from previous pillars is that this row concerns the data itself: inventories, categories, reads/writes, sharing, encryption and usage anomalies. NAC's real-time Splunk monitoring is a strong platform signal, but it cannot alone establish data lifecycle or predictive analytics. Retain the team's Advanced baseline provisionally and look for actual data-access audit detections and correlations.
+**Manager walkthrough:** NAC forwards logs to Splunk for real-time analysis, supporting automated security monitoring and working Advanced. To confirm a **data** visibility level, verify database access/usage logs and classification-aware analysis, not just app/platform events.
 
 #### STARS | **<u>INITIAL</u>**
 
@@ -1332,7 +1332,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Security Information Event Monitoring / Application Audit Logging, ISD Notes:** “STARS Legacy has been onboarded to Splunk and the Threat Hunting Program.” **Related Database Security narrative:** Some detailed database activities remain locally logged and are not fully forwarded/reviewed.
 
-**Manager walkthrough:** STARS clearly has some logging and central monitoring, but the checklist itself highlights detailed database audit gaps. Initial is a useful baseline; advancing the rating requires knowing which SQL access and data-use events are collected, correlated and reviewed by the SOC.
+**Manager walkthrough:** STARS has SQL/application logging with some Splunk forwarding, supporting basic data monitoring and Initial. Detailed database events reportedly remain local; demonstrate complete data-access telemetry and correlation to support Advanced.
 
 **Meeting question (Data):** Which NAC and STARS database/storage data-access and usage logs reach Splunk? Are read/write/export events, suspicious data movement and classification-sensitive activity automatically analyzed? Which STARS SQL events stay local?
 
@@ -1352,7 +1352,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **Encryption at Rest, implementation narrative:** “All databases and storage accounts were confirmed to be configured for encryption at rest.” **Related checklist:** Application/Platform Audit Logging describes forwarding to Splunk; encryption is not proof of complete lifecycle orchestration.
 
-**Manager walkthrough:** CISA Advanced is broader than managed encryption or automated backups. It asks whether most data-lifecycle policies are primarily automated. NAC's managed Azure platform makes that plausible as a working score, but current data classification, DLP, retention and automated access/recovery policy evidence should decide whether Advanced holds.
+**Manager walkthrough:** NAC uses Azure-managed encryption, monitoring and configurable backups, supporting an automated data-protection foundation and provisional Advanced. Verify automated retention, labeling, DLP, access review and recovery across most data; managed hosting alone does not meet the lifecycle requirement.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -1362,11 +1362,11 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 >
 > STARS FNA AVS has documented backup, security monitoring and database administration, with some historical DISC common services. These support a provisional Advanced operations baseline; demonstrate automated data retention, classification, DLP, access review and disposal across most applicable data.
 
-**Checklist evidence:** **Contingency Plan, implementation narrative:** “FNS leverages services provided by DISC to conduct backups of user-level and system-level information” **Caveat:** The quote establishes inherited backups, not enterprise-wide data policy automation.
+**Checklist evidence:** **Contingency Plan, implementation narrative:** “FNS leverages services provided by DISC to conduct backups of user-level and system-level information” **Caveat:** The quote establishes inherited backups, not enterprise-wide data policy automation. **Current scope caveat:** Verify whether this documented DISC service still protects the current FNA AVS deployment.
 
-**Manager walkthrough:** DISC hosting and backup processes are inherited capabilities, but they do not automatically imply that STARS data is classified, retained, access-reviewed or sanitized by automated policy. The owner should identify specific scheduled/policy-triggered controls beyond backups and host management.
+**Manager walkthrough:** STARS FNA AVS has documented backup, security monitoring and database administration, with some historical DISC common services. These support a provisional Advanced operations baseline; demonstrate automated data retention, classification, DLP, access review and disposal across most applicable data.
 
-**Meeting question (Data):** Which NAC Azure and STARS DISC/FNA data lifecycle policies are automatic, including backup, retention, classification, DLP, access review and secure deletion? What percent of applicable data is actually covered?
+**Meeting question (Data):** Which NAC Azure and STARS FNA AVS/enterprise data lifecycle policies are automatic, including backup, retention, classification, DLP, access review and secure deletion? What percent of applicable data is actually covered?
 
 ---
 
@@ -1384,7 +1384,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII on the Azure NAC subscription is fully protected and encrypted.”
 
-**Manager walkthrough:** Formal policies alone support Initial; Advanced specifically calls for increasingly integrated data-lifecycle governance across the enterprise. NAC's central Azure controls and federal security framework support that direction, but we should confirm consistent definitions and enforcement for data classification, retention, backups, access and disposal rather than treating encryption as the entire governance program.
+**Manager walkthrough:** NAC follows enterprise SSP/privacy controls and cloud encryption/access requirements, supporting coordinated data governance and working Advanced. Verify unified lifecycle policy enforcement for classification, retention, sharing and disposal; encryption alone is not governance.
 
 #### STARS | **<u>ADVANCED</u>** (provisional)
 
@@ -1396,7 +1396,7 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII data is encrypted at rest and in transit.” **Related sources:** STARS PIA, SSP, Access Control SOP, Audit and Accountability SOP and Contingency Plan.
 
-**Manager walkthrough:** STARS has extensive privacy, access and recovery documentation and a shared hosting provider, allowing an integrated enterprise governance model. The missing proof is how those requirements are consistently implemented between the application, database, DISC and FNA/USDA policy layers. Advanced remains a working best-fit placement until that integration is demonstrated.
+**Manager walkthrough:** STARS FNA AVS follows PIA, SSP, access, audit and contingency requirements, supporting coordinated enterprise data governance and working Advanced. Verify consistent enforcement of classification, retention, access and disposal across AVS and any applicable shared services.
 
 **Meeting question (Data):** Do NAC and STARS follow the same enterprise-defined data classification, access, retention, backup, disposal and DLP rules across application, Azure/DISC and agency policy owners? Who validates and enforces them?
 
@@ -1410,7 +1410,7 @@ Use these eight questions to finalize the Data maturity levels. For each answer,
 - [ ] Which official enterprise data categories, labels and handling requirements apply to these systems, and are labels manually or automatically enforced?
 - [ ] Can we verify NAC and STARS data store redundancy, backup configuration, historical access and restoration/failover test results?
 - [ ] Which identities can read, write or export NAC and STARS data, and are database/storage access privileges enforced automatically, least-privilege and time-bound?
-- [ ] Can Azure and DISC reconcile NAC's Planned Encryption at Rest status and STARS's N/A at rest/Partial in transit status, including key rotation and internal connections?
+- [ ] Can Azure and FNA AVS reconcile NAC's Planned Encryption at Rest status and STARS's N/A at rest/Partial in transit status, including key rotation and internal connections?
 - [ ] Which database/storage read, write, query, export and access events reach Splunk, and which STARS SQL events remain local?
 - [ ] Which data lifecycle controls are actually automated for backup, classification, retention, access review, DLP, disposal and recovery?
 - [ ] Who owns the integrated enterprise data governance policies and can show that NAC and STARS implement them consistently?
@@ -1420,7 +1420,7 @@ Use these eight questions to finalize the Data maturity levels. For each answer,
 | Control owner | Evidence to request |
 |---|---|
 | NAC Azure database/storage team | Full Azure SQL/storage inventory, encryption settings, actual backup/replication, restore tests, data-plane roles, diagnostic/audit settings |
-| STARS DBA / DISC database services | SQL and file-store inventory, encryption/transport configuration including AJP, HA/recovery design, backup logs, SQL auditing and database-local events |
+| STARS DBA / FNA AVS database services | SQL and file-store inventory, encryption/transport configuration including AJP, HA/recovery design, backup logs, SQL auditing and database-local events |
 | USDA/FNA data governance and privacy | Data classification taxonomy, labels, handling procedures, PIA, retention rules, discovery/catalog and DLP policies |
 | Enterprise ICAM and application owners | Data-access entitlements, identity/device/context-based authorization, account and role reviews, privileged database operations |
 | SOC / Splunk | Storage/database access-event forwarding, alerts, correlations, suspicious export/exfiltration signals, sources not in the SIEM |
@@ -1429,7 +1429,7 @@ Use these eight questions to finalize the Data maturity levels. For each answer,
 ### Final five-pillar review priorities
 
 1. **Reconcile inconsistent checklist statuses:** NAC Encryption at Rest Planned versus its implementation narrative; STARS Encryption at Rest Not Applicable versus PII encryption narrative, and Encryption in Transit Partially Implemented.
-2. **Separate application and enterprise evidence:** explicitly identify when ICAM, Azure or DISC is the implementing control owner, and do not assign Advanced or Optimal merely because a provider could offer a capability.
+2. **Separate application and enterprise evidence:** explicitly identify when ICAM, Azure or FNA AVS networking is the implementing control owner, and do not assign Advanced or Optimal merely because a provider could offer a capability.
 3. **Distinguish system/resource visibility from data visibility:** asset inventories, antivirus agents and generic Splunk event streams do not establish comprehensive classification-aware data inventory or data-lifecycle analytics.
 4. **Retain provisional ratings for working discussion only:** verify the defining words of the CISA row such as all, automated, dynamically, continuous and enterprise-wide before treating the score as final.
 5. **Update the maturity workbook after the call:** record which ratings were validated, revised or deferred and link to the supporting checklist line, configuration or provider statement.
