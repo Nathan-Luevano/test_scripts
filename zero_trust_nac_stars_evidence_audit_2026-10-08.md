@@ -4,7 +4,7 @@
 
 ## Scope and assessment approach
 
-This file is being rebuilt one pillar at a time. **Identity, Devices and Networks are available for discussion. Applications/Workloads and Data will be added after review.**
+This file is being rebuilt one pillar at a time. **Identity, Devices, Networks and Applications/Workloads are available for discussion. Data will be added after review.**
 
 These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICAM, CEC/eAuthentication, Azure and other inherited controls count where applicable. A product's capability or enterprise ownership alone does not establish that the exact CISA maturity characteristic is enforced.
 
@@ -817,6 +817,310 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Next review after Networks:** Applications/Workloads, followed by Data.
 
+## Applications/Workloads pillar: detailed notes
+
+> **Enterprise-aware preliminary working draft.** Documented application controls and inherited USDA/ICAM, Azure, DISC/CEC, AppSec and SOC capabilities inform the working scores. Higher ratings remain provisional where the checklist does not establish each CISA characteristic. **An automated security scan is not proof of runtime threat prevention, and CI/CD testing is not proof of automatic application reconfiguration.**
+
+**Framework:** [CISA Zero Trust Maturity Model v2, Applications and Workloads (Table 5)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
+
+### Applications/Workloads maturity summary
+
+| Function | NAC maturity | STARS maturity |
+|---|---|---|
+| Application Access | **Advanced** | **Advanced (provisional)** |
+| Application Threat Protections | **Advanced** | **Advanced (provisional)** |
+| Accessible Applications | **Advanced** | **Advanced (provisional)** |
+| Secure Application Development and Deployment Workflow | **Advanced** | **Initial** |
+| Application Security Testing | **Optimal (provisional)** | **Advanced (provisional)** |
+| Visibility and Analytics | **Advanced** | **Advanced (provisional)** |
+| Automation and Orchestration | **Advanced** | **Advanced (provisional)** |
+| Governance | **Advanced** | **Advanced (provisional)** |
+
+**High-priority validation:** NAC's SAST/DAST integration is explicitly documented, but the Optimal testing level needs present-day pipeline proof. STARS has a documented Legacy-versus-3.0 testing discrepancy. NAC's WAF statement includes an APIM exception. Application orchestration needs evidence of configuration response, not simply hosted services.
+
+---
+
+### 1. Application Access
+
+**What CISA requires:** Advanced automates context-aware application access, expiry and least privilege; Optimal continuously reevaluates access using real-time risk and behavior.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC integrates application access with USDA enterprise Azure AD/CEC eAuthentication, using SSO and PIV for the Azure environment. Enterprise identity and application access-control requirements provide centrally managed authentication and a basis for least-privilege authorization. These inherited mechanisms support an Advanced working maturity. The checklist does not directly demonstrate per-request device/time context, dynamic application authorization or automated privilege expiration. Confirmation is required before those distinctive Advanced characteristics can be considered verified.
+
+**Checklist evidence:** **SSO for Cloud Access:** “Fully inherited from Azure AAD as well as CEC/eAuth. All access to Azure NAC environment is through SSO using PIV cards.”
+
+**Manager walkthrough:** This row assesses authorization for application actions rather than proof of login alone. NAC's centralized enterprise authentication is strong foundational evidence; however, to defend Advanced specifically we need contextual decisions, expiry and least-privilege policy examples. SSO alone does not establish them.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS uses enterprise EAD/eAuthentication together with application-specific roles maintained in the FNS Common DB. SQL Server access is restricted to authorized DBAs and support personnel, with formal privileged account approvals. This combines centralized identity with structured, need-based authorization and supports a preliminary Advanced level. The checklist does not establish that access decisions use device/time context or automatically expire application privileges, so the actual access policy should be validated.
+
+**Checklist evidence:** **Cloud Platform Hardening:** “STARS system user permissions are stored within the FNS Common DB and managed by functionality in the STARS application itself.”
+
+**Manager walkthrough:** STARS role-based permissions and restricted SQL access show meaningful access governance, but CISA's Advanced access wording also concerns contextual and expiring authorization. Check how role decisions are evaluated and revoked.
+
+**Meeting question (Applications/Workloads):** Do NAC or STARS evaluate device compliance, user risk, time or session conditions when authorizing application actions? Can a privileged role automatically expire?
+
+---
+
+### 2. Application Threat Protections
+
+**What CISA requires:** Advanced integrates threat protections into all application workflows for some targeted/application-specific threats. Optimal uses advanced real-time content-aware protection tailored to sophisticated attacks.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC employs layered cloud and application protections, including Azure WAF/gateway controls, Defender posture monitoring, and application security testing with SonarQube and Invicti. The checklist reports deployed WAF capability but expressly identifies APIM as an exception. These application-specific defenses support a preliminary Advanced maturity when credited as part of the cloud environment. Coverage for all application/API workflows, WAF enforcement mode and any APIM compensating controls must be established before the higher scope requirement is confirmed.
+
+**Checklist evidence:** **Web Application Firewall / Firewall/IDS/IPS:** “WAF is in place and configured EXCEPT for APIM.”
+
+**Manager walkthrough:** Separate vulnerability testing from live application defenses. SAST/DAST discovers weaknesses; WAF and runtime controls may block attacks. NAC's APIM exception means we cannot claim full runtime workflow protection without a component-by-component coverage map.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS benefits from USDA/DISC network firewalls and IDS/IPS, a segregated OSA/ORA DMZ, and vulnerability-testing services including Invicti, SonarQube and Nessus/Tenable. These tools provide multiple application and infrastructure protection layers supporting a preliminary Advanced best fit. Their presence does not prove that a true application-layer WAF protects every external application or that runtime protection covers all application-specific workflows. DISC/application owners need to verify the actual deployed protections.
+
+**Checklist evidence:** **Host Audit Logging, ISD Notes:** “STARS is being scanned through Invicti.”
+
+**Manager walkthrough:** STARS has application scanning and enterprise perimeter/IDS controls, but 'firewall' is not necessarily a Layer 7 WAF. Confirm OSA/ORA WAF coverage and whether rules are actually enforced.
+
+**Meeting question (Applications/Workloads):** Which NAC endpoints, including APIM, and which STARS OSA/ORA applications use enforcing WAF or other application-specific runtime threat protections?
+
+---
+
+### 3. Accessible Applications
+
+**What CISA requires:** Advanced makes most mission-critical applicable applications accessible to authorized users over open public network connections where needed; Optimal extends secure accessibility to all applicable applications and authorized devices.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC uses enterprise SSO and controlled Azure ingress paths, including APIM/gateway capabilities, alongside VNet/private connectivity protecting backend resources. The checklist states that public access within the subscription is restricted through VNet/APIM configuration. This supports a design where authorized application functions are accessed through controlled entry points without exposing internal resources directly. Advanced is a working best fit pending an application-by-application inventory showing which mission-critical functions are publicly or privately accessible to intended user populations.
+
+**Checklist evidence:** **Limiting Public Access:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.”
+
+**Manager walkthrough:** CISA is assessing secure accessibility, not simply network isolation. The NAC checklist's public-access wording should be reconciled with how authorized users reach the actual app through APIM or gateways. Count applicable applications rather than assuming all are accessible.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS includes external-facing OSA and ORA components within a separate DMZ and maintains internal application, database and service tiers behind enterprise network controls. This supplies controlled access to necessary public-facing functions without exposing the entire environment. The working Advanced assessment reflects this structured availability for intended users. A complete inventory of applicable mission-critical STARS applications and whether most are accessible through the appropriate channels is still needed.
+
+**Checklist evidence:** **Firewall/IDS/IPS:** “The Online Store Application (OSA) and Online Re-authorization Application (ORA) are part of LEGACY STARS but sit within their own Demilitarized Zone (DMZ).”
+
+**Manager walkthrough:** OSA/ORA demonstrate that external functions can be offered through protected connections. We still need to establish whether these represent most relevant mission-critical functions before finalizing Advanced.
+
+**Meeting question (Applications/Workloads):** Which mission-critical NAC and STARS applications are accessible to authorized internal, external and partner users through public HTTPS gateways versus private/VPN connections?
+
+---
+
+### 4. Secure Application Development and Deployment Workflow
+
+**What CISA requires:** Initial establishes separate development, test and production environments with controlled CI/CD deployment. Advanced coordinates developer/security/operations roles and removes direct developer access to production deployment. Optimal emphasizes immutable redeployment.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC's checklist describes separate development, test, preproduction and production environments with SAST and DAST implemented through CI/CD. SonarQube code scanning on commits and recurring Invicti assessments integrate security activities into the workflow. These processes support a preliminary Advanced assessment for a coordinated cloud application delivery model. The checklist does not establish production deployment permissions, independent release approvals or immutable workloads, so the roles and safeguards controlling production deployment need verification.
+
+**Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.”
+
+**Manager walkthrough:** Security tools in CI/CD support an integrated workflow, but Advanced specifically requires defined duties and restricted production deployment rights. Ask for actual role permissions and required gates, not just a screenshot of the pipeline.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS uses an established Agile SDLC, Jira, Remedy, TFS, formal Change Control Board reviews and QA/UAT/staging prior to production for documented STARS 3.0 changes. These procedures demonstrate coordinated development environments and controlled releases consistent with Initial maturity. The evidence does not show uniform automated code deployment or removal of developer production access for both Legacy STARS and STARS 3.0, preventing confirmation of Advanced without further release workflow evidence.
+
+**Checklist evidence:** **Change Control Board:** “Application Teams are required to submit Change Requests” (**requirement-only excerpt; implementation evidence also describes Agile tools and QA/UAT/staging for STARS 3.0**).
+
+**Manager walkthrough:** The documented Agile process and QA/UAT/Stage are useful Initial evidence; avoid assuming STARS Legacy shares all 3.0 delivery practices or that Change Requests automatically enforce deployment restrictions.
+
+**Meeting question (Applications/Workloads):** Can NAC developers deploy to production without separate approval? Which STARS Legacy and STARS 3.0 CI/CD pipelines, environment gates and production privileges actually exist?
+
+---
+
+### 5. Application Security Testing
+
+**What CISA requires:** Advanced integrates application testing into development/deployment with regular dynamic testing. Optimal automates comprehensive security testing throughout the SDLC and routinely tests deployed applications throughout the applicable enterprise scope.
+
+#### NAC | **<u>OPTIMAL</u>** (provisional)
+
+**Excel-ready note**
+
+> **OPTIMAL**
+>
+> NAC explicitly reports automated SAST and DAST integrated into its CI/CD pipelines. SonarQube is described as scanning source code on every commit and Invicti performs recurring scans of applicable application environments. These mechanisms combine developer-time security analysis with recurring deployed-application testing, supporting the preliminary Optimal working assessment. Current scan executions, pipeline triggers, environment coverage, quality/security gates and the applicable enterprise scope should be checked before certifying the full CISA Optimal requirement.
+
+**Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.” **Related narrative:** “Sonarqube Scans each of the source code on every commit.”
+
+**Manager walkthrough:** The checklist contains unusually strong evidence for NAC's CI/CD testing automation and regular scanning. CISA Optimal also implies comprehensive coverage across the intended enterprise scope, which needs confirmation using current runs and pipelines.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS is documented as using SonarQube for source analysis, Invicti for application scanning and Tenable/Nessus for vulnerability assessment. These established scanning practices support the preliminary Advanced level as part of its application security program. However, earlier checklist narratives say Legacy STARS lacked documented pre-release SAST or CI/CD integration, while later notes describe active SonarQube onboarding. These conflicting timeframes require confirmation of current scan schedules, release triggers and test coverage for Legacy STARS versus 3.0.
+
+**Checklist evidence:** **Static Application Security Testing / Database Audit Logging, ISD Notes:** “STARS is being scanned through SonarQube.”
+
+**Manager walkthrough:** Having security tools does not guarantee they gate every release. Separate Legacy STARS from 3.0 and distinguish source scanning, DAST scheduling and vulnerability scanning, especially where older narratives contradict more recent notes.
+
+**Meeting question (Applications/Workloads):** Can DevOps/AppSec show actual SonarQube and Invicti scan runs for NAC, STARS Legacy and STARS 3.0, with the triggering pipelines and any release-blocking gates?
+
+---
+
+### 6. Visibility and Analytics
+
+**What CISA requires:** Advanced automates application/workload profiling and security monitoring for most applications using heuristics and fills visibility gaps; Optimal continuously monitors all applications and dependencies with dynamic enterprise-wide coverage.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC forwards production application and platform activity to enterprise Splunk monitoring, supported by Azure diagnostic logs and cloud analytics. The checklist reports centralized forwarding of NAC production logs, providing automated monitoring and collection beyond manually inspected application logs. These capabilities support Advanced as an enterprise-aware working level. The exact application telemetry sources, heuristic detections, monitored dependencies and completeness of coverage across workloads must be confirmed before the full Advanced characteristic is considered established.
+
+**Checklist evidence:** **Application Audit Logging / Database Audit Logging:** “The NAC Production environment is fully configured for all logs to be forwarded to Splunk.”
+
+**Manager walkthrough:** Splunk forwarding is evidence of centralized telemetry, not proof of application behavioral profiling. Ask which apps, APIs and dependencies are actually monitored and what analytic rules identify anomalous activity.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS records application and Tomcat-related activity and forwards applicable enterprise application/security telemetry to Splunk. The checklist additionally notes that STARS Legacy has joined the Threat Hunting Program and describes periodic audit reviews. These provide centralized visibility into the application and support a preliminary Advanced level when inherited monitoring is counted. Automatic application-profile monitoring, heuristic detections and coverage of all relevant components, particularly local database events, still need verification.
+
+**Checklist evidence:** **Security Information Event Monitoring / Application Audit Logging, ISD Notes:** “STARS Legacy has been onboarded to Splunk and the Threat Hunting Program.”
+
+**Manager walkthrough:** STARS has application telemetry and inherited SOC visibility, but we need to identify specific profile/health/security rules rather than inferring them from onboarding to Splunk.
+
+**Meeting question (Applications/Workloads):** Which NAC and STARS workloads, APIs and dependencies have automated monitoring, heuristic anomaly alerts and correlated log analysis? Which STARS database or app events stay local?
+
+---
+
+### 7. Automation and Orchestration
+
+**What CISA requires:** Advanced automatically adjusts application configurations in response to environmental and operational changes. Optimal continuously optimizes workload configuration for security and performance.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC uses Azure PaaS and CI/CD-based deployment workflows with automated SAST/DAST integration. These processes establish automated security validation and cloud-managed application operations, offering a foundation for centrally orchestrated workloads. The preliminary Advanced working rating recognizes the enterprise/platform automation model. The checklist does not specifically describe automatic application configuration changes triggered by security events, operational conditions or workload shifts, so an example of such an automated response must be validated to substantiate the exact CISA Advanced behavior.
+
+**Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.” **Note:** Automated testing is not evidence of automatic app reconfiguration.
+
+**Manager walkthrough:** This is distinct from security testing. CISA is asking whether application settings change automatically in reaction to security or operational conditions. NAC CI/CD and cloud operations make Advanced a reasonable discussion baseline, but the team needs an actual trigger and response example.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS inherits DISC/CEC hosting services and uses enterprise-supported vulnerability scanning, application monitoring and formal change processes. These provide automated components of the hosted operational environment and support a provisional enterprise-aware Advanced baseline. The checklist does not identify an automated mechanism that changes STARS workload configuration in response to altered environmental or security conditions. DISC and the application team should demonstrate any runbooks, configuration orchestration or deployment automation used before the rating is finalized.
+
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Note:** Hosting alone is not application orchestration.
+
+**Manager walkthrough:** DISC may provide infrastructure automation, but the function applies to workload configuration, not generic hosting. Request a demonstrated STARS application configuration workflow rather than merely citing DISC.
+
+**Meeting question (Applications/Workloads):** Can either app automatically reconfigure itself based on risk, health or environment changes? Can DevOps/DISC show the triggering workflow, configuration change and audit record?
+
+---
+
+### 8. Governance
+
+**What CISA requires:** Advanced implements tailored/tiered application policies with automation where possible across development/deployment. Optimal fully automates policies and updates them dynamically through CI/CD.
+
+#### NAC | **<u>ADVANCED</u>**
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC application development is governed by enterprise security, change-management and access-control requirements, with automated SAST/DAST incorporated into CI/CD. These controls provide repeatable security testing as part of application release and deployment processes, supporting a preliminary Advanced governance level. The checklist does not show that every required policy, dependency threshold, production-access restriction and exception is enforced automatically by pipeline gates. The application and DevOps teams should confirm the mandatory controls and the mechanism used to approve deviations.
+
+**Checklist evidence:** **Static Application Security Testing / SDLC Security Capabilities:** “SAST and DAST are fully implemented and automated with CI/CD pipelines. NAC uses both Invicti and Sonarqube.”
+
+**Manager walkthrough:** CISA governance means enforced development/deployment policies, not only written process documentation. NAC has automated scanning integrated in CI/CD, but verify which gates are mandatory, how exceptions are approved and whether policy updates are automatically applied.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS maintains formal SSP, SDLC, Configuration Management Plan, Change Control Board, Access Control SOP and Audit/Accountability procedures, with SonarQube, Invicti and Nessus/Tenable contributing security-testing information. These provide extensive enterprise and system-specific governance and support a preliminary Advanced best fit. Automated CI/CD policy gates for Legacy STARS versus STARS 3.0 have not been established, so the automation portion of Advanced should be validated rather than inferred from documentation alone.
+
+**Checklist evidence:** **Change Control Board, requirement excerpt:** “Application Teams are required to submit Change Requests” (**requirement only**). **Supporting reported implementation:** STARS Change Control Board was marked Fully Implemented and SDLC/CCB documentation is referenced.
+
+**Manager walkthrough:** STARS has strong policy and formal change governance, but the checklist does not establish how those requirements are encoded as automated release gates. Confirm separately for Legacy and STARS 3.0.
+
+**Meeting question (Applications/Workloads):** Which application development and release requirements are actually enforced automatically for NAC and STARS, including scan gates, approvals, dependency controls and exception handling?
+
+---
+
+## Applications/Workloads team-call checklist
+
+- [ ] Which app authorization decisions use device posture, user risk, expiry or session context in NAC and STARS, beyond SSO/RBAC?
+- [ ] Are NAC application/API routes, including APIM, protected by an enforcing WAF? Does STARS have a true WAF protecting OSA/ORA and other public apps?
+- [ ] Which mission-critical NAC and STARS apps are available to authorized users over public HTTPS, partner or enterprise-private paths?
+- [ ] Who can deploy NAC and STARS Legacy/3.0 into production, and which CI/CD environment gates and release approvals are mandatory?
+- [ ] Can AppSec show recent SonarQube and Invicti scans, triggering pipelines, quality gates and coverage for all three app/version groups?
+- [ ] Which workload/security profile detections and log sources are monitored by Splunk/Azure, and which app/database logs remain outside enterprise correlation?
+- [ ] Does any app reconfigure automatically in response to security, performance or environmental changes, with an identifiable automated runbook?
+- [ ] Which policies are automatically enforced in application CI/CD and how are security exceptions approved and recorded?
+
+### Evidence owners
+
+| Owner | Evidence to request |
+|---|---|
+| NAC/STARS app and IAM teams | Application inventory, authorization policy, access roles, approved sessions, mission-critical user paths |
+| NAC Azure/network team | WAF/APIM enforcement and exemptions, ingress routing, actual application/API protection coverage |
+| STARS DISC/CEC infrastructure | OSA/ORA public paths, WAF versus firewall coverage, managed production deployments |
+| NAC DevOps and STARS Legacy/3.0 release engineering | Pipeline jobs, deployment privileges, release approvals and environment separation |
+| ISD/AppSec | SonarQube, Invicti and Tenable scanning scope, current executions and mandatory gate rules |
+| SOC/Splunk | Application health/security telemetry, heuristic rules, correlation and event source gaps |
+| App governance/CCB | Required release policies, formal approvals, exceptions and audit trails |
+
+**Next review after Applications/Workloads: Data**, to complete the five CISA pillars.
+
 ## Checklist provenance and limits
 
 The quoted excerpts have been transcribed from the NAC and STARS security engineering checklist material reviewed in this conversation. Some source narratives describe **checklist requirements** or **reported configurations**, which have not been independently tested against current production settings. The notes about phishing-resistant ICAM/eAuthentication, CISO VPN, and CCB came from the working-session annotations and are **not attributed to checklist quotations unless the excerpt explicitly supports them**.
@@ -825,4 +1129,4 @@ The quoted excerpts have been transcribed from the NAC and STARS security engine
 
 ## Next review
 
-**Next pillar: Applications/Workloads.** After approval, append Applications/Workloads to this same file without replacing the reviewed Identity, Devices or Networks sections.
+**Next pillar: Data.** After approval, append Data to this same file without replacing the reviewed Identity, Devices, Networks or Applications/Workloads sections.
