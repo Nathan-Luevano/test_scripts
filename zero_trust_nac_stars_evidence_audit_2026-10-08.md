@@ -4,7 +4,7 @@
 
 ## Scope and assessment approach
 
-This file is being rebuilt one pillar at a time. **Identity, Devices, Networks and Applications/Workloads are available for discussion. Data will be added after review.**
+This file has been assembled one pillar at a time. **All five pillars are now available for discussion: Identity, Devices, Networks, Applications/Workloads and Data.**
 
 These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICAM, CEC/eAuthentication, Azure and other inherited controls count where applicable. A product's capability or enterprise ownership alone does not establish that the exact CISA maturity characteristic is enforced.
 
@@ -1121,6 +1121,319 @@ Focus on questions that would materially change an Initial/Advanced level. For a
 
 **Next review after Applications/Workloads: Data**, to complete the five CISA pillars.
 
+## Data pillar: detailed notes
+
+> **Preliminary enterprise-aware working draft.** This is the fifth and final CISA pillar. It uses the same approach as the reviewed Identity, Devices, Networks and Applications/Workloads sections. Ratings are working best-fit judgments that credit documented application controls and applicable inherited Azure, DISC/CEC, ICAM, data-governance and SOC capabilities. An enterprise service offering is not proof that a particular data-protection feature is configured for NAC or STARS.
+
+**Framework:** [CISA Zero Trust Maturity Model v2, Data (Table 6)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
+
+### Data maturity summary
+
+| Function | NAC maturity | STARS maturity |
+|---|---|---|
+| Data Inventory Management | **Initial** | **Initial** |
+| Data Categorization | **Initial** | **Initial** |
+| Data Availability | **Advanced (provisional)** | **Advanced (provisional)** |
+| Data Access | **Initial** | **Initial** |
+| Data Encryption | **Advanced (provisional)** | **Initial** |
+| Visibility and Analytics | **Advanced (provisional)** | **Initial** |
+| Automation and Orchestration | **Advanced (provisional)** | **Advanced (provisional)** |
+| Governance | **Advanced (provisional)** | **Advanced (provisional)** |
+
+**Critical distinction:** Azure/SQL resource inventory does not demonstrate automated discovery of **data objects**. Splunk application/server logs do not automatically demonstrate **data-access analytics**. The checklists contain contradictory encryption statuses, and the presence of managed cloud or DISC backups does not establish database high availability or automated data lifecycle governance. Those are the most important validation dependencies.
+
+---
+
+### 1. Data Inventory Management
+
+**What CISA requires:** Traditional identifies some data manually. Initial begins to automate inventory of most enterprise data across on-premises/cloud environments and introduces data-loss protection. Advanced requires automated enterprise-wide tracking of all applicable data plus label/attribute-based DLP. Optimal continuously inventories data and dynamically blocks likely exfiltration.
+
+#### NAC | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> NAC documents its Azure-hosted PaaS resources and the databases/storage accounts supporting the application through the Azure subscription, SSP and Configuration Management Plan. Enterprise Azure inventory provides an automated way to identify and track the resources that hold NAC data, supporting the Initial maturity as a preliminary enterprise-aware baseline. The checklist establishes infrastructure/resource inventory, not automatic discovery of the files, records or sensitive data objects inside each resource. Confirmation is needed that the enterprise inventories most applicable NAC data and provides corresponding data-loss prevention protections before treating the Initial criterion as fully verified.
+
+**Checklist evidence:** **Complete Inventory, implementation narrative:** “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.”
+
+**Manager walkthrough:** CISA is measuring a data catalog and data-loss prevention, not simply a list of virtual machines, subscriptions, storage accounts or databases. NAC has automated platform-resource discovery through Azure, but we should check whether a data catalog, Purview or equivalent scans actual contents and whether DLP monitors their movement. Initial is a working bridge from the existing inventory to the higher data-specific requirement.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS documents SQL Server data stores, sensitive data categories, and data flows through its SSP, Privacy Impact Assessment and application/database documentation. The operating environment additionally benefits from DISC/CEC-managed infrastructure inventory and enterprise database administration. These mechanisms provide a defined inventory foundation and support Initial as the working maturity when inherited data-management services are considered. The checklist does not establish automated discovery or tracking of most actual STARS data objects, nor the corresponding enterprise DLP coverage. The STARS data owner and enterprise governance team should confirm those capabilities.
+
+**Checklist evidence:** **Network Segmentation / Privacy Impact Assessment implementation excerpt:** “Data is stored in Microsoft SQL server (PII encrypted).” **Related source:** STARS SSP/PIA and data-flow documentation identify data stores and sensitive data elements.
+
+**Manager walkthrough:** The STARS PIA, SQL Server and data-flow documentation establish that major data stores are known and can be described. DISC hosting adds infrastructure inventory, but that still differs from automated inventory of most data objects. Ask whether FNA or the provider operates a data discovery or DLP system that directly covers STARS.
+
+**Meeting question (Data):** Do we have an enterprise data catalog or automatic data-discovery tool that scans NAC Azure databases/storage and STARS SQL/file data? Does it cover most actual data and identify sensitive content or potential exfiltration?
+
+---
+
+### 2. Data Categorization
+
+**What CISA requires:** Traditional categorizes data in limited or ad hoc fashion. Initial has a defined data-labeling strategy with manual enforcement. Advanced automates some targeted, consistent tiered categorization/labeling with periodic review. Optimal automatically labels applicable data enterprise-wide using granular techniques.
+
+#### NAC | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> NAC identifies protected information, including PII, within its security and privacy documentation and applies specific protection and encryption requirements to sensitive cloud-hosted data. This reflects recognition that certain application information requires defined handling, supporting a preliminary Initial categorization baseline within the USDA enterprise policy environment. The checklist does not identify the exact classification labels, a NAC data-category inventory or a manual labeling/enforcement workflow. Confirmation of the applicable enterprise data categorization strategy and label practices is required before Initial can be considered fully demonstrated, and no automatic labeling process is established for Advanced.
+
+**Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII on the Azure NAC subscription is fully protected and encrypted.”
+
+**Manager walkthrough:** Identifying PII is not the same as applying a classification label to a data object. CISA Initial requires defined labels and manual enforcement. The NAC checklist establishes PII protection, so we are using Initial as an enterprise-policy baseline pending the classification schema and operational labeling evidence. Advanced would require consistent automated tiered labeling.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS's Privacy Impact Assessment identifies personally identifiable and business/financial information handled by the system, including identity and application data elements requiring restricted access and protection. These documented categories establish a more structured starting point than entirely ad hoc data handling and support an Initial working assessment under enterprise privacy and information-classification requirements. The evidence does not show that defined classification labels are consistently applied through a manual workflow or that automated labeling covers the relevant data stores. The privacy/data governance owner should confirm the adopted label taxonomy and its actual enforcement.
+
+**Checklist evidence:** **Privacy Impact Assessment, implementation excerpt:** “STARS collects the name, address, applicant's social security number, birth date” **Related source:** The STARS PIA identifies additional business and financial data categories.
+
+**Manager walkthrough:** The STARS PIA is good evidence of what sensitive data exists and why it requires special handling. It is not proof that the system tags records and files as Public/Internal/Restricted or similar labels. Ask the agency's data governance owner which labels apply to STARS and how they are assigned and reviewed.
+
+**Meeting question (Data):** What defined USDA/FNA classification labels and handling rules apply to NAC and STARS data? Are labels manually applied, automatically assigned, or not applied at the data-object level?
+
+---
+
+### 3. Data Availability
+
+**What CISA requires:** Initial has some redundant/highly available data stores and off-site backups. Advanced primarily serves data from redundant/highly available stores and provides access to historical data. Optimal dynamically adapts data availability, including history, to user and entity needs.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC operates on Azure PaaS using managed cloud data services rather than relying on individual application-managed database servers. The checklist identifies a geo-redundant backup requirement for PaaS database services, and the managed Azure architecture provides a platform on which redundancy, backup and recovery functions can be centrally configured. Advanced is the working enterprise-aware level based on this hosted-service design and the team's view of inherited platform availability capabilities. The quoted backup item is a requirement, not evidence that NAC geo-redundant backups or zone redundancy have been enabled. Actual database/storage redundancy, recovery settings, restoration tests and historical-data accessibility must be checked in Azure before confirming Advanced.
+
+**Checklist evidence:** **Database Backup, requirement text:** “Geo-redundant backup should be enabled for PaaS database instances” (**requirement only; not a statement that NAC enabled it**).
+
+**Manager walkthrough:** The model differentiates a backup from a highly available data store. NAC is Azure PaaS-hosted, which offers both, but the selected configuration matters. To defend Advanced, confirm which database/storage services use availability zones, geo-redundancy, failover and accessible historical records; a checklist requirement for backup is not implementation evidence.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS relies on DISC/CEC enterprise hosting and contingency/recovery services, with documented backups of system and user data, disaster-recovery arrangements and clustered application infrastructure. These inherited provider services support ongoing data recovery and continuity beyond isolated local data storage, establishing a substantive availability foundation for the working Advanced maturity. The checklist does not conclusively establish that most STARS data stores are highly available rather than restored after an outage, or that historical records are accessible within the required recovery objectives. DISC and the STARS DBA should confirm database redundancy, off-site backups and actual restoration results.
+
+**Checklist evidence:** **Contingency Plan, implementation narrative:** “FNS leverages services provided by DISC to conduct backups of user-level and system-level information”
+
+**Manager walkthrough:** STARS has directly described backup/DR services through DISC, but that is not by itself proof of database-level high availability or historical access. The working Advanced score credits enterprise-managed continuity. Ask for SQL replication, failover and successful restore tests, then adjust the maturity if redundancy is not actually configured.
+
+**Meeting question (Data):** Can we verify configured redundancy, automatic failover, backup retention, tested restores and historical-data access for NAC Azure data stores and STARS databases within DISC?
+
+---
+
+### 4. Data Access
+
+**What CISA requires:** Traditional applies static data permissions. Initial begins automated data-access enforcement with least privilege. Advanced automatically considers identity, device risk, application, data category and time limits where applicable. Optimal uses dynamic just-in-time/just-enough data access with continuous permission review.
+
+#### NAC | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> NAC protects access to application data through enterprise identity services, Azure resource and application authorization, private networking and documented least-privilege security requirements. These mechanisms create centrally managed access boundaries around the relevant databases and storage services rather than exposing those resources broadly to users or public networks. Initial is the working level because enforcement of access restrictions can be handled through the enterprise application/cloud control plane. The checklist's public-access restriction and SSO evidence do not directly establish which data-plane permissions are enforced, so Azure database/storage role assignments, access reviews and least-privilege controls require confirmation. Contextual multi-attribute or time-limited data authorization has not been demonstrated.
+
+**Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.” **Related checklist:** Enterprise SSO and Least Privilege for IAM; network privacy does not itself prove data-plane least privilege.
+
+**Manager walkthrough:** This is about who can read, write, copy or share the data itself, not whether the application's VNet is private. NAC identity and private connectivity provide layered control, but CISA Initial specifically requires some automatic least-privilege data authorization. Verify actual database/storage IAM, service principals, managed identities and entitlement reviews rather than assuming the network boundary accomplishes it.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS uses eAuthentication and application roles to restrict access to sensitive system data, with user permissions maintained in the FNS Common DB. Production SQL Server user accounts are restricted, and privileged database access is controlled through established approval processes; the checklist also reports no end-user accounts on the production SQL Servers. These controls support an Initial working maturity for centrally enforced need-based data access. The current records do not show that data access decisions evaluate device risk, data categories or temporal conditions or that permissions expire automatically, so Advanced context-aware authorization is not substantiated.
+
+**Checklist evidence:** **Cloud Platform Hardening, implementation narrative:** “There are no end-user accounts on the Production STARS SQL Servers.” **Related implementation:** User roles are managed in FNS Common DB.
+
+**Manager walkthrough:** STARS has explicit DB administrative restrictions and app roles, which are meaningful least-privilege safeguards. CISA Advanced goes beyond role assignment to automated conditions involving identity, device, data category, application and time. No such contextual decision is documented, making Initial the defensible starting point.
+
+**Meeting question (Data):** Who can actually read/write NAC Azure databases and storage or STARS SQL data, including administrators and service accounts? Are permissions centrally enforced and time-limited or conditioned on user/device/data risk?
+
+---
+
+### 5. Data Encryption
+
+**What CISA requires:** Initial protects all data in transit and data at rest where feasible while formalizing key management. Advanced protects virtually all applicable data at rest and in transit, rotates protected keys and begins adopting cryptographic agility. Optimal extends encryption in use where appropriate and enforces enterprise-wide least-privilege key governance and current algorithms.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC's checklist describes HTTPS/TLS 1.2 encryption for web and function application traffic and states that databases and Azure storage accounts are configured for encryption at rest, using Microsoft-managed keys. This establishes two major encryption layers and an inherited managed key-service architecture for application data, supporting Advanced as a preliminary enterprise-aware maturity. The dedicated Encryption at Rest row was nevertheless marked Planned, despite its narrative claiming encryption is already configured. That status discrepancy, full coverage of internal database/storage connections, key rotation and cryptographic-agility requirements must be reconciled through current Azure settings before Advanced is treated as fully verified.
+
+**Checklist evidence:** **Encryption at Rest, implementation narrative:** “All databases and storage accounts were confirmed to be configured for encryption at rest.” **Status caveat:** This same row was marked Planned. **Encryption in Transit:** “all function apps and web applications are configured for both HTTPS using TLS 1.2”
+
+**Manager walkthrough:** Managed Azure service encryption at rest and TLS in transit are strong evidence. CISA Advanced requires extensive coverage plus secure key handling/rotation and some crypto agility. Review real settings, internal connections and key management, especially because the status column and implementation paragraph conflict. A configured resource may be encrypted even if a checklist row is incomplete, but it must be verified rather than presumed.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS documentation reports that PII and applicable SQL data are encrypted and identifies HTTPS/TLS, SQL connection encryption, PKI and IPsec for portions of the application architecture. These practices establish encryption at rest and in transit for specified data and services, supporting Initial as the working maturity. The dedicated Encryption at Rest row was marked Not Applicable and the Encryption in Transit row was marked Partially Implemented; internal AJP/8009 traffic is also identified elsewhere. These unresolved differences prevent describing enterprise-wide encryption coverage or Advanced key rotation/cryptographic agility as established.
+
+**Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII data is encrypted at rest and in transit.” **Status caveat:** Dedicated Encryption at Rest was marked Not Applicable and Encryption in Transit was Partially Implemented.
+
+**Manager walkthrough:** STARS encryption statements support protecting sensitive data, but the three contradictory indications cannot all be silently treated as fully implemented. Ask which database, backup, file and internal application connections are encrypted, including AJP, and how encryption keys are stored/rotated. Initial is retained until this scope is clear.
+
+**Meeting question (Data):** Can NAC's Azure team confirm at-rest encryption for every database/storage resource, internal transit encryption and managed key rotation, and explain the Planned status? Can STARS/DISC reconcile N/A at rest, Partial in transit and internal AJP/8009?
+
+---
+
+### 6. Visibility and Analytics
+
+**What CISA requires:** Initial gathers some data-related visibility from inventory, categorization, encryption and access attempts with limited automated correlation. Advanced has more comprehensive enterprise-wide data visibility, automated analysis/correlation and begins predictive analytics. Optimal sees the entire data lifecycle with robust predictive analytics and continuous posture assessment.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC forwards production application and cloud platform logs to Splunk for centrally managed security monitoring, and Azure/Defender supplies additional configuration and resource security-posture information. The checklist describes forwarding logs and real-time analysis, supporting an automated enterprise monitoring foundation and an Advanced working assessment for security visibility. However, the documentation does not demonstrate full data-object lifecycle visibility, data-classification and usage telemetry, data access-event completeness or predictive analytics. The data/SOC teams should identify exactly which database and storage read/write access events, classification signals and data-exfiltration indicators are captured before the Advanced data-specific capability is considered fully verified.
+
+**Checklist evidence:** **Application Audit Logging / Database Audit Logging, implementation narrative:** “The NAC Production environment is fully configured for all logs to be forwarded to Splunk.”
+
+**Manager walkthrough:** The distinction from previous pillars is that this row concerns the data itself: inventories, categories, reads/writes, sharing, encryption and usage anomalies. NAC's real-time Splunk monitoring is a strong platform signal, but it cannot alone establish data lifecycle or predictive analytics. Retain the team's Advanced baseline provisionally and look for actual data-access audit detections and correlations.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS generates database, application and user-access audit records and uses enterprise Splunk monitoring for relevant security events. The checklist indicates that some detailed SQL Server/database activity remains in local logs or is not regularly reviewed through the enterprise SIEM, limiting consolidated data-activity visibility. These mechanisms support Initial as a working level with basic data-access monitoring and some automated log collection. Without complete forwarding and analysis of data-specific access and usage events, comprehensive enterprise-wide data visibility, predictive analytics and continuous posture assessment required for Advanced/Optimal are not established.
+
+**Checklist evidence:** **Security Information Event Monitoring / Application Audit Logging, ISD Notes:** “STARS Legacy has been onboarded to Splunk and the Threat Hunting Program.” **Related Database Security narrative:** Some detailed database activities remain locally logged and are not fully forwarded/reviewed.
+
+**Manager walkthrough:** STARS clearly has some logging and central monitoring, but the checklist itself highlights detailed database audit gaps. Initial is a useful baseline; advancing the rating requires knowing which SQL access and data-use events are collected, correlated and reviewed by the SOC.
+
+**Meeting question (Data):** Which NAC and STARS database/storage data-access and usage logs reach Splunk? Are read/write/export events, suspicious data movement and classification-sensitive activity automatically analyzed? Which STARS SQL events stay local?
+
+---
+
+### 7. Automation and Orchestration
+
+**What CISA requires:** Initial automates some data lifecycle/security policies. Advanced primarily automates lifecycle and security policy controls for most enterprise data in a consistent tiered manner, including access, encryption, backup, classification and retention. Optimal automates those controls as fully as possible for all applicable enterprise data.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC relies on managed Azure PaaS database and storage services that supply centrally administered encryption, platform security monitoring and configurable backup/recovery controls. The checklist documents encryption at rest for applicable data resources and automated forwarding of system logs, indicating technical rather than solely manual implementation of some security protections. These inherited platform mechanisms support the team's preliminary Advanced automation assessment for the cloud data environment. The checklist does not show that retention, classification, labeling, DLP actions, least-privilege reviews and end-to-end data lifecycle changes are primarily automated across most NAC data, so those controls and configured backup processes require verification.
+
+**Checklist evidence:** **Encryption at Rest, implementation narrative:** “All databases and storage accounts were confirmed to be configured for encryption at rest.” **Related checklist:** Application/Platform Audit Logging describes forwarding to Splunk; encryption is not proof of complete lifecycle orchestration.
+
+**Manager walkthrough:** CISA Advanced is broader than managed encryption or automated backups. It asks whether most data-lifecycle policies are primarily automated. NAC's managed Azure platform makes that plausible as a working score, but current data classification, DLP, retention and automated access/recovery policy evidence should decide whether Advanced holds.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS relies on enterprise DISC/CEC backup operations, server/database administration, recurring vulnerability assessment and centralized security monitoring to support the hosted data environment. The checklist documents inherited data backup services and protections for PII, along with formal database and application access restrictions. These automated or centrally managed enterprise functions provide an operational foundation for the working Advanced rating. The record does not establish the level of automation for data retention, categorization, DLP, secure disposal, access review or recovery across most data, so the broader CISA Advanced lifecycle requirement remains a provider/agency validation item.
+
+**Checklist evidence:** **Contingency Plan, implementation narrative:** “FNS leverages services provided by DISC to conduct backups of user-level and system-level information” **Caveat:** The quote establishes inherited backups, not enterprise-wide data policy automation.
+
+**Manager walkthrough:** DISC hosting and backup processes are inherited capabilities, but they do not automatically imply that STARS data is classified, retained, access-reviewed or sanitized by automated policy. The owner should identify specific scheduled/policy-triggered controls beyond backups and host management.
+
+**Meeting question (Data):** Which NAC Azure and STARS DISC/FNA data lifecycle policies are automatic, including backup, retention, classification, DLP, access review and secure deletion? What percent of applicable data is actually covered?
+
+---
+
+### 8. Governance
+
+**What CISA requires:** Initial defines high-level enterprise data policies but implements them in segmented/manual ways. Advanced begins integrating data lifecycle governance and policy enforcement across the enterprise with more unified definitions. Optimal unifies and dynamically enforces policy across most applicable data lifecycle functions.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC data security is governed by USDA/FNA requirements and the application's SSP, Configuration Management Plan, privacy protections, access-control requirements and documented Azure encryption practices. These controls provide common agency expectations for storing and protecting protected information within cloud-hosted services. Enterprise-managed identity, encryption and platform monitoring further support centralized policy oversight. The working Advanced maturity reflects integration of enterprise data-handling and cloud security requirements rather than purely application-local policy decisions. Confirmation is needed that data inventory, classification, retention, sharing, recovery and disposal policies use unified definitions and coordinated enforcement across the applicable enterprise services.
+
+**Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII on the Azure NAC subscription is fully protected and encrypted.”
+
+**Manager walkthrough:** Formal policies alone support Initial; Advanced specifically calls for increasingly integrated data-lifecycle governance across the enterprise. NAC's central Azure controls and federal security framework support that direction, but we should confirm consistent definitions and enforcement for data classification, retention, backups, access and disposal rather than treating encryption as the entire governance program.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS uses a Privacy Impact Assessment, SSP, Access Control SOP, Audit and Accountability procedures, Contingency Plan and hosting-provider security requirements to govern sensitive data collection, access, storage and recovery. The checklist identifies PII and business data categories and describes role restrictions and DISC backup responsibilities, establishing multiple coordinated data-protection processes rather than ad hoc handling. This supports Advanced as the preliminary enterprise-aware maturity. The actual integration of classification, retention, access, deletion and enterprise policy enforcement across DISC, application/database owners and FNA governance remains to be confirmed.
+
+**Checklist evidence:** **PII Storage and Protection, implementation narrative:** “All PII data is encrypted at rest and in transit.” **Related sources:** STARS PIA, SSP, Access Control SOP, Audit and Accountability SOP and Contingency Plan.
+
+**Manager walkthrough:** STARS has extensive privacy, access and recovery documentation and a shared hosting provider, allowing an integrated enterprise governance model. The missing proof is how those requirements are consistently implemented between the application, database, DISC and FNA/USDA policy layers. Advanced remains a working best-fit placement until that integration is demonstrated.
+
+**Meeting question (Data):** Do NAC and STARS follow the same enterprise-defined data classification, access, retention, backup, disposal and DLP rules across application, Azure/DISC and agency policy owners? Who validates and enforces them?
+
+---
+
+## Data team-call checklist
+
+Use these eight questions to finalize the Data maturity levels. For each answer, record **owner, affected data stores/classes, live mechanism, last validation date and any exception**. A security checklist marking a control as fully implemented does not automatically prove the separate CISA maturity characteristic.
+
+- [ ] Do NAC and STARS have actual automated data-object inventories/catalogs and data-loss prevention coverage, or only server/storage inventories?
+- [ ] Which official enterprise data categories, labels and handling requirements apply to these systems, and are labels manually or automatically enforced?
+- [ ] Can we verify NAC and STARS data store redundancy, backup configuration, historical access and restoration/failover test results?
+- [ ] Which identities can read, write or export NAC and STARS data, and are database/storage access privileges enforced automatically, least-privilege and time-bound?
+- [ ] Can Azure and DISC reconcile NAC's Planned Encryption at Rest status and STARS's N/A at rest/Partial in transit status, including key rotation and internal connections?
+- [ ] Which database/storage read, write, query, export and access events reach Splunk, and which STARS SQL events remain local?
+- [ ] Which data lifecycle controls are actually automated for backup, classification, retention, access review, DLP, disposal and recovery?
+- [ ] Who owns the integrated enterprise data governance policies and can show that NAC and STARS implement them consistently?
+
+### Data evidence owners
+
+| Control owner | Evidence to request |
+|---|---|
+| NAC Azure database/storage team | Full Azure SQL/storage inventory, encryption settings, actual backup/replication, restore tests, data-plane roles, diagnostic/audit settings |
+| STARS DBA / DISC database services | SQL and file-store inventory, encryption/transport configuration including AJP, HA/recovery design, backup logs, SQL auditing and database-local events |
+| USDA/FNA data governance and privacy | Data classification taxonomy, labels, handling procedures, PIA, retention rules, discovery/catalog and DLP policies |
+| Enterprise ICAM and application owners | Data-access entitlements, identity/device/context-based authorization, account and role reviews, privileged database operations |
+| SOC / Splunk | Storage/database access-event forwarding, alerts, correlations, suspicious export/exfiltration signals, sources not in the SIEM |
+| Infrastructure/continuity and compliance | Restore drills, RPO/RTO, offsite retention, access to historical data, policy exceptions and automated controls over the data lifecycle |
+
+### Final five-pillar review priorities
+
+1. **Reconcile inconsistent checklist statuses:** NAC Encryption at Rest Planned versus its implementation narrative; STARS Encryption at Rest Not Applicable versus PII encryption narrative, and Encryption in Transit Partially Implemented.
+2. **Separate application and enterprise evidence:** explicitly identify when ICAM, Azure or DISC is the implementing control owner, and do not assign Advanced or Optimal merely because a provider could offer a capability.
+3. **Distinguish system/resource visibility from data visibility:** asset inventories, antivirus agents and generic Splunk event streams do not establish comprehensive classification-aware data inventory or data-lifecycle analytics.
+4. **Retain provisional ratings for working discussion only:** verify the defining words of the CISA row such as all, automated, dynamically, continuous and enterprise-wide before treating the score as final.
+5. **Update the maturity workbook after the call:** record which ratings were validated, revised or deferred and link to the supporting checklist line, configuration or provider statement.
+
+**All five pillars are now represented in this Markdown assessment.** The next step is to validate the open questions with enterprise control owners and transfer the supported maturity levels and Excel-ready notes into the workbook.
+
 ## Checklist provenance and limits
 
 The quoted excerpts have been transcribed from the NAC and STARS security engineering checklist material reviewed in this conversation. Some source narratives describe **checklist requirements** or **reported configurations**, which have not been independently tested against current production settings. The notes about phishing-resistant ICAM/eAuthentication, CISO VPN, and CCB came from the working-session annotations and are **not attributed to checklist quotations unless the excerpt explicitly supports them**.
@@ -1129,4 +1442,4 @@ The quoted excerpts have been transcribed from the NAC and STARS security engine
 
 ## Next review
 
-**Next pillar: Data.** After approval, append Data to this same file without replacing the reviewed Identity, Devices, Networks or Applications/Workloads sections.
+**Next step: Review all five pillars with Mike and the enterprise control owners, validate the targeted questions, and transfer the supported ratings and notes into the assessment workbook.**
