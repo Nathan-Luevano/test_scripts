@@ -4,7 +4,7 @@
 
 ## Scope and assessment approach
 
-This file is being rebuilt one pillar at a time. **Identity and Devices are available for discussion. Networks, Applications/Workloads and Data will be added after review.**
+This file is being rebuilt one pillar at a time. **Identity, Devices and Networks are available for discussion. Applications/Workloads and Data will be added after review.**
 
 These are enterprise-aware **preliminary best-fit** ratings. Documented USDA/ICAM, CEC/eAuthentication, Azure and other inherited controls count where applicable. A product's capability or enterprise ownership alone does not establish that the exact CISA maturity characteristic is enforced.
 
@@ -544,6 +544,279 @@ These are the six primary questions to resolve as a group. The goal is to identi
 
 **Next review after Devices:** Networks, then Applications/Workloads and Data.
 
+## Networks pillar: detailed notes
+
+> **Preliminary enterprise-aware working draft.** Network maturity includes application-specific architecture and documented USDA, Azure and DISC/CEC inherited network controls. Advanced ratings are working calibration levels discussed with Mike, not a substitute for evidence of dynamic enforcement, anomaly analytics, automated network changes or resilience. A source establishing PaaS/DISC hosting alone does not demonstrate those advanced functions.
+
+**Reference:** [CISA Zero Trust Maturity Model v2, Networks (Table 4)](https://www.cisa.gov/sites/default/files/2023-04/CISA_Zero_Trust_Maturity_Model_Version_2_508c.pdf).
+
+### Networks maturity summary
+
+| Function | NAC maturity | STARS maturity |
+|---|---|---|
+| Network Segmentation | **Advanced (provisional)** | **Initial** |
+| Network Traffic Management | **Initial** | **Initial** |
+| Traffic Encryption | **Advanced (provisional)** | **Initial** |
+| Network Resilience | **Advanced (provisional)** | **Advanced (provisional)** |
+| Visibility and Analytics | **Advanced (provisional)** | **Advanced (provisional)** |
+| Automation and Orchestration | **Advanced (provisional)** | **Advanced (provisional)** |
+| Governance | **Advanced (provisional)** | **Advanced (provisional)** |
+
+**Primary evidence limitations:** NAC's Network Segmentation status was marked Planned in the reviewed checklist; WAF coverage reportedly excludes APIM. STARS Encryption in Transit was marked Partially Implemented, with internal AJP/8009 mentioned. PaaS/DISC provider capabilities are credited when they apply, but features not shown as configured remain to be checked.
+
+---
+
+### 1. Network Segmentation
+
+**What CISA requires:** Initial begins isolating critical workloads and constraining connectivity to least-function principles. Advanced expands endpoint/application profile isolation using ingress/egress micro-perimeters and service-specific interconnections. Optimal extensively segments by application profile and uses dynamic, just-in-time connectivity.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC is hosted within Azure and uses cloud-network segmentation and application connectivity controls rather than relying exclusively on a traditional enterprise perimeter. The security checklist identifies virtual-network and APIM configurations that restrict public accessibility within the NAC subscription, while supporting architecture discussions identify application gateways, NSGs and private endpoint controls for relevant services. These measures establish application- and resource-specific restrictions and provide an enterprise/cloud-managed basis for the working Advanced maturity. The NAC Network Segmentation checklist row was also marked Planned, so the current production scope of VNet segmentation, private endpoints, gateway connectivity and WAF/APIM exceptions should be verified. Dynamic just-in-time microsegmentation has not been demonstrated.
+
+**Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.” **Status caveat:** The separate Network Segmentation control was marked Planned in the reviewed checklist.
+
+**Manager walkthrough:** CISA distinguishes merely having network boundaries from fine-grained ingress/egress isolation tailored to applications. NAC has virtual networks, private connectivity and gateway-level controls, and that supports an Advanced working hypothesis beyond a single static perimeter. To defend it, show the deployed rule and connection architecture for most relevant workloads. Resolve the Planned segmentation status and the reported APIM exception rather than assuming universal microsegmentation.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS uses a tiered web, application and database environment within DISC hosting, with internal network boundaries and enterprise firewall/IDS protections. Public-facing Legacy STARS components, including OSA and ORA, are separated in a DMZ rather than exposing the entire internal application environment. These segmented security zones and defined service connections support Initial maturity, which focuses on isolating critical workloads and constraining paths between components. The checklist does not establish service-specific micro-perimeters extending to most endpoints or applications, and it does not demonstrate dynamically initiated just-in-time connections.
+
+**Checklist evidence:** **Firewall/IDS/IPS, implementation narrative:** “The Online Store Application (OSA) and Online Re-authorization Application (ORA) are part of LEGACY STARS but sit within their own Demilitarized Zone (DMZ).”
+
+**Manager walkthrough:** STARS has directly documented internal zones and separate public-facing OSA/ORA DMZs. This is specific, useful evidence for isolating critical components. It does not by itself show that most application endpoints use micro-perimeters, which is the higher stage. DISC may have additional inherited controls, but those need a diagram or policy example.
+
+**Meeting question (Networks):** Can we review NAC's current VNets/subnets, NSGs, private endpoints, APIM/WAF paths and Planned segmentation status? For STARS, can DISC show whether segmentation extends beyond the three-tier/DMZ design into application-specific micro-perimeters?
+
+---
+
+### 2. Network Traffic Management
+
+**What CISA requires:** Initial establishes application profiles with distinct traffic-management features and begins expanding profiles across mission-critical applications with periodic review. Advanced dynamically adjusts network rules and configurations following automated risk-aware application-profile assessments. Optimal continuously reconfigures network rules based on mission criticality and evolving application-profile needs.
+
+#### NAC | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> NAC uses Azure application/network traffic controls, including virtual-network restrictions, application gateway/APIM pathways and associated routing and security-rule configurations. The checklist reports that the subscription uses VNet and APIM configurations to limit public access. These controls establish defined network paths for applicable services, consistent with an Initial working baseline for application-level traffic management. The available checklist does not document periodic application-profile assessments or automatic risk-responsive adjustment of NSG, route, gateway or APIM rules. The responsible Azure/network team should confirm whether application traffic profiles and review procedures are formally maintained.
+
+**Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.”
+
+**Manager walkthrough:** This is not simply a question of whether a firewall exists. The model asks for application traffic profiles and increasing degrees of automated profile-based rule management. NAC clearly has configured traffic-control paths, but we cannot point to a scheduled profile assessment or automated rule optimization in the checklist. Initial is the responsible baseline until those processes are demonstrated.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS network traffic is governed by USDA/DISC enterprise firewall and IDS/IPS services, defined DMZ boundaries and documented application communications. The checklist identifies the use of specific protocols and ports between tiers, including internal AJP connectivity, indicating that network flows are configured around known service paths. These established traffic-control mechanisms support Initial as a working best fit. The reviewed documentation does not show application-profile risk assessments dynamically modifying firewall or network traffic policies, so Advanced cannot be claimed without further DISC network-engineering evidence.
+
+**Checklist evidence:** **Network Segmentation, implementation excerpt:** “AJP over 8009” (identified as one of the documented internal service communications).
+
+**Manager walkthrough:** STARS has clearly bounded network paths and named protocols, supported by DISC firewall/IDS infrastructure. That demonstrates defined service traffic flows. Advanced requires the provider to show dynamic changes tied to assessed application risk or criticality, not merely preapproved static firewall rules.
+
+**Meeting question (Networks):** Do NAC and STARS have documented application traffic profiles and periodic reviews? Can Azure or DISC show automated network rule changes based on risk, application need or mission criticality?
+
+---
+
+### 3. Traffic Encryption
+
+**What CISA requires:** Initial begins encrypting external and internal application traffic and formalizes key-management rules. Advanced broadly encrypts internal/external application traffic and automates key or certificate rotation while introducing cryptographic agility. Optimal extends protection with enterprise-wide best-practice algorithms and robust ongoing cryptographic adaptation.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC documents HTTPS and TLS 1.2 for its web applications and function applications, supported by managed Azure cryptographic and key-management services. The checklist identifies encryption in transit as implemented for applicable application traffic, giving a stronger foundation than limited external-only encryption. The Azure-managed service architecture provides an enterprise/cloud basis for the preliminary Advanced maturity. Complete encryption of every internal service-to-service path, automation of certificate/key rotation and cryptographic agility still require confirmation in current Azure configurations. The documented TLS version alone does not establish the full Advanced rotation/agility requirement.
+
+**Checklist evidence:** **Encryption in Transit, implementation excerpt:** “all function apps and web applications are configured for both HTTPS using TLS 1.2”
+
+**Manager walkthrough:** NAC's source directly confirms encryption for web and function apps. Advanced calls for broad internal/external encryption plus automation in keys/certificates and cryptographic agility. Azure offers those mechanisms, but we should inspect the actual certificate rotation, service communication and minimum TLS configurations to confirm the higher stage.
+
+#### STARS | **<u>INITIAL</u>**
+
+**Excel-ready note**
+
+> **INITIAL**
+>
+> STARS uses documented HTTPS/TLS for browser and web-service communications along with SQL connection encryption, IPsec and PKI-related controls for applicable traffic. The checklist also explicitly marks its Encryption in Transit requirement Partially Implemented and identifies internal AJP communication on port 8009. This establishes that encryption mechanisms are used but does not confirm equivalent protection for all internal service paths. Initial remains the appropriate working level until the encryption scope and transport protection of AJP, database and other internal connections are reconciled. The mere presence of IPsec or TLS in parts of the environment does not establish complete application traffic encryption.
+
+**Checklist evidence:** **Encryption in Transit / PII Storage and Protection, implementation narrative:** “All PII data is encrypted at rest and in transit.” **Status and scope caveat:** Encryption in Transit is also marked Partially Implemented; Network Segmentation identifies “AJP over 8009.”
+
+**Manager walkthrough:** STARS has explicit encryption protections but also an unresolved Partial control status and internal connection details. That limits the defensibility of Advanced. The question is not just whether sensitive PII is encrypted in selected flows, but whether all applicable application transport paths are protected and how cryptographic keys are managed.
+
+**Meeting question (Networks):** For NAC, which internal service-to-service paths and certificates/keys are encrypted and automatically rotated? For STARS, what remains Partially Implemented, and is AJP/8009 protected end to end?
+
+---
+
+### 4. Network Resilience
+
+**What CISA requires:** Initial expands resilience and availability mechanisms for additional applications beyond only mission-critical systems. Advanced dynamically manages availability and resilience for the majority of applications. Optimal integrates holistic delivery/availability awareness and changes resource allocations proportionately to mission needs.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC runs predominantly on Azure PaaS rather than standalone, application-managed infrastructure, allowing availability capabilities to be provided through managed cloud services and resource configuration. The checklist identifies the managed Azure PaaS hosting architecture, which is consistent with an enterprise platform capable of centralized resiliency operations. Advanced is a preliminary best-fit rating that credits inherited cloud-platform availability rather than expecting NAC to manage dedicated resilient servers. The actual SKU, zone/region redundancy, failover configuration, service recovery objectives and evidence of dynamic availability management are not shown in the cited checklist passage and should be inspected before Advanced is finalized.
+
+**Checklist evidence:** **Complete Inventory, implementation narrative:** “The NAC system is fully cloud hosted in Azure PaaS. The inventory is documented in the Azure subscription.” **Evidence caveat:** This establishes managed hosting, not configured redundancy or dynamic resilience.
+
+**Manager walkthrough:** Azure PaaS can provide robust availability, but CISA Advanced specifically asks for dynamic resilience across the majority of applications. The source confirms a managed platform architecture, not the actual NAC redundancy deployment or dynamic failover. The working Advanced score rests on inheritance and requires targeted Azure checks, not a claim that every service has zone redundancy.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS is hosted within the DISC environment with a documented disaster-recovery capability and clustered web/application components, providing resilience beyond a single application server or one local facility. Contingency/backup documentation establishes additional recovery planning for applicable services. These inherited hosting and recovery measures support an Advanced working best-fit assessment at the enterprise level. The extent to which network capacity and availability are dynamically adjusted across most STARS workloads, along with current recovery testing and failover scope, remains with DISC/CEC and should be confirmed.
+
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Related checklist evidence:** The Firewall/IDS/IPS narrative describes clustered web/application servers and disaster recovery.
+
+**Manager walkthrough:** STARS is supported by clustered application components and DISC disaster-recovery provisions. Those are real resilience features and support a high best-fit baseline. The precise higher-stage requirement is dynamic management of availability for most applications, so ask DISC about failover behavior, recovery drills and how capacity adapts during outages.
+
+**Meeting question (Networks):** What NAC Azure redundancy, failover and disaster-recovery settings are actually configured? Does DISC dynamically adjust STARS availability or mainly rely on fixed clusters and DR procedures? Can we review recent failover-test evidence?
+
+---
+
+### 5. Visibility and Analytics
+
+**What CISA requires:** Initial uses known-indicator network monitoring and begins correlating telemetry across traffic types or environments. Advanced deploys anomaly-based network detection, multiple telemetry-source correlation, automated analysis and threat-hunting capability across network environments. Optimal adds automated enterprise-wide communication visibility and correlation across all detection sources.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC reports forwarding production logs to Splunk for real-time analysis and uses Azure platform security monitoring, including Defender and applicable application gateway or network telemetry. These services create an enterprise-managed visibility layer for NAC cloud activity. The working Advanced maturity reflects centralized automated analysis beyond solely manual network log inspection. The source excerpt does not identify all network-specific flow, firewall, WAF, gateway or IDS data sources, nor does it independently establish anomaly-driven network detections. Those details should be confirmed through Azure diagnostic settings and Splunk/SOC correlation rules before this Advanced level is treated as fully evidenced.
+
+**Checklist evidence:** **Security Information Event Monitoring, implementation narrative:** “NAC Prod is fully integrated with Splunk. All logs are forwarded and are being analyzed in real-time by Splunk.”
+
+**Manager walkthrough:** The critical difference between network visibility and generic logging is the source and analytic content. NAC has directly documented real-time Splunk analysis. That gives strong supporting evidence, but we still need WAF, firewall, NSG/flow and other network-specific log coverage plus anomaly detection and automated correlation to map the CISA Advanced statement exactly.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS inherits enterprise network/security monitoring through DISC firewall and IDS/IPS services and application, host and infrastructure event reporting. The checklist records STARS onboarding to Splunk and the enterprise Threat Hunting Program, indicating an enterprise monitoring and analysis capability outside the direct control of the application team. These inherited controls provide the basis for a preliminary Advanced network-visibility assessment. The specific DISC firewall/IDS telemetry forwarded, automated cross-source correlations and anomaly-detection coverage must be validated, since application-log collection alone does not satisfy the network-specific Advanced criteria.
+
+**Checklist evidence:** **Security Information Event Monitoring / Application Audit Logging, ISD Notes:** “STARS Legacy has been onboarded to Splunk and the Threat Hunting Program.”
+
+**Manager walkthrough:** STARS has IDS/firewall protection and recorded Splunk/threat-hunting enrollment, so an enterprise-wide visibility benefit is plausible. We need the SOC/DISC owner to identify which network sensor events are delivered and which rules actually correlate or detect network anomalies. The checklist contains some telemetry ownership gaps that should be acknowledged.
+
+**Meeting question (Networks):** What NAC Azure WAF/NSG/flow/firewall diagnostics and STARS DISC firewall/IDS events are monitored centrally? Which automated anomaly rules and cross-source correlations cover each system?
+
+---
+
+### 6. Automation and Orchestration
+
+**What CISA requires:** Initial uses automated methods to configure/manage some network resource lifecycles. Advanced uses automated change management, such as CI/CD, to manage network configuration and respond to policy/protection changes. Optimal fully defines networking as code and automates initiation, expiration and lifecycle changes of connectivity.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC uses Azure-managed network services, and the working session identified infrastructure-as-code and automated cloud deployment as part of the platform operational approach. Its virtual network, gateway and related resource controls can therefore be managed through enterprise cloud configuration and deployment processes rather than only manual network-device administration. Advanced is the team's preliminary best-fit maturity for that platform-managed design. The checklist confirms the Azure hosting and network architecture but does not by itself show the underlying network IaC repository, deployment triggers, rule expiration, or policy-responsive change workflow. Those must be validated with the cloud/DevOps owners.
+
+**Checklist evidence:** **Limiting Public Access, implementation narrative:** “No part of the NAC subscription is publicly accessible due to vNet and APIM configurations.” **Evidence caveat:** Infrastructure-as-code is a meeting-reported practice, not established by this excerpt.
+
+**Manager walkthrough:** CISA Advanced is not satisfied merely because Azure can be programmed. We need actual automated network configuration changes, ideally the policy or deployment mechanism. The meeting suggests IaC for NAC, so Advanced is a reasonable place to start, but not yet final. Optimal adds comprehensive network-as-code and automated connection lifecycle handling.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS relies on DISC/CEC-managed enterprise firewalls, IDS/IPS, DMZ architecture and hosting infrastructure. Network configuration and change authority largely reside with the enterprise/provider rather than the STARS application team. This supports considering inherited network automation when establishing the working Advanced level. However, the checklist identifies provider responsibility rather than a specific automated rule-management system or CI/CD change workflow. DISC network engineering should supply a real network configuration change example and identify which steps are scripted, automatically enforced or manually approved.
+
+**Checklist evidence:** **PKI Management, implementation excerpt:** “the STARS information system is fully hosted at the DISC environment.” **Evidence caveat:** This identifies provider hosting, not automated network changes.
+
+**Manager walkthrough:** STARS's DISC-managed infrastructure means the enterprise provider may implement this capability on behalf of the application. Provider ownership alone is not proof of dynamic network changes. To substantiate Advanced, ask for change workflow artifacts, automation schedules, network policy deployments and examples from DISC.
+
+**Meeting question (Networks):** Does NAC maintain network controls in IaC and automated deployments? Does DISC use automated network change management for STARS, or primarily manual firewall rule requests? Are temporary rules automatically expired?
+
+---
+
+### 7. Governance
+
+**What CISA requires:** Initial begins tailoring network policies to individual segments and inherited enterprise rules. Advanced introduces automation for tailored policy implementation beyond a perimeter-first model. Optimal uses enterprise-wide network policies with dynamic, workflow-responsive updates and secure external connections.
+
+#### NAC | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> NAC network protections are governed through USDA enterprise/cloud security requirements and resource-specific Azure configurations, including VNet/private connectivity, gateway/APIM access controls and WAF/firewall requirements. The checklist describes implemented WAF functionality with an APIM exception, showing that application-specific network-protection decisions and documented deviations are considered within the cloud architecture. Together with formal change-management and security-review processes, this supports an Advanced working governance maturity. Automated implementation of tailored rules and periodic enterprise policy updates should be validated; the APIM exception and any Planned network controls must remain visible in the assessment.
+
+**Checklist evidence:** **Firewall/IDS/IPS / Web Application Firewall, implementation excerpt:** “WAF is in place and configured EXCEPT for APIM.”
+
+**Manager walkthrough:** The governance criterion looks at implementation of tailored network policies and increasing automation, not just whether a policy PDF exists. NAC has application-specific Azure protections and an explicitly described APIM exception. We need evidence of policy implementation automation and reviewed exceptions before concluding the full Advanced criterion is present.
+
+#### STARS | **<u>ADVANCED</u>** (provisional)
+
+**Excel-ready note**
+
+> **ADVANCED**
+>
+> STARS network security is governed through USDA/DISC enterprise rules, documented segmented architecture, DMZ/firewall requirements, system security plans and formal configuration/change-management practices. The application-specific OSA/ORA DMZ design demonstrates how enterprise network protections are tailored to the system's externally accessible components. These provide the foundation for a working Advanced governance maturity at the inherited enterprise level. Actual policy-automation mechanisms, firewall exception reviews and provider-specific network changes remain to be confirmed before claiming fully demonstrated Advanced automation or dynamic Optimal governance.
+
+**Checklist evidence:** **Firewall/IDS/IPS, implementation narrative:** “The Online Store Application (OSA) and Online Re-authorization Application (ORA) are part of LEGACY STARS but sit within their own Demilitarized Zone (DMZ).”
+
+**Manager walkthrough:** STARS demonstrates inherited enterprise rules plus system-specific DMZ and firewall policy application. It is reasonable to credit the DISC/USDA governance model, but CISA Advanced also asks for automated tailored-policy enforcement. We need the provider's actual change and policy enforcement mechanism, rather than assuming all hosted services use one.
+
+**Meeting question (Networks):** Who approves and enforces NAC Azure network policies and STARS DISC firewall rules? Are application-specific policies deployed automatically, how are exceptions reviewed, and what is the disposition of NAC's APIM WAF exception?
+
+---
+
+## Networks team-call checklist
+
+Focus on questions that would materially change an Initial/Advanced level. For any inherited DISC or USDA network capability, capture **who owns the control, which NAC/STARS components it covers, what automated mechanism operates, and what artifact verifies it**.
+
+- [ ] Confirm NAC's deployed VNet/subnet, NSG, private endpoint, APIM/Application Gateway/WAF architecture and reconcile the checklist's Planned Network Segmentation status.
+- [ ] Obtain STARS's current DISC segmentation and OSA/ORA DMZ diagram, including any application-specific ingress/egress micro-perimeters.
+- [ ] Determine whether NAC/STARS application traffic profiles undergo periodic review or drive automated firewall/routing changes.
+- [ ] Resolve STARS Encryption in Transit: Partially Implemented, including AJP/8009, and verify NAC internal TLS paths and certificate/key rotation.
+- [ ] Identify actual NAC Azure resilience settings and STARS DISC failover, clustering and DR test results, including whether availability adapts dynamically.
+- [ ] List NAC network diagnostic sources and STARS DISC firewall/IDS data sent to Splunk, plus network-specific anomaly detection and correlation rules.
+- [ ] Demonstrate NAC networking IaC/CI/CD or DISC network automation, including change records, temporary rule expiration and policy enforcement ownership.
+- [ ] Confirm Azure/DISC network governance processes, automation, exception reviews and the NAC WAF/APIM exception.
+
+### Network evidence owners
+
+| Owner | What to request |
+|---|---|
+| NAC Azure network/cloud team | Current network topology, effective NSG/route rules, VNet/peering/private endpoint inventory, APIM and WAF association, network policy compliance |
+| NAC DevOps/security team | Azure network infrastructure-as-code and deployment runs, approved changes, automation triggers, temporary-rule expiration |
+| DISC/CEC network engineering | STARS DMZ tiers, segmentation/firewall/IDS architecture, actual application service paths, automated/manual rule-management processes |
+| DISC continuity / application hosting | STARS cluster and DR configuration, resilience objectives, failover exercises and capacity adaptation |
+| ICAM, enterprise VPN and access engineering | Connection/access boundaries where identity/device posture conditions also regulate network-resource access |
+| Enterprise SOC / Splunk | Azure gateway/WAF/flow/firewall sources, STARS DISC IDS/firewall telemetry, automated anomaly detections and correlation rules |
+| Enterprise network governance | Applicable segmentation/encryption policies, cloud/DISC exceptions, policy review cadence and enforcement evidence |
+
+**Next review after Networks:** Applications/Workloads, followed by Data.
+
 ## Checklist provenance and limits
 
 The quoted excerpts have been transcribed from the NAC and STARS security engineering checklist material reviewed in this conversation. Some source narratives describe **checklist requirements** or **reported configurations**, which have not been independently tested against current production settings. The notes about phishing-resistant ICAM/eAuthentication, CISO VPN, and CCB came from the working-session annotations and are **not attributed to checklist quotations unless the excerpt explicitly supports them**.
@@ -552,4 +825,4 @@ The quoted excerpts have been transcribed from the NAC and STARS security engine
 
 ## Next review
 
-**Next pillar: Networks.** After approval, append Networks to this same file without replacing the reviewed Identity and Devices sections.
+**Next pillar: Applications/Workloads.** After approval, append Applications/Workloads to this same file without replacing the reviewed Identity, Devices or Networks sections.
