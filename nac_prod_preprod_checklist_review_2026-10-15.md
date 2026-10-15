@@ -50,7 +50,7 @@ The new reviewer example (`IMG_6655.jpeg`) shows a **two-environment yellow ISD 
 
 **Source/status of this wording:** Rows **1-3** follow the existing **2026-09-29 ISD** validation notes shown in the new screenshot, with minor transcription normalization. Rows **4-50** are **2026-10-15 ISD DRAFT (NOT YET ISSUED)**. Those drafts are suggested requests for the reviewer to approve, **not existing workbook entries or completed validation**. Validate that L/M have not been updated since the screenshot before adding them.
 
-**Pasteable version:** [Two-column L2:M51 TSV](./nac_isd_initial_validation_L2_M51_2026-10-15.tsv). It contains exactly 50 rows, two cells per row, no header. Use only if the worksheet order matches **controls #1-50 on Excel rows 2-51**, and if the destination cells are approved for change.
+**Recommended pasteable version:** [Remaining 47 ISD drafts, paste into L5:M51](./nac_isd_drafts_only_L5_M51_2026-10-15.tsv). This **does not replace the three existing reviewed rows** in L2:M4. For reference only, the [full 50-row L2:M51 file](./nac_isd_initial_validation_L2_M51_2026-10-15.tsv) also exists. Both are exactly two columns wide, with no header. **Confirm row order, filters, and whether any cells have been updated since the photo; only paste after the reviewer approves.**
 
 | Control / Excel row | ISD Validation Results NAC-PROD (L) | ISD Validation Results NAC-Pre-Prod (M) |
 |---|---|---|
