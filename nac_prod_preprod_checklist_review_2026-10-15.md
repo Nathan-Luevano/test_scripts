@@ -36,7 +36,7 @@
 
 ## Reviewer-aligned validation workflow: Excel columns L and M
 
-The new reviewer example (`IMG_6655.jpeg`) shows a **two-environment yellow ISD validation workflow**, not a general recommendation column. Use this format instead of placing one combined proposed change next to both environments.
+The new reviewer example (`IMG_6655.jpeg`) shows a **two-environment yellow ISD validation workflow**, not a general recommendation column. The newly photographed workbook title appears as `ISD Security Engineering - NAC - 2026-09-29.xlsb`, whereas the earlier source photos were from a differently titled NAC Prod/Pre-Prod checklist. **Confirm these are corresponding revisions with identical row ordering before pasting; this report does not assume the source workbooks are identical.** Use this format instead of placing one combined proposed change next to both environments.
 
 | Excel column | Owner and purpose |
 |---|---|
