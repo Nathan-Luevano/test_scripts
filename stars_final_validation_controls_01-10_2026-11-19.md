@@ -1,14 +1,16 @@
-# STARS Security Engineering Checklist: Final Validation, Controls 1-40
+# STARS Security Engineering Checklist: Final Validation, Controls 1-50
 
 **Prepared:** November 19, 2026  
 **System:** STARS, currently hosted on FNA Azure VMware Solution (AVS)  
-**Scope:** Paste-ready **Final Validation Results** for the first forty controls in checklist order.  
+**Scope:** Paste-ready **Final Validation Results** for the forty-eight identifiable controls and two source-reconciliation entries from the historical 50-item sequence.  
 **Basis:** The updated peer-reviewed 14-page STARS checklist and the November 10 reviewer feedback, together with the user's confirmation that **STARS TLS 1.2 was verified**.  
 **Review status:** Draft wording for ISD reviewer approval; no claim of access to live Azure, AVS, ICAM, Splunk, Tenable, or application-team response systems.
 
 > **Important:** The source PDF contains application-team implementation descriptions and ISD's original annual Action Required questions. An unanswered follow-up is an evidence/process fact, **not automatically proof of a missing security control**. The final-validation wording below is based on the existing record and should not be represented as independently verified beyond the evidence identified. Where a no-response statement is needed, verify the applicable Technical Party POC Updates cell.
 
 ## Control-by-control final validation text
+
+**Source boundary:** Controls 41–48 have direct counterparts in the updated PDF (pages 13–14). Historical controls 49–50 do **not** appear separately in that updated source, so their sections below are source-reconciliation notes, not validated Excel entries.
 
 ### 1. Complete Inventory
 
@@ -770,6 +772,192 @@ The application team's review of the 2025 Auditable Events Form is tracked once 
 
 ---
 
+### 41. SDLC Security Capabilities
+
+**PDF reference:** Current STARS PDF, page 13  
+**Application team's implementation description:** The application team states that STARS uses DAST (Invicti), SonarQube, and Tenable to identify vulnerabilities throughout the application lifecycle. SonarQube runs daily; Tenable scans several times weekly in Integration and UAT and weekly in Production; Invicti scans UAT monthly.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposed Fully Implemented because STARS is onboarded to applicable ISD security tools. No additional Action Required question is shown in this row.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS application team documented security testing throughout the software development lifecycle using SonarQube, Invicti, and Tenable. The submitted implementation states that SonarQube performs daily code analysis, Tenable scans the Integration and UAT environments multiple times per week and Production weekly, and Invicti scans the UAT web application environment monthly.
+
+These documented testing activities support implementation of software development lifecycle security capabilities. SonarQube provides static application security testing (SAST), Invicti provides dynamic application security testing (DAST), and Tenable is used for vulnerability scanning; Tenable should not be described as a SAST tool solely from the original implementation wording.
+
+The November 6 ISD validation records onboarding to the applicable enterprise security tools. The reviewed annual evidence supports the described scanning practices without independently establishing that every scan is enforced as an automated CI/CD release gate. No specific absent SDLC security-testing capability was demonstrated in the submitted record.
+
+**Assessment and rationale:** Replace the future-tense Fully Implemented statement with the specific tool roles and scanning cadences. Supported security testing does not need a new generic application-team question; do not invent an automated blocking pipeline.
+
+---
+
+### 42. Vulnerability Management
+
+**PDF reference:** Current STARS PDF, page 13  
+**Application team's implementation description:** The application team says it reviews scan outputs daily, handles application-specific issues, collaborates with ICB/ISD on platform remediation, reports vulnerabilities to the STARS COR and business leadership weekly, and participates in biweekly vulnerability-management working group meetings. November 6 scan data lists 1,191 Nessus findings, three Invicti UAT scans with zero findings, and SonarQube reporting seven vulnerabilities and 871 Security Hotspots.
+
+**Initial Validation / Action Required:** The November 6 ISD note states this item tracks vulnerabilities, security hotspots and weaknesses detected by enterprise tools. There is no separate application-team Action Required question in this row.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS documents an established vulnerability-management process involving daily review of security scan results, application-team remediation, coordination with ICB and ISD on platform-related findings, weekly reporting to the STARS COR and business leadership, and participation in biweekly vulnerability-management meetings.
+
+The November 6, 2026 Nessus results identify 1,191 findings: 283 Critical, 717 High, 181 Medium, and 10 Low. The same annual review documents Invicti UAT scans for STARS ORA-UAT on November 1, STARS-UAT on October 29, and STARS OSAWEB-UAT on October 22, each reporting zero vulnerabilities at the time of the scan. SonarQube reported seven vulnerabilities and 871 Security Hotspots on November 6.
+
+The documented scan execution, review, reporting, and remediation coordination support an operational vulnerability-management program. Security Hotspots require review and are not automatically confirmed vulnerabilities. The reported Nessus totals do not, without remediation aging and exception records, establish that all findings remain unremediated or are overdue. The provided annual materials do not identify a specific confirmed violation of the applicable remediation timeline.
+
+**Assessment and rationale:** Credit the daily-review and weekly-reporting process and record the exact November 6 counts. Do not call 1,191 findings overdue, equate hotspots with verified vulnerabilities, or treat the presence of findings as proof that the vulnerability-management process is absent.
+
+---
+
+### 43. Attribute Visibility/Analytics
+
+**PDF reference:** Current STARS PDF, page 14  
+**Application team's implementation description:** No separate application-team implementation narrative for attribute-based analytics is shown in this row. The November 6 ISD note records STARS onboarding to FNA Splunk and asserts that Splunk receives the logs. Elsewhere the current checklist identifies some locally retained Apache and database events.
+
+**Initial Validation / Action Required:** November 6 ISD requests that the application team review the STARS Auditable Events Form completed in 2025 and report updates. The reviewer instructed that this form-only issue be tracked once under Auditable Events.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** ISD's November 6 annual review documents STARS onboarding to FNA Splunk for security event collection and monitoring. This establishes an enterprise security visibility capability for the documented STARS log sources.
+
+The application record does not separately describe a particular automated attribute-correlation or behavior-analytics mechanism under this control. The broader Audit and Accountability SOP also identifies certain events retained locally, so the phrase that Splunk receives all STARS logs is not independently supported by the provided evidence.
+
+The application team's review of the 2025 Auditable Events Form is accounted for once under control #3. That outstanding form review is not repeated as a separate Attribute Visibility/Analytics implementation gap. The reviewed evidence does not establish a specific failed analytics rule or missing required attribute source.
+
+**Assessment and rationale:** Replace 'all the logs' with a bounded Splunk visibility statement and cross-reference control #3 once. Do not infer an advanced attribute-analytics implementation from Splunk onboarding alone, but do not label one absent without a specific required capability and evidence.
+
+---
+
+### 44. Identity Risk Profile
+
+**PDF reference:** Current STARS PDF, pages 13–14  
+**Application team's implementation description:** The STARS Access Control SOP describes IAL2/AAL2 assurance expectations and user categories, including PIV-capable employees/badged contractors and nonbadged contractor investigators using eAuthentication usernames and passwords without USDA PIV cards. The November 6 ISD note cites OCIO ICAM/eAuthentication.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposes Fully Implemented based on OCIO ICAM/eAuthentication. No separate application-team Action Required request for this control is shown.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS Access Control SOP documents identity assurance and authentication requirements, including IAL2/AAL2 for the applicable user categories. The source distinguishes USDA employees and badged contractors who can use PIV authentication from nonbadged contractor investigators who use eAuthentication credentials without USDA PIV cards.
+
+ISD's November 6 annual validation identifies OCIO ICAM/eAuthentication as the inherited enterprise identity service for STARS. These records support the documented identity-assurance mechanisms and show that authentication requirements are addressed through enterprise identity services.
+
+The submitted evidence does not independently describe a STARS-specific automated identity-risk scoring capability, and identity-assurance levels alone should not be represented as proof of continuous or automated identity-risk profiling. No separately verified failure of an applicable OCIO identity-risk requirement was identified in the reviewed materials.
+
+**Assessment and rationale:** Retain the supported ICAM/eAuth and assurance-level evidence; do not conflate IAL2/AAL2 or PIV with dynamic identity risk scoring. The nonbadged investigator path is documented and should not be silently described as PIV-based.
+
+---
+
+### 45. Automated Access Revocation
+
+**PDF reference:** Current STARS PDF, page 14; related account lifecycle evidence on page 13  
+**Application team's implementation description:** The November 6 ISD note says the item will be marked Fully Implemented because STARS uses OCIO ICAM/eAuthentication. The STARS Access Control SOP elsewhere documents Enterprise Active Directory and HR-integrated account deactivation after a personnel termination.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposes Fully Implemented through inherited ICAM/eAuthentication services. No distinct additional application-team Action Required is shown in this row.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS relies on OCIO ICAM/eAuthentication and Enterprise Active Directory for applicable enterprise identity and account-management functions. The STARS Access Control SOP describes an HR-integrated account lifecycle process under which applicable Enterprise Active Directory accounts are automatically disabled following a personnel termination action.
+
+This documented workflow provides direct evidence of an automated account-revocation mechanism and supports the control's implementation for accounts governed by the inherited enterprise process. The November 6 ISD assessment also records use of the shared ICAM/eAuthentication services.
+
+The annual review does not independently inventory every STARS application-role, SQL administrative, or local service account revocation path. No specific account known to remain active after an applicable termination was identified in the provided materials.
+
+**Assessment and rationale:** Use the HR-to-Active Directory disablement evidence, not just the name ICAM. Support the inherited automated revocation mechanism without falsely claiming every STARS-local role or SQL account was individually tested.
+
+---
+
+### 46. Database Backup
+
+**PDF reference:** Current STARS PDF, page 14  
+**Application team's implementation description:** The application team's row states 'N/A, STARS uses SQL server via AVS.' The November 9 ISD note restates that the application team considered the item Not Applicable because STARS uses SQL Server through Azure VMware Solution.
+
+**Initial Validation / Action Required:** November 9 ISD records the application's Not Applicable explanation. No separate Action Required to provide SQL backup evidence appears in this row.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The application team designated this item Not Applicable because STARS uses SQL Server hosted on FNA Azure VMware Solution (AVS), rather than an Azure PaaS database service.
+
+For the checklist's PaaS-specific database backup requirement, the stated architecture supports a narrowly scoped Not Applicable determination. This conclusion does not imply that SQL Server databases or their virtual machines are exempt from backup, restore, and continuity controls.
+
+The reviewed row does not independently document SQL Server backup frequency, backup encryption, retention, or restore-test execution. Those requirements remain part of applicable system contingency planning rather than proof that a PaaS database backup service is deployed.
+
+**Assessment and rationale:** Preserve the application's N/A rationale only for the PaaS-specific control. Do not generalize it into 'STARS SQL Server does not need backups' or invent a backup implementation not described in the PDF.
+
+---
+
+### 47. Log Alerts for Policy Changes
+
+**PDF reference:** Current STARS PDF, page 14  
+**Application team's implementation description:** The November 6 ISD note says STARS is onboarded to Splunk and states Splunk receives the logs. The row separately repeats the 2025 Auditable Events Form review request; it does not identify a specific policy-change detection rule or verified alert delivery.
+
+**Initial Validation / Action Required:** November 6 ISD requests review of the 2025 Auditable Events Form and confirmation of any changes.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** ISD's annual review records STARS onboarding to FNA Splunk for centralized security monitoring, with documented event collection and audit review processes supporting enterprise alerting operations.
+
+The supplied implementation record does not independently identify a specific detection rule or alert action triggered by STARS security policy changes. The absence of that individual rule description in the annual response is not evidence that no such alert exists in the inherited Splunk or AVS monitoring environment.
+
+The 2025 Auditable Events Form review is documented under control #3 and is not counted again as a separate Log Alerts for Policy Changes deficiency. No specific policy-change alert that was required but demonstrably absent or failing was identified in the reviewed record.
+
+**Assessment and rationale:** Keep the supported Splunk integration and do not assert that a specific policy-change alert was tested. Per the reviewer, do not repeat the same Auditable Events Form gap in this row without an independent technical finding.
+
+---
+
+### 48. Alert Email Address
+
+**PDF reference:** Current STARS PDF, page 14  
+**Application team's implementation description:** No application-team implementation description identifying current alert email recipients is shown in this row. The November 9 ISD note instructs the application team to update the description with the application-team POCs who should receive security-issue alerts for STARS.
+
+**Initial Validation / Action Required:** November 9 ISD Action Required: Application Team to update the implementation description with the POCs who should receive STARS security alerts; response requested in Technical Party POC Updates, column K.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** ISD requested on November 9, 2026 that the STARS application team identify the current points of contact who should receive notifications for security issues affecting the application.
+
+The supplied annual review PDF does not include a corresponding application-team response or an updated alert-recipient list for this item. Accordingly, the annual-update record does not substantiate the current STARS security-alert distribution contacts.
+
+This is a documented administrative response and evidence limitation. The absence of an updated recipient list in the PDF does not, by itself, demonstrate that Splunk or other security-alert notifications are disabled or failing. The outstanding annual request is recorded without issuing a duplicate general application-team questionnaire.
+
+**Assessment and rationale:** The specific response to the November 9 request is not shown in the PDF. Record that as a final-validation evidence limitation rather than asserting alerts are not sent. Verify the live POC response column before making an unconditional statement that the team never replied.
+
+---
+
+### 49. Diagnostic Logs are not enabled
+
+**PDF reference:** Not separately present in the updated 14-page STARS PDF; historical row from the earlier 50-item reference  
+**Application team's implementation description:** The current PDF does not identify a distinct Diagnostic Logs are not enabled item, an application-team implementation description, or a corresponding current ISD validation note. This label appears only in the older checklist reconciliation.
+
+**Initial Validation / Action Required:** No Action Required statement for this historical item can be attributed to the updated PDF.
+
+#### Source reconciliation note, not paste-ready
+
+**Source reconciliation note, not a Final Validation Results entry:** The peer-reviewed 14-page STARS checklist does not separately contain a Diagnostic Logs are not enabled control. No current application-team response or ISD initial-validation result for this heading was supplied.
+
+No final implementation status or technical deficiency is assigned from this PDF. If this control exists in the authoritative current Excel worksheet, use that row's actual wording and scope to determine the correct final-validation entry. The historical title alone does not establish that diagnostic logging is disabled.
+
+**Assessment and rationale:** Do not paste the source-reconciliation note into a nonexistent final-validation cell or invent an App Service control for FNA AVS.
+
+---
+
+### 50. Other
+
+**PDF reference:** Not separately present in the updated 14-page STARS PDF; historical row from the earlier 50-item reference  
+**Application team's implementation description:** The current PDF does not separately show an Other item or additional implementation/validation text. This heading appears in the older 50-item reference only.
+
+**Initial Validation / Action Required:** No Action Required statement for this historical item is identifiable in the updated PDF.
+
+#### Source reconciliation note, not paste-ready
+
+**Source reconciliation note, not a Final Validation Results entry:** The peer-reviewed 14-page STARS checklist does not separately identify an Other control or provide an application-team response or current ISD validation for this heading.
+
+No additional technology, exception, or control status is inferred from the absence of this row. If the current editable workbook retains this heading, its actual contents should govern whether a final-validation comment is required.
+
+**Assessment and rationale:** Do not create a fictitious assessment or assert that no other requirements exist just because this historical row was not included in the updated PDF.
+
+---
+
 ## Summary for reviewer
 
 | # | Control | Final validation conclusion |
@@ -814,6 +1002,16 @@ The application team's review of the 2025 Auditable Events Form is tracked once 
 | 38 | Device Posture-Based Access | Reviewer-identified inherited device-posture capability; access enforcement not evidenced in SOP |
 | 39 | Software Asset Inventory Automation and Reconciliation | Tanium software discovery and FNA AVS asset ownership support inventory function |
 | 40 | Threat Hunting | Enterprise threat-hunting and Splunk documented; AEF request cross-referenced only |
+| 41 | SDLC Security Capabilities | Daily SonarQube, regular Tenable and monthly UAT Invicti support SDLC security testing |
+| 42 | Vulnerability Management | Vulnerability-management workflow documented; 1,191 Nessus findings, seven SonarQube vulnerabilities and 871 hotspots require distinct interpretation |
+| 43 | Attribute Visibility/Analytics | Splunk visibility documented; no separate advanced attribute analytics or missing rule established |
+| 44 | Identity Risk Profile | IAL2/AAL2 and inherited ICAM identity controls documented; automated identity-risk scoring not independently shown |
+| 45 | Automated Access Revocation | HR-integrated EAD disablement documents automated revocation for applicable enterprise accounts |
+| 46 | Database Backup | PaaS-specific Database Backup N/A for SQL Server on AVS; ordinary SQL backup obligations remain |
+| 47 | Log Alerts for Policy Changes | Splunk monitoring documented; specific policy-change alert rule not independently shown; AEF cross-reference once |
+| 48 | Alert Email Address | November 9 alert-recipient update request not answered within supplied PDF; no proven notification outage |
+| 49 | Diagnostic Logs are not enabled | Historical heading not present in updated PDF; no invented final validation |
+| 50 | Other | Historical heading not present in updated PDF; no invented final validation |
 
 ## Rules to apply before pasting into the final worksheet
 
