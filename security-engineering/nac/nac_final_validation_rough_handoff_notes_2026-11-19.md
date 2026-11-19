@@ -269,3 +269,129 @@ Application text says "Waiting for ISD to complete testing of threat hunting too
 
 ---
 
+### 41. SDLC Security Capabilities (p.7)
+
+This row basically repeats the good evidence from #30 but across the SDLC: **SonarQube source-code scanning every commit**, **Invicti Dev daily / Test weekly / Pre-Prod monthly**, CI/CD automation for deployment, security checks integrated. ISD 10/19 wrote the control would be marked Fully Implemented. Best final wording is the actual mechanics, not just the rating: NAC has recurring static and dynamic scanning in the stated environments and automated source analysis linked to commits. The one thing I don't want to overstate: did CI/CD actually BLOCK a release when a scan fails, or simply trigger the analysis? Don't claim blocking gates if the source doesn't say. The scheduled testing is clear, so this is probably a straightforward close on existing technical descriptions with findings tracked under #42.
+
+---
+
+### 42. Vulnerability Management (p.7)
+
+This is another substantive completed work item, not a blank questionnaire. ISD's dated October 19 results: **no applicable Nessus/compliance scans** for PaaS NAC; Invicti tested **NAC_QueryTool-TEST and NAC_Dashboard-TEST on 10/16/26, 2 Medium findings EACH**; SonarQube scan 6/18/26 reported **0 vulnerabilities and 0 Security Hotspots** in the reviewed code; Defender for Cloud reported **35 Prod security configuration weaknesses** (1 High, 4 Medium, 30 Low), **37 Pre-Prod** (1 High, 5 Medium, 31 Low). The source is specific enough to write a real Final Validation note. The system has actual AppSec and cloud posture scanning, with findings.
+
+Don't merge the four categories and call them '39 CVEs' or all overdue. Invicti findings might be app vulnerabilities; Defender's configuration weaknesses might be benchmark deviations; SonarQube zero is its specific dated scan, not proof no defect anywhere. The key is existing owner tracking and remedy/exception status. Final angle: NAC is covered by enterprise Invicti, SonarQube and Defender scanning, and dated results identified named issues for vulnerability management. Escalate an actual past-due weakness only after checking its due date and owner, not simply because a scanner found it.
+
+---
+
+### 43. Attribute Visibility/Analytics (p.7)
+
+The app response says Azure analytics enabled for logging and subscription activity; events go to Splunk and diagnostic/security logs are available. We can say there is central visibility and Azure-native analytics, not necessarily advanced behavioral analytics. The implementation notes also mention NAC EA Crosswalk, IAL/AAL/FAL, which belongs more to Identity Risk Profile and seems copied into some fields. Clean these misplaced paragraphs in final. A final note could say Azure diagnostic/subscription analytics and Splunk provide event visibility; the 2023 AEF question is tracked under #3. Don't conclude machine-learning behavior analytics deployed or missing unless this particular requirement calls for it and there is actual tool evidence.
+
+---
+
+### 44. Identity Risk Profile (p.7)
+
+NAC EA Crosswalk completed, **IAL, AAL and FAL determined/evaluated**, with a dated enterprise architecture crosswalk reference in the scan. October 16 ISD also reports Azure access only via P accounts, Entra SSO, and eAuth. That's useful identity-assurance evidence. But identity assurance level = strength of proofing/authentication, **not automatically a continuous identity risk score**. Final should identify the reviewed assurance-level determination and inherited ICAM/eAuth model. If control is asking for dynamic risk assessments, do not claim Advanced risk profiling just because the crosswalk exists. Equally don't say 'unknown' for everything: we have a documented enterprise identity assessment. Reuse the same source under #34/#37 as applicable.
+
+---
+
+### 45. Automated Access Revocation (p.7)
+
+Application says no deprecated accounts currently exist and NAC project team manages its members; off-project access removal is handled by OIT. ISD October 16 ties privileged Azure access to P accounts/Entra/eAuth SSO. This supports centrally managed account lifecycle, but the statement "deprecated accounts not present" doesn't prove automatic entitlement removal. Need not manufacture a failed termination test, but don't claim everything is automatically revoked either. Final line: project access is managed through centrally administered enterprise identities and OIT handles removal of departed members; no stale account was specifically identified in the current record. If reviewer wants automated mechanism, point to Entra provisioning/deprovisioning/HR lifecycle evidence rather than this app narrative. One specific test/ticket could close; no broad new team questionnaire.
+
+---
+
+### 46. Database Backup (p.7)
+
+This is a real item the initial ISD asked about: **2 Azure Cosmos DB accounts** in each of Prod and Pre-Prod. On October 19 ISD noted it was unclear how NAC backs them up and asked for implementation. Don't fill the Final Validation cell with "Cosmos backs up automatically so Fully Implemented" without verifying the actual Cosmos account backup POLICY. Azure Cosmos may use periodic or continuous backup depending on configured mode, and retention/restore objectives are distinct. The app had already supplied database accounts and platform choice, so the remaining issue is which mode/retention/restore applies.
+
+Final angle could state: 'The NAC assessed database services are Azure Cosmos DB and the annual review identifies the two accounts per environment. The implementation description did not document the configured database backup and restore policy.' That is a precise documentation limitation, **not evidence backups have never occurred**. If peer has reader in Cosmos Backup & Restore/Continuity, use that read-only configuration and write the actual mode. This belongs with resilience/RTO-RPO, not Key Vault or WAF.
+
+---
+
+### 47. Log Alerts for Policy Changes (pp.7-8)
+
+Another 2023 Auditable Events Form repeat. We already have central Azure/Splunk logging evidence, so this is not automatically a second logging gap. What the control *actually asks* is whether security-policy changes (Azure Policy, network rules, WAF, access settings, maybe RBAC) trigger appropriate event/alert behavior. Final should say the relevant Azure/ISD Splunk monitoring exists and give a specific policy-change detection or alert if available. If all source provides is generic 'Splunk onboarded', don't assert a tested change-alert rule. But per Mike, don't mark Partial JUST because the AEF response didn't arrive. Put paperwork under #3 and a verified missing alert under #47 only if one is actually absent. Check Azure Activity/audit category and Splunk alert definitions internally.
+
+---
+
+### 48. Alert Email Address (p.8; Mike feedback)
+
+October 19 ISD asked app team to list the POCs that should receive NAC security issue alerts, with response in Prod N and Pre-Prod O. Reviewer explicitly says first check with **Hunter and Celeste** for the actual **Splunk distribution lists/alert recipients**; then ask the app team to affirm that those people are still the correct operational contacts. This is not evidence NAC has no alerting. Really practical next action: look at a real Splunk alert action/recipients and match that to application support roster, then record the alias in the **authorized Excel** (not public GitHub). If annual app reply absent, note that under Final Validation, but don't declare security alerts disabled. Correct the grammar: 'distribution addresses used for NAC security notifications', not 'any emails that might be used'.
+
+---
+
+### 49. Diagnostic Logs are not enabled (pp.7-8, historical checklist title)
+
+The control title is literally NEGATIVE, but the app response elsewhere says **Azure analytics, subscription diagnostic/security logs and Splunk ingestion are enabled**. So I would not paste the title into Final Validation as an assertion that diagnostic logs are off. We need to interpret the actual requirement as diagnostic logging enabled and routed. Azure App Service, Function Apps, APIM, Cosmos, Storage and activity logs can have different diagnostic destinations/categories; not every source is automatically on just because Log Analytics exists. Final angle: NAC uses Azure diagnostic and security log monitoring with FNA Splunk forwarding for documented sources. If a specific diagnostic category or critical resource is disabled, name it. The 2023 AEF review is recorded #3; don't manufacture a standalone 'not enabled' failure. This should get a wording correction to positive capability in the actual Excel if allowed.
+
+---
+
+### 50. Other: API key rotation and ISA (p.8; Mike feedback)
+
+THIS IS THE MOST OBVIOUS DOCUMENT/POLICY CONFLICT WORTH HANDING OFF. App team explicitly AGREED in the supplied narrative to **proposed 2-year API key rotation** (partly operational cost and onboarding new state agencies). ISD's October 19 note says the relevant Interconnection Security Agreement (ISA), Part II, STILL says keys must rotate **annually**. The original action asked if the 2-year interval is in production and whether the signed ISA has been amended/approved, plus any plans for shorter intervals.
+
+I should not say the 2-year interval is "approved" just because the app agreed or ISD discussed. Per Mike's feedback, reach out to **Mike Chapman (RMF POC)** to establish which signed ISA terms currently govern; if unchanged, annual remains the documented agreement until amended through the proper process. This affects each state/interconnection agreement and key inventory. Suggested final: 'The NAC application team proposed and accepted a two-year API-key rotation interval for operational reasons; the ISD annual review identified a discrepancy with the existing ISA that specifies annual rotation. The proposed practice and governing agreement are not yet documented as aligned.' Only claim an actual failure if logs show a key exceeded the contractually required interval without an approved exception. Unlike generic unanswered forms, this discrepancy is real and should be explicitly in Final Validation.
+
+---
+
+## Notes to myself on how I'd actually edit the Final Validation cells (not another app questionnaire)
+
+### What should sound like a concluded observation
+- **CCB:** Named September 2026 NAC change request exists; use approved ticket if status shown.
+- **No-VM items:** NA with the specific Azure PaaS workload scope, not a vague "NAC has no OS" claim.
+- **P-account SSO:** Oct 16 Entra/eAuth/privileged-account observation applies to Azure subscription admins.
+- **AppSec:** SonarQube on every commit, Invicti periodic environments, dated app scans, November? no, **October 16/19** NAC scanner results. Do not reuse STARS scan counts.
+- **Cloud posture:** Defender plans/policy benchmarks are implemented and actively found 35/37 resource configuration weaknesses. That is a real control process even if there are findings.
+
+### What really needs careful wording because the first draft was misleading
+- **TLS:** The setting is minimum 1.2. The public handshake can be 1.3. "TLS certificate is 1.3" is wrong.
+- **WAF:** Front Door and Application Gateway WAF policies exist. APIM/WAF coverage is a routing and exception question, not zero protection.
+- **Public resources:** The old blanket "nothing publicly accessible" is wrong, but state agency ingress is intentional, and public-network access does not mean anonymous blob access.
+- **Extra infrastructure encryption versus provider-managed encryption:** Four Prod storage accounts without the *extra* layer aren't necessarily plaintext.
+- **Cosmos private endpoints:** Feature supported by Azure; existence of feature does not prove NAC enabled it.
+- **SAST versus DAST versus posture:** SonarQube code scan, Invicti web DAST, Defender security posture. Stop using "scans all vulnerabilities" generically.
+- **CMK:** Find actual policy and PII-bearing accounts before asserting that every resource is required to use customer-managed keys.
+- **ISA:** Discussing two years does not amend signed annual requirement.
+
+### In the Excel I would keep these facts in separate places
+- **Initial Validation** should preserve dates and what ISD actually asked the application team. Don't silently rewrite history.
+- **Technical Party POC Updates, N and O** are what we use to say whether the team answered the one annual review round. If no reply, document the precise unanswered request in Final Validation, NOT "Failed".
+- **Final Validation** should contain concise factual conclusion and actual implementation evidence. If there is a concrete gap, tie it to a violated requirement, an affected resource, and any ticket/waiver status. Otherwise use supported implementation and inherited controls.
+- **Additional Evidence** should hold authorized scan exports, approval tickets, current WAF route map and storage network settings. I don't want IP lists or privileged user lists in the GitHub scratchpad.
+
+### Five example short Final Validation angles, still to be matched against the actual evidence
+
+**WAF, both environments:** "ISD identified Azure Front Door and Application Gateway WAF policies and documented APIM/API boundary protections. NAC's public interfaces support authorized state-agency access. The APIM architecture was reviewed through prior ISD discussions of compensating controls." Do not write "every API is WAF enforced" unless route evidence is present.
+
+**Storage, Production:** "ISD's October storage review identified 26 accounts, including three with public-network access from all networks, with remaining accounts using selected network restrictions. The public endpoint setting is assessed separately from anonymous blob authorization; the related app/business justification is documented within the annual review evidence." The last clause should be removed if justification was never actually supplied.
+
+**Storage, Pre-Production:** "ISD identified 27 Storage Accounts, including three with all-networks access, one with public-network access disabled and others using selected network restrictions. This records the security configuration rather than implying unrestricted access to stored data." If inventory changed, update counts.
+
+**Vulnerability Management:** "NAC is included in Invicti, SonarQube and Defender for Cloud reviews. The October 2026 results included two Medium Invicti findings on each of two TEST targets and 35 Production / 37 Pre-Production Defender configuration weaknesses, while the cited June SonarQube scan reported zero vulnerabilities and zero hotspots. Those findings are considered under the vulnerability remediation process." This is a strong factual summary, not proof all items were within SLAs.
+
+**API-key / ISA:** "The NAC team proposed a two-year API-key rotation interval, while the current ISA language referenced by ISD specifies annual rotation. Any change to the governing schedule requires formally approved ISA alignment; the proposal alone does not supersede the signed interval." Keep distinct from whether a specific key has actually exceeded its required rotation.
+
+### Which exact screenshots/pages to open first when she's working in Excel
+1. **PDF p.8:** API key ISA annual vs proposed two years; no other note needs more policy clarification.
+2. **PDF p.4 and p.5:** Storage public network and Cosmos restrictions, counts; comparing to the "nothing public" claim.
+3. **PDF p.2 and p.3:** WAF/APIM and existing 2023 architecture note versus newer gateway/WAF policy resources.
+4. **PDF p.7:** the actual vulnerability figures and SAST/DAST scan schedules.
+5. **PDF p.1 and p.6:** TLS 1.2 minimum and P-account authentication. Remember the separate public TLS 1.3 observation is from our earlier reviewer research, not proven solely by this 8-page PDF.
+
+## Quick source / reference notes (to avoid making things up)
+
+- **Primary**: user-shared eight-page NAC scanned checklist in this conversation. PDF page references given beside controls are approximate groupings where text continues across page boundaries.
+- **Earlier ISD review**: [NAC 50-control comparison](https://github.com/Nathan-Luevano/test_scripts/blob/main/security-engineering/nac/nac_prod_preprod_checklist_review_2026-10-15.md), older photographs and proposed validation steps; don't automatically carry its statuses as current.
+- **Mike's NAC feedback**: [12 reviewer issues and corrected technical approach](https://github.com/Nathan-Luevano/test_scripts/blob/main/nac_security_checklist_reviewer_feedback_responses_2026-10-29.md).
+- **Azure App Service TLS**: https://learn.microsoft.com/en-us/azure/app-service/overview-tls
+- **Azure Storage public endpoints versus anonymous blob access**: https://learn.microsoft.com/en-us/troubleshoot/azure/azure-storage/blobs/networking/storage-network-security-faq
+- **Cosmos DB private endpoints**: https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-private-endpoints
+- **Azure Front Door protecting API Management**: https://learn.microsoft.com/en-us/azure/api-management/front-door-api-management
+
+### Handoff honesty / unfinished bits
+What I have genuinely *compiled* here: the dated resource counts, relevant October ISD statements, scanner results, known reviewer corrections, and the concrete architecture/ISA discrepancy. What I have **not** newly tested: a live Azure resource inventory, every WAF policy route, today's actual scan remediation state, every Splunk diagnostic source, or a signed new ISA. Those are implementation/evidence checks, not excuses to erase everything the team already documented.
+
+I would tell her: **start from the documented controls and only carve out an actual deficit when there's evidence of something required and missing.** Don't send 50 follow-up questions. Tidy the actual Final Validation cells and let the source/owner explain the exceptions.
+
+*(Personal rough notes. It is okay if some phrasing here is still half-finished; the Excel Final Validation needs clean, dated and evidence-backed language.)*
