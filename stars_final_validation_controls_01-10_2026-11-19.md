@@ -1,8 +1,8 @@
-# STARS Security Engineering Checklist: Final Validation, Controls 1-10
+# STARS Security Engineering Checklist: Final Validation, Controls 1-20
 
 **Prepared:** November 19, 2026  
 **System:** STARS, currently hosted on FNA Azure VMware Solution (AVS)  
-**Scope:** Paste-ready **Final Validation Results** for the first ten controls in checklist order.  
+**Scope:** Paste-ready **Final Validation Results** for the first twenty controls in checklist order.  
 **Basis:** The updated peer-reviewed 14-page STARS checklist and the November 10 reviewer feedback, together with the user's confirmation that **STARS TLS 1.2 was verified**.  
 **Review status:** Draft wording for ISD reviewer approval; no claim of access to live Azure, AVS, ICAM, Splunk, Tenable, or application-team response systems.
 
@@ -200,6 +200,196 @@ The reviewed evidence supports the existence of encryption controls but does not
 
 ---
 
+### 11. VM/Server Hardening
+
+**PDF reference:** Current STARS PDF, page 8  
+**Application team's implementation description:** The SSP describes centrally updated antivirus protection. STARS also identifies Tanium, OWASP CRS, and antivirus protections. The July 23, 2026 STIG/compliance scan includes findings affecting SQL Server 2022, Windows Server 2016/2019/2022, MongoDB 8.x, RHEL 8 and Apache HTTP Server 2.4.
+
+**Initial Validation / Action Required:** November 9 ISD request: Address applicable open findings and document the risk and justification for any findings where remediation might break application functionality.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation documentation describes centrally managed antivirus protections and security controls for hosted servers. ISD obtained STIG compliance scan results dated July 23, 2026, identifying High- and Medium-severity configuration findings affecting SQL Server 2022, Windows Server, RHEL, MongoDB, and Apache components.
+
+The results document that security baseline assessments were performed and identify actionable items for the STARS environment. ISD requested remediation of applicable open findings or documented risk justification for exceptions. The reviewed annual materials do not establish which July findings were subsequently remediated, remain open, or received approved exceptions.
+
+The presence of scan findings does not alone establish that hardening is absent, or that every finding is overdue. Any final deficiency should be tied to a specific applicable configuration requirement and current unmitigated finding rather than the aggregate historical counts.
+
+**Assessment and rationale:** Hardening and STIG assessment activity are documented. The July scan contains actual findings, but the PDF alone cannot establish current unresolved or overdue violations. Use the current Tenable/Tanium disposition, rather than treating old totals as live issues.
+
+---
+
+### 12. Cloud Platform Hardening
+
+**PDF reference:** Current STARS PDF, page 8  
+**Application team's implementation description:** The implementation description largely discusses inherited identity and legacy DISC/CEC hosting/backup controls. The ISD note indicates STARS is within the FNA AVS Azure subscription and references Microsoft Defender for Cloud, but ISD lacks subscription access.
+
+**Initial Validation / Action Required:** October 28 ISD request: Confirm whether CIS 1.3.0 and ASC Default have been implemented for STARS.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS currently operates within FNA Azure VMware Solution (AVS). Per the ISD reviewer's clarification, cloud-platform hardening is an inherited AHS/AVS infrastructure responsibility rather than a control independently administered by the STARS application team.
+
+The implementation record identifies enterprise platform protections and references Microsoft Defender for Cloud, while the original ISD observation notes that direct AVS subscription visibility was not available to the reviewers. The application documentation does not itself demonstrate the effective AVS hardening baseline or the applicability of the previously requested CIS 1.3.0/ASC Default configurations.
+
+This control is assessed as an inherited infrastructure function under AHS ownership. The reviewed materials do not identify a specific confirmed AVS baseline misconfiguration. Guest operating system and application hardening are evaluated separately under their respective controls.
+
+**Assessment and rationale:** Record inheritance and the limit of the available AHS evidence. Do not call the STARS application team noncompliant simply because ISD cannot see its AVS subscription, and do not assert the benchmark was independently verified.
+
+---
+
+### 13. Cloud Service Offerings
+
+**PDF reference:** Current STARS PDF, pages 8–9  
+**Application team's implementation description:** The description discusses CEC/enterprise authentication, STARS application roles, historical infrastructure arrangements and connections. It does not provide a definitive list of additional cloud-service offerings. Other checklist content identifies FNA AVS as the current hosting environment.
+
+**Initial Validation / Action Required:** October 28 ISD request: Identify any additional cloud service offerings used by STARS other than Azure.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The current STARS checklist identifies FNA Azure VMware Solution (AVS) as the hosting environment for the application. The submitted implementation narrative also describes enterprise identity, access controls, and supporting infrastructure relationships.
+
+The reviewed response does not identify any additional cloud-service offerings outside the documented Azure environment. The source PDF does not contain a separate answer to ISD's October 28 request for a complete list of other cloud offerings.
+
+No unapproved cloud service or unauthorized external offering was identified in the reviewed evidence. The absence of an additional inventory response is documented as a limitation of the annual update, not as evidence of unauthorized cloud-service use.
+
+**Assessment and rationale:** Document the known AVS environment and the unanswered or unsubstantiated inventory scope without assuming another service exists or claiming that every external service was independently inventoried.
+
+---
+
+### 14. Firewall/IDS/IPS
+
+**PDF reference:** Current STARS PDF, page 9  
+**Application team's implementation description:** The SSP and STARS ISCM Plan describe perimeter firewalls, IDS, a DMZ and Cisco ASA controls. These descriptions include historical DISC/FNS network boundaries. The same narrative states the STARS Development, Integration, Demo, UAT and Production environments are hosted on AVS.
+
+**Initial Validation / Action Required:** October 29 ISD request: Confirm current FNA AVS hosting and provide an updated implementation description reflecting that environment.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS SSP and security documentation describe perimeter firewall, DMZ, and intrusion detection protections, including historical Cisco ASA and agency network boundary controls. The implementation narrative also identifies FNA AVS as the current hosting environment for STARS application environments.
+
+Per the ISD reviewer's direction, firewall and IDS/IPS controls associated with the FNA AVS infrastructure are inherited from the AHS/AVS platform and network security owners. Historical DISC references in the application description do not establish the present AVS configuration and should be distinguished from the inherited current controls.
+
+The reviewed documentation supports the existence of enterprise network boundary protections and does not identify a specific missing firewall or IDS/IPS function. It does not independently demonstrate the effective current AVS network rule set or monitoring scope.
+
+**Assessment and rationale:** Attribute the infrastructure implementation to AHS/AVS. Do not invent an absent firewall because the SSP is older, but do not represent historical Cisco ASA descriptions as a verified current AVS topology.
+
+---
+
+### 15. Web Application Firewall
+
+**PDF reference:** Current STARS PDF, pages 9–10  
+**Application team's implementation description:** The SSP documents Cisco ASA and perimeter firewalls. The Audit and Accountability SOP separately references Apache HTTP Server ModSecurity audit logging. The reviewer identified Apache ModSecurity as the likely STARS WAF implementation.
+
+**Initial Validation / Action Required:** October 29 ISD request: Clarify whether a WAF is implemented for STARS and describe the WAF solution and its implementation.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS documentation identifies perimeter protections, including Cisco ASA firewalls, and separately references Apache ModSecurity audit logging on the web servers. ISD's current understanding, consistent with the November 10 reviewer feedback, is that Apache HTTP Server with ModSecurity provides the STARS web application firewall capability.
+
+The available records therefore identify an application-layer WAF mechanism in addition to the traditional network firewalls. The documentation does not establish the effective ModSecurity enforcement mode, active rules, or complete STARS, OSA and ORA application-route coverage. The reviewed PDF does not contain a separate response to ISD's October 29 WAF implementation inquiry.
+
+No specific unprotected application endpoint was demonstrated in the available evidence. The absence of a separate Azure-managed WAF resource or a detailed application-team confirmation is not, by itself, proof that a WAF is missing.
+
+**Assessment and rationale:** Use the Apache ModSecurity references as the relevant WAF evidence, not Cisco ASA alone. Do not claim Prevention/blocking or universal route coverage from audit logs only, and do not declare a confirmed WAF absence.
+
+---
+
+### 16. Least Privilege for IAM
+
+**PDF reference:** Current STARS PDF, page 9  
+**Application team's implementation description:** The application team describes roles composed of only the permissions necessary for assigned actions. View and update rights are separate, and sensitive PII such as SSNs requires additional role-based permissions.
+
+**Initial Validation / Action Required:** The November 5 ISD note proposed Fully Implemented, citing OCIO ICAM/eAuthentication; no separate Action Required was visible for this item.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation description documents a role-based access model designed around least privilege. Application activities are controlled by assigned roles, view and update permissions are separated, and access to sensitive PII requires additional permissions based on individual user responsibilities.
+
+The documented permission structure directly supports the least-privilege control objective. Enterprise OCIO ICAM/eAuthentication provides supporting identity services, while the STARS application role model governs the actions each authenticated user may perform.
+
+The application team's description and existing access-control documentation support a Fully Implemented determination for the documented STARS application role model. No specific excessive-permission assignment was identified in the reviewed materials.
+
+**Assessment and rationale:** Positive implementation evidence directly matches the requirement. Cite the differentiated view/update/PII roles instead of relying solely on the presence of ICAM. The assessment is based on documented design, not a live entitlement sample.
+
+---
+
+### 17. SSO for Cloud Access (P Accounts)
+
+**PDF reference:** Current STARS PDF, page 10  
+**Application team's implementation description:** The implementation-description text addresses Tenable vulnerability scanning and remediation rather than cloud sign-in. The November 6 ISD note states users must log in through eAuthentication to access the AVS Azure subscription and that STARS uses OCIO ICAM/eAuth services.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposed Fully Implemented based on eAuth access; no distinct new Action Required question is visible for this item.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The existing ISD validation identifies enterprise eAuthentication as the sign-in method for access to the FNA AVS Azure subscription and documents STARS use of OCIO ICAM/eAuthentication services.
+
+This describes centrally managed enterprise authentication for the cloud access in scope and supports the SSO implementation described by ISD. The accompanying application-team implementation paragraph addresses Tenable vulnerability scanning rather than authentication and does not add relevant SSO evidence.
+
+No separate P-account authentication bypass was identified in the reviewed record. The available evidence supports the documented enterprise sign-in mechanism, without independently demonstrating every privileged account or emergency-access exception.
+
+**Assessment and rationale:** Use the existing ISD eAuth statement, not the unrelated Tenable narrative. Support the SSO control on the documented enterprise mechanism without claiming full privileged-account inventory verification.
+
+---
+
+### 18. Platform Audit Logging
+
+**PDF reference:** Current STARS PDF, page 10  
+**Application team's implementation description:** The STARS narrative states that application audit logs associated with OSA/ORA deployment are connected to Splunk forwarder agents. The November 6 ISD note states STARS is onboarded to Splunk and repeats the 2025 Auditable Events Form review request.
+
+**Initial Validation / Action Required:** November 6 ISD Action Required: Review the 2025 Auditable Events Form and advise of updates.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation description documents log forwarding through existing Splunk agents, and the November 6 ISD note records STARS as onboarded to FNA Splunk for centralized event collection.
+
+Per the November 10 reviewer feedback, audit logging for the underlying FNA AVS platform is an inherited AHS/AVS infrastructure responsibility. Application audit forwarding and AVS platform auditing are related but separate functions; the available documentation does not provide a source-by-source inventory of vCenter, ESXi, NSX, vSAN, or other platform event feeds.
+
+The 2025 Auditable Events Form update is addressed once under control #3. No separate platform logging failure was identified in the reviewed materials solely because that form was not reconfirmed during the annual update.
+
+**Assessment and rationale:** Credit actual Splunk forwarding and the AHS inherited owner; avoid stating all VMware platform log sources are verified. Reference the form once, not an extra Partial finding here.
+
+---
+
+### 19. Host Audit Logging
+
+**PDF reference:** Current STARS PDF, page 10  
+**Application team's implementation description:** The AU SOP identifies host, antivirus, firewall and web event categories and retention periods, including 12 months active and 18 months cold for specified categories. It states some Apache SSL access requests are logged locally rather than forwarded to Splunk and references ModSecurity audit logs for triggered requests. ISD notes STARS is onboarded to Splunk.
+
+**Initial Validation / Action Required:** November 6 ISD Action Required: Have the application team review the 2025 Auditable Events Form and advise of updates.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS Audit and Accountability SOP identifies host and web-server audit categories, including antivirus/malware indicators, network device events, and application requests. The documentation specifies 12-month active and 18-month cold retention for applicable categories. ISD also documents STARS onboarding to FNA Splunk.
+
+The SOP distinguishes forwarded events from some locally retained Apache web-server logs, including SSL access activity and ModSecurity audit records generated by triggered requests. Therefore, the available evidence supports implemented host/application logging but does not establish that every recorded web-server event is centrally forwarded.
+
+The 2025 Auditable Events Form review is documented under control #3 and is not repeated here as a separate deficiency. The reviewed evidence does not independently establish that the locally retained events violate an applicable centralized-collection requirement.
+
+**Assessment and rationale:** Do not replace the source's local-log exceptions with a blanket 'Splunk receives all logs' statement. The existing event catalog and log collection support implementation; classify a true deficiency only if a required category is demonstrably missing.
+
+---
+
+### 20. Database Audit Logging
+
+**PDF reference:** Current STARS PDF, pages 10–11  
+**Application team's implementation description:** The November 6 ISD note states database logs are forwarded to FNA Splunk for INTEG, UAT and Production. The AU SOP also describes detailed SQL/Common DB queries, logins and application-database activity, some of which are retained locally rather than forwarded or reviewed by Splunk.
+
+**Initial Validation / Action Required:** November 6 ISD Action Required: Review the 2025 Auditable Events Form and advise of updates.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The November 6 ISD validation states that STARS database logs are forwarded to FNA Splunk across Integration (INTEG), User Acceptance Testing (UAT), and Production. This documents centralized collection of database log sources across the identified environments.
+
+The Audit and Accountability SOP also describes more detailed SQL/Common DB and application-database events that may remain in local databases or logs rather than being forwarded to Splunk. These source-specific limitations should not be obscured by an unqualified statement that every database event is centrally ingested.
+
+The 2025 Auditable Events Form review is addressed under control #3. The reviewed materials establish database log forwarding but do not, by themselves, demonstrate that any locally retained category fails an applicable database-auditing requirement.
+
+**Assessment and rationale:** Support the documented database-log collection across all three named environments, distinguish local-only detail, and avoid duplicating the Auditable Events Form gap.
+
+---
+
 ## Summary for reviewer
 
 | # | Control | Final validation conclusion |
@@ -214,6 +404,16 @@ The reviewed evidence supports the existence of encryption controls but does not
 | 8 | Encryption in Transit | TLS 1.2 verified; TLS 1.3 support not established |
 | 9 | Encryption at Rest | PII field-level encryption documented; VM-level limitation acknowledged |
 | 10 | PKI Management | Encryption documented; CMK ownership not substantiated |
+| 11 | VM/Server Hardening | STIG/hardening scans documented; current remediation status not established by the PDF |
+| 12 | Cloud Platform Hardening | Inherited AHS/AVS hardening; historical benchmark and direct subscription visibility limitations |
+| 13 | Cloud Service Offerings | FNA AVS hosting documented; no evidence of an unapproved additional cloud offering |
+| 14 | Firewall/IDS/IPS | Firewall/IDS documented historically; current implementation is an inherited AHS/AVS function |
+| 15 | Web Application Firewall | Apache ModSecurity is the identified WAF mechanism; enforcement/route scope not evidenced |
+| 16 | Least Privilege for IAM | Role-based view/update/PII restrictions support Fully Implemented |
+| 17 | SSO for Cloud Access (P Accounts) | OCIO ICAM/eAuth documented for AVS cloud access; P-account population not independently sampled |
+| 18 | Platform Audit Logging | Splunk forwarding documented; AHS owns platform logs; AEF request cross-referenced only |
+| 19 | Host Audit Logging | Host/web audit categories documented; some Apache logs retained locally rather than forwarded |
+| 20 | Database Audit Logging | INTEG/UAT/Production database logs forwarded; some detailed SQL/Common DB events remain local |
 
 ## Rules to apply before pasting into the final worksheet
 
