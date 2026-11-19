@@ -85,3 +85,97 @@ October 16 ISD already documented what key type is in use: platform-managed Stor
 
 ---
 
+### 11. VM/Server Hardening (p.2)
+
+Strong N/A, but define the boundary. Both NAC Prod and Pre-Prod responses say no customer-managed virtual machines/guest OS; just PaaS databases and Functions/web apps. ISD October 16 already chose Not Applicable for VM hardening. Final should say exactly that rather than "NAC has no operating systems" (Microsoft obviously runs the infrastructure). PaaS hardening is still valid under Cloud Platform Hardening. Don't accidentally apply this N/A to STARS, which DOES have VMware guest VMs. Same justification can be used consistently in #19 Host Audit Logging, #22 Endpoint AV, #27 OS Vulnerability Scanning, and #28 Container Scanning if no such workloads exist.
+
+---
+
+### 12. Cloud Platform Hardening (p.2, pp.5-7)
+
+The scan contains both older concern and newer positive evidence. Old narrative: Defender showed unhealthy configuration settings, so ISD said Partial until remediated or deviations documented. Newer October 16 entry: app team enabled CIS 1.3.0, ASC Default, FedRAMP moderate and NIST SP 800-53 Rev5 initiatives, with weaknesses tracked in Vulnerability Management. Defender Oct 19: **Production 35 weaknesses = 1 High + 4 Medium + 30 Low**, **Pre-Prod 37 = 1 High + 5 Medium + 31 Low**. These are configuration findings, not necessarily all CVEs. My final line would credit Defender/benchmark assignment and active findings management, while accurately acknowledging the findings. Don't write "everything compliant" or pretend all findings overdue. Need only bring forward a specific open-overdue recommendation or accepted risk if the internal tracking establishes one. Link control #42 instead of repeating every recommendation.
+
+---
+
+### 13. Cloud Service Offerings (p.2)
+
+The app's row isn't a clean service catalog, but the other entries identify actual Azure services: App Service, Functions, Storage, Cosmos DB, Front Door, Application Gateway, API Management, Event Hub, Key Vault and related tools. This is useful evidence of hosting model. My conclusion should list the in-scope Azure PaaS offerings and refer to the SSP/inventory, not start from "no response." If the checklist requirement refers to authorized cloud service offerings, use the agency authorization boundary, not simply the Microsoft product name. Probably quick close once resource types are reconciled to approved SSP. Don't conclude every enabled Azure feature is compliant just because Azure itself holds an authorization.
+
+---
+
+### 14. Firewall/IDS/IPS (pp.2-3, Mike feedback)
+
+Older 2023 application text describes WAF in place EXCEPT APIM, plus mitigations and a high-cost redesign discussion. More recent source shows Azure Front Door WAF and Application Gateway WAF policies, with API Management ACLs and network restrictions. Mike explicitly said APIM's lack of a direct WAF had been worked through with ISD given cost and other measures. His suggestion to consider Partial should be weighed against the actual prior validation/accepted exception, NOT applied automatically. What I'd correct: distinguish network firewall/IDS/IPS from web-layer WAF and APIM; record current gateway and ACL coverage and the APIM exception if approved. Final note should acknowledge documented layered boundary defenses. A policy resource alone does not prove every ingress route passes it; conversely one APIM carveout does not prove boundary security absent. Use one map of protected ingress and reference #15/#25.
+
+---
+
+### 15. Web Application Firewall (pp.2-3, Mike feedback)
+
+**Actual infrastructure is described**: October 16 ISD inventoried two Front Door instances with WAF policies and two Application Gateways with WAF policies. Prod and Pre-Prod have separate policy resource groups. Don't just repeat old phrase "WAF except APIM" as the whole current environment. Reviewer corrected our question asking whether NAC is internal: **NAC Prod and Pre-Prod web apps/APIs are externally accessible to state agencies**. Delete that question. Need represent WAF coverage of actual external URLs and APIM public API traffic; frontend WAF/route association and rule mode (Detection vs Prevention) are what matters. If APIM not covered by WAF, prior ISD review/compensating ACLs are the relevant context. Final direction: existing Azure Front Door and Application Gateway WAF policies implement web protections in NAC, and APIM protections are described separately. Avoid writing either "no WAF" or "every API is behind WAF" without route evidence.
+
+---
+
+### 16. Least Privilege for IAM (p.3)
+
+Source has actual role assignments for different Azure and NAC groups: app support, security readers, Azure Admins/monitors, networking, GitHub-related and other environment-specific RBAC roles. Mike rightly pushed back on asking the app team "what other roles exist?" We can see role assignments with authorized read-only Azure IAM access. The real question is whether assignment scope/permissions fit duties, especially Owner, Contributor, privileged service principals and managed identities. My final note would describe distinct Azure/Entra RBAC administrative/support/read roles as an implemented role separation model, then include a specific exception only if an excessive assignment is identified. Don't confuse app-level user permissions with subscription-level privileged IAM. No generic ask to list roles again.
+
+---
+
+### 17. SSO for Cloud Access (P Accounts) (p.3)
+
+Strong existing ISD October 16 observation: access to Azure subscription uses **P accounts**, Entra/Azure AD-integrated SSO and eAuthentication enabled for Azure access; the application narrative mentions enterprise PIV/SSO. This addresses the cloud platform admin sign-in control. Don't accidentally imply external state-agency NAC users sign into Azure Portal with P accounts. Final: enterprise SSO/eAuth applies to privileged Azure environment access. No separate implementation gap just because we haven't listed every P account individually. If exceptions/emergency accounts are relevant, cite them from the actual authorization record, not speculation.
+
+---
+
+### 18. Platform Audit Logging (pp.3-4)
+
+The app and ISD statements say NAC Prod and Pre-Prod are connected to Splunk, including Azure subscription/platform event streams. Some phrasing says all logs forwarded; that claim is too broad without sources but there's concrete Splunk integration already documented. I would write the Final Validation in terms of actual Azure Activity/diagnostic/platform sources received and centrally monitored. Do NOT repeat the 2023 AEF paperwork paragraph here. Keep it under #3. Pre-Prod implementation copied "Production" in some places; fix literal copy errors so the final cell is clearly about that environment. One recent Splunk source sample is more compelling than another application-team answer to whether Splunk exists.
+
+---
+
+### 19. Host Audit Logging (p.4)
+
+No customer-managed VMs/guest OS in NAC PaaS boundary; ISD October 16 already says N/A. Important to be precise: this is *host/OS agent logging* not Azure App Service platform diagnostic logs. Final = not applicable to NAC hosting boundary because no app-managed server OS. Separate logging responsibilities live at #18, #20, #21, #32 and #49. Don't say "logging not applicable" broadly.
+
+---
+
+### 20. Database Audit Logging (p.4)
+
+Existing application narrative says Production database and Function App logs are shown in Splunk dashboard, with subscription logs forwarded. Pre-Prod wording seems copied from Production, which needs a cleanup and any evidence specific to Pre-Prod rather than claiming Prod sample covers both. The 2023 AEF is asked for again, but that is only one parent annual document request. For Final Validation I would say ISD reported database-related logs being forwarded into Splunk and monitored, with the audit matrix handled under #3. Don't claim every Cosmos DB operation/query category is being logged from this generic sentence. If an individual mandatory database audit event is absent, that is a real finding and should be tied to an event class.
+
+---
+
+### 21. Application Audit Logging (p.4)
+
+This is not exactly the same as #20. Function/Web App request, error, auth/security and application events are the sources, as opposed to database audit categories or subscription activity. App team says Application and Function App logs are forwarded to Splunk; ISD reviewed dashboard records. Good control evidence. Don't write identical "all logs real-time" paragraphs in platform, database, app, SIEM and analytics. Final should be source-specific: NAC application/Function log streams feed central Splunk monitoring and AEF review is tracked separately. If Pre-Prod cell accidentally says Prod, fix grammar/target environment. Don't invent that *every* application event is ingested.
+
+---
+
+### 22. Endpoint Security/AV (p.4)
+
+October 16 ISD says there are no customer-managed NAC VM/endpoints requiring installed antivirus. Source also says Defender enabled for resource types, but that should mean Azure PaaS/Defender protections, not that Defender for Endpoint agents are installed on nonexistent guests. N/A for traditional host AV is sensible for NAC hosting scope. It does NOT mean developer workstations don't exist or are exempt from corporate endpoint protection. Final one-liner can cross-reference #11 no-VM premise and #29 Defender for Cloud managed service protections.
+
+---
+
+### 23. Storage Security (pp.4-5, Mike feedback)
+
+The October 16 ISD storage review is detailed, not just a missing answer. **Prod 26 storage accounts:** 3 upload-style accounts allow public network access from *all* networks, a fourth has selected VNets/IPs, 22 others have selected VNet exposure. **Pre-Prod 27:** 3 upload-style accounts all networks, one account's public access disabled, remainder selected VNets. Application team was asked whether broad access is actually required and business/architecture rationale.
+
+Important distinction for final: Azure Storage **public network access** is different from allowing *anonymous reads* to blobs. Need not assert PII is world-readable; look at publicNetworkAccess + network default rules + allowBlobPublicAccess + private endpoint + auth + secure transfer. An all-networks endpoint may still require strong authentication. Mike pointed to APIM/storage architecture and cost. I would put the actual count/restriction observations in final, identify which all-networks exposures might be unnecessary, and record any previously accepted compensating design. Real gap means a required restriction absent for a resource, not the word "public" in isolation. Names/IPs belong in the internal worksheet, not GitHub.
+
+---
+
+### 24. Database Security (pp.4-5, Mike feedback)
+
+Both environments have **two Cosmos DB accounts**. ISD saw TLS minimum 1.2, service-managed encryption at rest, and selected VNet/IP allowlists with public-network access enabled. Some special entries include a listed 0.0.0.0 value and portal/middleware IPs; do not post raw IP allowlists here. The 0.0.0.0 Cosmos option should be interpreted per Azure service behavior, NOT as automatic proof of unrestricted open access. Microsoft Cosmos **supports private endpoints**, as Mike asked us to research. The app's choice of a selected-public-endpoint model is a design/control decision, not impossibility of private link. Final: identify the implemented encryption and firewall/VNet controls and separate the question of required public routes and CMK for PII. Don't say a private endpoint has been deployed if evidence doesn't show one. Don't treat existence of provider-managed keys as absence of encryption.
+
+---
+
+### 25. Limiting Public Access (p.5, Mike feedback)
+
+Big source contradiction: app wrote "No part of NAC subscription is publicly accessible due to VNet and APIM," while ISD Oct. 20 enumerated resources with **public network access enabled**. Prod includes App Services/slots, Cosmos, Function, Key Vault, Logic App and multiple Storage Accounts; Pre-Prod includes additional service categories and 26 Storage Accounts with public access enabled (one disabled). Some App Config/Event Hub resources were explicitly disabled. Both lists need the precise current inventory for resource-level decisions.
+
+Mike clarified NAC **must** have external web/app/API entry points for state agencies. Public access by itself is not a deficiency. Our earlier ISD discussion documents APIM-storage private link improvements and a cost-based choice not to move APIM to premium/VNet, with other controls already considered adequate for that path. The final cell should replace "nothing publicly accessible" with actual inventory, expected web/API ingress and back-end restrictions. Any concrete unnecessary public backend is a targeted gap, not all public apps. Reuse #14/#15/#23/#24 instead of contradictory paragraphs.
+
+---
+
