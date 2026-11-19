@@ -1,8 +1,8 @@
-# STARS Security Engineering Checklist: Final Validation, Controls 1-30
+# STARS Security Engineering Checklist: Final Validation, Controls 1-40
 
 **Prepared:** November 19, 2026  
 **System:** STARS, currently hosted on FNA Azure VMware Solution (AVS)  
-**Scope:** Paste-ready **Final Validation Results** for the first thirty controls in checklist order.  
+**Scope:** Paste-ready **Final Validation Results** for the first forty controls in checklist order.  
 **Basis:** The updated peer-reviewed 14-page STARS checklist and the November 10 reviewer feedback, together with the user's confirmation that **STARS TLS 1.2 was verified**.  
 **Review status:** Draft wording for ISD reviewer approval; no claim of access to live Azure, AVS, ICAM, Splunk, Tenable, or application-team response systems.
 
@@ -580,6 +580,196 @@ The application-team implementation excerpt discusses backup and contingency arr
 
 ---
 
+### 31. Code Repository
+
+**PDF reference:** Current STARS PDF, page 12  
+**Application team's implementation description:** The application team states that USDA GitHub is used for all source-code repositories and tracks application and database code for STARS, OSA, and ORA.
+
+**Initial Validation / Action Required:** November 6 ISD stated this item would be marked Fully Implemented because the application team confirmed use of FNA GitHub. No separate outstanding Action Required question is shown for this item.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS application team confirmed that USDA/FNA GitHub is used for source-code management, including application and database code for STARS, OSA, and ORA.
+
+The implementation description identifies the code repository service and the application components managed within it, directly addressing the code repository requirement. ISD's November 6 validation also records this application-team confirmation.
+
+The documented use of the approved enterprise repository supports the Fully Implemented determination for the stated repository requirement. No unauthorized code repository or repository-specific control deficiency was identified in the reviewed annual update.
+
+**Assessment and rationale:** The application team directly answered which repository is used. Credit USDA/FNA GitHub, remove the older future-tense wording, and do not invent absent repository protections not requested by this checklist item.
+
+---
+
+### 32. Security Information Event Monitoring
+
+**PDF reference:** Current STARS PDF, page 12  
+**Application team's implementation description:** The application-team implementation text cites STARS digital identity assurance (IAL2) and inherited ICAM services, which do not directly describe the SIEM. ISD's November 6 note states that STARS is onboarded to FNA Splunk and Splunk is receiving logs. The updated PDF elsewhere identifies some event types that remain local instead of being forwarded.
+
+**Initial Validation / Action Required:** November 6 ISD requested application-team review of the STARS Auditable Events Form completed in 2025. This request is repeated across multiple audit and monitoring rows.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** ISD documented STARS onboarding to FNA Splunk for centralized security information and event monitoring. The Audit and Accountability SOP describes security event reporting, audit review, and escalation procedures.
+
+These sources support an implemented enterprise SIEM capability for the documented STARS log sources. The broader checklist also identifies certain application and database events that are retained locally rather than forwarded to Splunk; therefore, the available evidence does not support an unrestricted statement that every STARS event is centrally collected.
+
+The application team's requested review of the 2025 Auditable Events Form is recorded once under control #3. No separate SIEM implementation deficiency was established solely from the absence of that additional form confirmation.
+
+**Assessment and rationale:** Use the November 6 Splunk onboarding finding rather than the unrelated identity narrative. Remove the blanket 'receiving all the logs' statement and avoid duplicating the Auditable Events Form issue.
+
+---
+
+### 33. DevSecOps Tools
+
+**PDF reference:** Current STARS PDF, page 12; relevant security-tool descriptions on page 13  
+**Application team's implementation description:** The application team states that STARS uses Jenkins-based CI/CD pipelines for code deployment across Integration, UAT, and Production, with development, security, and operations teams involved. Other checklist items identify SonarQube, Invicti, and Tenable for security assessment activities.
+
+**Initial Validation / Action Required:** November 6 ISD asked whether STARS uses DevSecOps tools in addition to Jenkins. No separate answer to that question appears in this row of the supplied PDF.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation description identifies Jenkins as the CI/CD platform used for application code deployments across Integration, UAT, and Production. The application team also documents coordination among development, security, and operations personnel.
+
+The annual checklist separately identifies SonarQube for static code analysis, Invicti for web application scanning, and Tenable for vulnerability scanning. Taken together, these documented capabilities support the use of DevSecOps-related tools throughout the STARS development and operational lifecycle.
+
+ISD's November 6 request for identification of additional DevSecOps tools is not separately answered within this row. The existing tool descriptions establish the named capabilities; they do not independently prove that every security scan is automatically enforced as a Jenkins pipeline gate. No specific missing DevSecOps tool or failed release-control requirement was demonstrated in the reviewed evidence.
+
+**Assessment and rationale:** Answer the existing question using Jenkins, SonarQube, Invicti, and Tenable already named elsewhere. Do not imply Tenable is a SAST scanner or that all of the tools are integrated into Jenkins unless that is documented.
+
+---
+
+### 34. Multi-Factor Authentication
+
+**PDF reference:** Current STARS PDF, page 12; related identity population details on page 13  
+**Application team's implementation description:** The implementation description states that MFA is inherited from Enterprise Active Directory, FNS I-GSS, and ICAM Shared Services. The November 6 ISD note proposes Fully Implemented based on OCIO ICAM/eAuthentication. The Access Control SOP elsewhere describes a separate username/password sign-in path for nonbadged contractor investigators.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposed marking the control Fully Implemented. No separate Action Required question for this row is visible in the updated PDF.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation description identifies Multi-Factor Authentication as an inherited enterprise control provided through Enterprise Active Directory, FNS I-GSS, and ICAM Shared Services. ISD's November 6 assessment also records STARS use of OCIO ICAM/eAuthentication.
+
+The documented shared authentication services support the existence of enterprise MFA protections for applicable STARS users. The Access Control SOP separately describes a nonbadged contractor investigator population using eAuthentication credentials without USDA PIV cards and characterizes that path as username/password single-factor access.
+
+The available record supports inherited MFA capabilities but does not, by itself, establish MFA enforcement for every user population or prove that the documented contractor path violates an approved exception or applicable assurance requirement. No specific confirmed MFA bypass outside the documented authentication arrangements was identified in the reviewed materials.
+
+**Assessment and rationale:** Recognize OCIO ICAM/eAuth inheritance, but do not describe all STARS users as phishing-resistant MFA users solely from the shared-service name. Keep the SOP's documented non-PIV path distinct from a proven policy violation.
+
+---
+
+### 35. Password Policy
+
+**PDF reference:** Current STARS PDF, pages 12–13  
+**Application team's implementation description:** The STARS Access Control SOP documents IAL2/AAL2 identity assurance and authentication requirements. The implementation material also describes password controls inherited through FNS I-GSS and Enterprise Active Directory, including Group Policy-based minimum length and complexity provisions. A nonbadged contractor eAuthentication username/password path is separately described.
+
+**Initial Validation / Action Required:** November 6 ISD wrote that this item would be marked Fully Implemented because STARS uses OCIO ICAM/eAuthentication services. The reviewer directed that 'will be marked' wording be rewritten as a completed, evidence-specific observation.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS uses OCIO ICAM/eAuthentication and inherits applicable enterprise password-management controls. The STARS Access Control SOP documents identity-assurance requirements, while the related FNS I-GSS implementation description identifies Enterprise Active Directory Group Policy enforcement of password requirements, including a 12-character minimum and complexity rules for covered accounts.
+
+These documented enterprise password controls support the Password Policy requirement for accounts governed by the inherited services. The separate nonbadged contractor eAuthentication path is addressed under the applicable user-authentication requirements; use of a password on that path does not, by itself, demonstrate a deficient password policy.
+
+The existing SSP/SOP statements and ISD identity-service findings support the documented password-policy implementation. No specific password-policy exception or noncompliant local credential configuration was identified in the reviewed materials.
+
+**Assessment and rationale:** Replace 'will be marked fully implemented' with the completed factual account of the documented enterprise policy. Do not confuse Password Policy with the separate question of MFA enforcement.
+
+---
+
+### 36. PII Storage and Protection
+
+**PDF reference:** Current STARS PDF, page 13; PII encryption descriptions also appear on earlier pages  
+**Application team's implementation description:** The text within this row discusses FNS I-GSS password Group Policy requirements rather than describing PII storage safeguards. Other STARS SSP/PIA passages identify sensitive information and application-level encryption, including SSNs and dates of birth.
+
+**Initial Validation / Action Required:** November 6 ISD asked whether all PII is encrypted using USDA/FNA-managed Customer-Managed Keys instead of Microsoft-managed Platform-Managed Keys. The PDF does not show a separate response to that request in this row.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS SSP and Privacy Impact Assessment document the handling and protection of sensitive personal information. Elsewhere in the implementation record, the application team identifies field-level encryption of sensitive data, including Social Security numbers and dates of birth, along with application access restrictions.
+
+The implementation text entered for PII Storage and Protection primarily describes enterprise password Group Policy and does not independently substantiate the requested encryption-key ownership for all PII storage. ISD's November 6 request for confirmation of USDA/FNA-managed Customer-Managed Keys is not answered within the provided row.
+
+The existing material supports implemented PII safeguards, while the specific use and scope of Customer-Managed Keys are not demonstrated by this annual response. Lack of CMK confirmation is an evidence limitation and does not, by itself, establish that PII encryption is absent.
+
+**Assessment and rationale:** Use the actual PII encryption and access documentation for this control, not the misaligned password-policy text. Do not infer the presence or absence of CMKs from Microsoft-managed AVS encryption; document only the supported key-ownership conclusion.
+
+---
+
+### 37. Federated Identity (if applicable)
+
+**PDF reference:** Current STARS PDF, page 13  
+**Application team's implementation description:** The SSP identifies external or non-organizational users and describes ICAM Shared Services for external identity. It also identifies some IA-5(9)/IA-8(5) implementation statements as Not Applicable. The source discussion says the STARS Access Control SOP does not specifically demonstrate that federated identity is leveraged for STARS 2.0.
+
+**Initial Validation / Action Required:** November 6 ISD proposed Fully Implemented based on STARS use of OCIO ICAM/eAuthentication, without a distinct documented federation-specific application response.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS SSP describes external and non-organizational user populations and identifies ICAM Shared Services as the enterprise mechanism supporting applicable external identity and authentication functions. ISD's November 6 validation also records STARS use of OCIO ICAM/eAuthentication.
+
+The underlying implementation narrative states that certain federation-related controls were designated Not Applicable and notes that the STARS Access Control SOP does not separately describe a federated identity arrangement for STARS 2.0. Therefore, the record documents shared enterprise identity services but does not independently establish a specific federated trust or relying-party configuration for every external STARS access path.
+
+No evidence of an unauthorized external identity provider or failed federation implementation was identified in the reviewed materials. The use of ICAM/eAuthentication supports the enterprise identity capability, but should not be treated as stand-alone proof that every federation-specific requirement was implemented.
+
+**Assessment and rationale:** This row has an internal applicability conflict. Preserve both the inherited ICAM description and the original Not Applicable analysis rather than automatically treating 'uses ICAM' as proof of a specific federation mechanism.
+
+---
+
+### 38. Device Posture-Based Access
+
+**PDF reference:** Current STARS PDF, page 13  
+**Application team's implementation description:** The STARS Access Control SOP describes eAuthentication and Enterprise Active Directory for automated account management and HR-triggered account disablement. It does not itself describe using device compliance or posture signals to grant or block access.
+
+**Initial Validation / Action Required:** November 6 ISD asked the application team whether Device Posture-Based Access is Not Applicable. The November 10 reviewer said this had previously been treated as inherited through eAuthentication and Splunk and suggested checking with UV and Jonathan.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS Access Control SOP documents use of eAuthentication and Enterprise Active Directory for identity and account lifecycle management, including automated account disablement following personnel termination.
+
+The November 10 ISD reviewer identified Device Posture-Based Access as a previously inherited enterprise capability involving eAuthentication and Splunk. The reviewed implementation narrative, however, addresses account management rather than an explicit device-compliance access decision. Splunk event visibility alone is not evidence that access is restricted based on device posture.
+
+The supplied record does not demonstrate a specific unauthorized device being granted access or the absence of the inherited enterprise capability. No independent device-posture enforcement failure is established solely from the lack of a separate application-team confirmation.
+
+**Assessment and rationale:** Record the reviewer-identified inheritance while distinguishing HR account deactivation and SIEM monitoring from actual device posture enforcement. Do not call this an independently verified device-risk gate or an actual missing control.
+
+---
+
+### 39. Software Asset Inventory Automation and Reconciliation
+
+**PDF reference:** Current STARS PDF, page 13  
+**Application team's implementation description:** The submitted implementation text refers mainly to RA-10 Threat Hunting and a USDA common control. The November 6 ISD validation notes that Tanium can detect software on STARS servers and that application assets are managed by the infrastructure team under AVS.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposed Fully Implemented based on Tanium software discovery and infrastructure asset ownership. No distinct unanswered application-team request is shown for this item.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The November 6 ISD validation identifies Tanium as the enterprise tooling used to discover software installed on STARS servers. It also records that STARS assets within FNA AVS are managed by the infrastructure team.
+
+These statements support implemented enterprise software asset discovery and centralized infrastructure ownership. The application-team implementation paragraph instead discusses RA-10 Threat Hunting and is not itself direct evidence of software inventory reconciliation.
+
+Tanium's documented discovery capability supports this inventory control. The reviewed materials do not include a full reconciliation report matching every installed software package to an approved baseline, but they also do not identify any specific untracked or unauthorized software asset.
+
+**Assessment and rationale:** Use the ISD Tanium/AVS inventory findings rather than the copied threat-hunting paragraph. Avoid saying a complete reconciliation was independently tested when only the tool capability and management owner are documented.
+
+---
+
+### 40. Threat Hunting
+
+**PDF reference:** Current STARS PDF, page 13  
+**Application team's implementation description:** The SSP describes USDA-level threat hunting and the Cyber Incident Response and Recovery Branch with the Threat Hunting and Intelligence Branch as a common security capability. The implementation review notes uncertainty about direct STARS threat-hunting scope. ISD's November 6 note says STARS is onboarded to Splunk and repeats the 2025 Auditable Events Form request.
+
+**Initial Validation / Action Required:** November 6 ISD requested application-team review of the 2025 Auditable Events Form. The November 10 reviewer directed ISD not to duplicate the form-only issue across Threat Hunting, SIEM and logging unless an independent missing implementation is established.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS SSP identifies USDA enterprise threat-hunting functions through the applicable agency-level cyber incident response and threat intelligence capabilities. ISD's November 6 review also documents STARS onboarding to FNA Splunk for security event collection and analysis.
+
+These sources support the availability of inherited enterprise threat-hunting and monitoring capabilities for the STARS environment. Splunk onboarding alone does not establish that every STARS event source is incorporated into a completed hunt or that a particular hunting analytic has been executed against STARS data.
+
+The application team's review of the 2025 Auditable Events Form is tracked once under control #3. The supplied annual materials do not identify a discrete STARS threat-hunting control failure, so the same unanswered form-review request is not repeated as an additional Threat Hunting implementation gap.
+
+**Assessment and rationale:** Cite enterprise hunting inheritance and existing Splunk integration, not an unverified STARS-specific hunt. Cross-reference Auditable Events once and do not downgrade solely for the paperwork request.
+
+---
+
 ## Summary for reviewer
 
 | # | Control | Final validation conclusion |
@@ -614,6 +804,16 @@ The application-team implementation excerpt discusses backup and contingency arr
 | 28 | Container Scanning | Core STARS reports no containers, but OSA/ORA deployment uses containers; scope matters |
 | 29 | Cloud Platform Security Scanning | AHS/AVS inherited platform scanning; reported Defender for Cloud not independently verified |
 | 30 | Static Application Security Testing | SonarQube scan performed; seven vulnerabilities and 871 hotspots reported |
+| 31 | Code Repository | USDA/FNA GitHub confirmed for STARS, OSA and ORA source and database code |
+| 32 | Security Information Event Monitoring | FNA Splunk monitoring documented; local-only event categories and AEF issue kept distinct |
+| 33 | DevSecOps Tools | Jenkins CI/CD and SonarQube, Invicti, Tenable security tools documented; pipeline gates not independently established |
+| 34 | Multi-Factor Authentication | Inherited ICAM/eAuth MFA identified; nonbadged contractor authentication path not fully resolved by source |
+| 35 | Password Policy | Enterprise password controls documented; future-tense determination corrected |
+| 36 | PII Storage and Protection | PII encryption/access safeguards documented; CMK ownership not established |
+| 37 | Federated Identity (if applicable) | Enterprise ICAM identity capability documented; federation-specific applicability unclear |
+| 38 | Device Posture-Based Access | Reviewer-identified inherited device-posture capability; access enforcement not evidenced in SOP |
+| 39 | Software Asset Inventory Automation and Reconciliation | Tanium software discovery and FNA AVS asset ownership support inventory function |
+| 40 | Threat Hunting | Enterprise threat-hunting and Splunk documented; AEF request cross-referenced only |
 
 ## Rules to apply before pasting into the final worksheet
 
