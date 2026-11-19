@@ -1,8 +1,8 @@
-# STARS Security Engineering Checklist: Final Validation, Controls 1-20
+# STARS Security Engineering Checklist: Final Validation, Controls 1-30
 
 **Prepared:** November 19, 2026  
 **System:** STARS, currently hosted on FNA Azure VMware Solution (AVS)  
-**Scope:** Paste-ready **Final Validation Results** for the first twenty controls in checklist order.  
+**Scope:** Paste-ready **Final Validation Results** for the first thirty controls in checklist order.  
 **Basis:** The updated peer-reviewed 14-page STARS checklist and the November 10 reviewer feedback, together with the user's confirmation that **STARS TLS 1.2 was verified**.  
 **Review status:** Draft wording for ISD reviewer approval; no claim of access to live Azure, AVS, ICAM, Splunk, Tenable, or application-team response systems.
 
@@ -390,6 +390,196 @@ The 2025 Auditable Events Form review is addressed under control #3. The reviewe
 
 ---
 
+### 21. Application Audit Logging
+
+**PDF reference:** Not separately listed as a control in the current 14-page PDF; related application-event descriptions appear on pages 10–11  
+**Application team's implementation description:** Although the updated export does not display a distinct Application Audit Logging item, the Audit and Accountability SOP is quoted elsewhere. It documents embedded Tomcat application logs with configurable INFO, WARN, ERROR, TRACE and DEBUG levels, audit reporting, and some activity stored in application tables rather than sent to Splunk.
+
+**Initial Validation / Action Required:** No separately identifiable November ISD Action Required statement for a standalone Application Audit Logging row is visible in this updated PDF. The 2025 Auditable Events Form request is recorded under the dedicated Auditable Events control.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS Audit and Accountability SOP describes application-level audit logging through the embedded Tomcat server, including configurable logging levels and audit reports. The documented process also distinguishes records forwarded to FNA Splunk from certain events retained in STARS application tables.
+
+This evidence supports the existence of application audit logging. The updated annual checklist PDF does not separately display an Application Audit Logging control or an individual response for that heading; therefore, no independent final implementation determination is attributed to a nonexistent or unlocated current row.
+
+The review of the 2025 Auditable Events Form is recorded once under control #3. No separate application-logging implementation failure was established merely from that outstanding form review.
+
+**Assessment and rationale:** This is a historical control reference, not a confirmed current Excel row. If the live workbook contains it, use this existing AU SOP evidence and align with its actual requirement; otherwise do not invent a new checklist cell or final status.
+
+---
+
+### 22. Endpoint Security/AV
+
+**PDF reference:** Current STARS PDF, page 10  
+**Application team's implementation description:** The implementation description states that STARS RHEL and Windows servers have Tanium and Microsoft Defender Advanced Threat Protection (MDATP) installed for antivirus and security protection. The November 6 ISD note states that STARS assets are onboarded to CPOC Tanium and the team reported Microsoft Defender for Endpoint (MDE) installed.
+
+**Initial Validation / Action Required:** The initial ISD statement proposed Fully Implemented based on the reported endpoint products. The November 10 reviewer asked SecEng, including UV, to reconcile all STARS Windows VMs with MDE onboarding and note missing hosts in Additional Evidence.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation description documents centrally managed endpoint protection on Windows and RHEL servers, including Tanium and Microsoft Defender security capabilities. The November 6 ISD record also confirms that STARS assets are onboarded to CPOC Tanium and records the application team's statement that Microsoft Defender for Endpoint is installed.
+
+These records support implementation of endpoint security capabilities for STARS servers. The submitted annual documentation does not contain a host-by-host reconciliation establishing that every in-scope Windows virtual machine has a healthy, onboarded MDE sensor. No specific unprotected STARS Windows VM was identified in the provided materials.
+
+The November 10 reviewer directed SecEng to validate MDE coverage against the current Windows VM inventory and place any actual missing assets in Additional Evidence. The lack of that inventory comparison in the PDF is not, by itself, evidence that a required VM is unprotected.
+
+**Assessment and rationale:** Existing endpoint tooling supports the control; do not assert full Windows VM enrollment or a missing device without the MDE-to-vCenter reconciliation. SecEng/UV is the internal evidence owner, not another broad application-team question.
+
+---
+
+### 23. Storage Security
+
+**PDF reference:** Current STARS PDF, pages 10–11  
+**Application team's implementation description:** The app team's description primarily addresses the AU SOP and monitoring of host/platform events, rather than identifying separate storage-account configurations. The November 6 ISD note says the reviewers have no STARS resource access in the AVS Azure subscription.
+
+**Initial Validation / Action Required:** November 6 ISD requested an updated implementation description and asked whether all storage accounts are publicly accessible and, if so, why. The reviewer later advised STARS is likely not using Azure-native Storage Accounts because it runs on AVS VMs.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS operates on FNA Azure VMware Solution (AVS) virtual machines. The implementation documentation provided for this item does not identify an Azure-native Storage Account used by the application; instead, it describes auditing and shared infrastructure services.
+
+The November 10 reviewer noted that STARS is not understood to use separate Azure-native Storage Accounts. Therefore, requirements specific to such accounts may be Not Applicable if those services are not within the STARS assessed boundary. However, the checklist's broader storage protection requirement still encompasses applicable AVS datastore, virtual machine, SQL Server, and backup safeguards.
+
+The reviewed materials do not identify an insecure public Storage Account or another specific unprotected storage resource. They also do not independently establish every AVS/SQL storage security configuration. A service-specific Not Applicable finding should not be interpreted as a blanket exemption from storage protections.
+
+**Assessment and rationale:** Do not mark a broad storage-protection control N/A merely because Azure Storage Accounts are not documented. Apply N/A only to inapplicable native storage requirements and recognize AHS/AVS and DBA responsibility for actual storage.
+
+---
+
+### 24. Database Security
+
+**PDF reference:** Current STARS PDF, page 11; related SQL Server 2022 hardening evidence on page 8  
+**Application team's implementation description:** The AU SOP references database activity such as access, searches, reports and query logging, with some Common DB or local SQL activity not centrally forwarded to Splunk. The source also identifies access controls on database administrators and the existence of SQL Server 2022 STIG findings.
+
+**Initial Validation / Action Required:** November 6 ISD requested an updated database security description and clarification of data-at-rest encryption and USDA-managed Customer-Managed Keys for PII. The reviewer directed ISD to use Tanium and Tenable SQL Server results for database host security findings.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS documentation identifies SQL Server database resources and describes protections for database access and activity, including privileged database administration controls, application-access restrictions, and database audit records. The Audit and Accountability SOP specifies that certain detailed database events are retained locally rather than forwarded to FNA Splunk.
+
+The July 23, 2026 VM/Server Hardening results include SQL Server 2022 configuration findings. This demonstrates that SQL Server resources were included in security baseline testing, but the historical results do not independently establish which findings remain open, have been remediated, or are covered by accepted exceptions.
+
+The available record supports the existence of database security controls and identifies specific issues for technical disposition. It does not substantiate complete SQL encryption/key-management coverage or an absence of all SQL vulnerabilities. No separate database-security implementation failure is inferred solely from the application's lack of an additional annual response.
+
+**Assessment and rationale:** Use the actual SQL Server 2022 Tenable/Tanium findings and the AU SOP, rather than a generic request to prove databases exist. Treat locally stored SQL events and CMK ownership as distinct control questions, not automatic missing database controls.
+
+---
+
+### 25. Limiting Public Access
+
+**PDF reference:** Current STARS PDF, page 11  
+**Application team's implementation description:** The application implementation text describes audit logging, including Tomcat application logs and Splunk review, but does not provide a public exposure/resource inventory. Elsewhere the SSP describes externally accessible STARS OSA/ORA components.
+
+**Initial Validation / Action Required:** November 6 ISD asked which resources have public access enabled and for the technical/business justification. The November 10 reviewer directed ISD to compare Tenable public exposure results with approved public STARS Production entry points.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS architecture includes externally accessible application components supporting authorized business functions, including OSA and ORA. The implementation narrative for this control discusses application audit logging rather than identifying the currently exposed resources and network access restrictions.
+
+Authorized public application endpoints do not, by themselves, constitute a Limiting Public Access deficiency. The reviewed PDF does not identify a specific backend database, management interface, or other STARS asset that is unintentionally accessible from the internet.
+
+Accordingly, no confirmed unauthorized public-exposure finding is established by the available annual review documentation. The source does not independently demonstrate that every publicly reachable endpoint in the Tenable inventory is approved and appropriately restricted.
+
+**Assessment and rationale:** Do not fail the control because public web applications exist. Record confirmed exposure findings only when a Tenable asset and the approved architecture show an unintended or insufficiently restricted endpoint.
+
+---
+
+### 26. Web Application Scanning
+
+**PDF reference:** Current STARS PDF, page 11; November 6 scan summary on page 13  
+**Application team's implementation description:** The November 6 ISD note says STARS-UAT is onboarded to Invicti. The scan summary identifies STARS ORA-UAT on November 1, STARS-UAT on October 29, and STARS OSAWEB-UAT on October 22, 2026, each with zero reported vulnerabilities.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposed Fully Implemented based on the documented Invicti UAT onboarding. No distinct subsequent app-team Action Required request is visible in this control.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** ISD documented that STARS UAT web applications are onboarded to Invicti for web application vulnerability scanning. The reviewed results include STARS ORA-UAT scanned on November 1, 2026, STARS-UAT on October 29, 2026, and STARS OSAWEB-UAT on October 22, 2026. Each of these individual scans reported zero vulnerabilities at the time of execution.
+
+The dated Invicti results directly substantiate web application scanning for the three listed UAT targets and support the documented scanning implementation. Zero findings in these reports do not imply that the applications have no vulnerabilities under all configurations.
+
+The supplied results do not separately show Production web scan coverage; however, they also do not demonstrate that a required Production scan was missed. No specific web-scanning implementation gap was established from the reviewed evidence.
+
+**Assessment and rationale:** Support implemented Invicti scanning on actual dated UAT evidence. Do not silently expand the three results to all environments, but also do not invent a missing Prod scan or downgrade solely for absent confirmation.
+
+---
+
+### 27. Operating System Vulnerability Scanning
+
+**PDF reference:** Current STARS PDF, page 11; related hardening scan results on page 8 and vulnerability totals on page 13  
+**Application team's implementation description:** The control narrative principally discusses Splunk log reporting. The November 6 ISD note instead records that STARS is onboarded to Tenable Nessus. The broader scanned checklist also contains July 23 STIG/compliance results and a November 6 Nessus vulnerability summary.
+
+**Initial Validation / Action Required:** The November 6 ISD note proposed Fully Implemented because STARS is onboarded to Tenable Nessus. No separate subsequent Action Required question is visible for this item.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS is documented as onboarded to the enterprise Tenable Nessus vulnerability scanning program. The annual checklist includes July 23, 2026, server baseline/STIG results covering Windows, Linux, SQL Server, and other STARS technologies, as well as a November 6 Nessus report identifying vulnerabilities across the scanned environment.
+
+These dated results provide evidence that system and operating-environment vulnerability scanning is performed, rather than relying solely on a statement that the scanning tool is available. The existence of vulnerabilities in a scan does not itself mean the scanning control is missing.
+
+The reviewed materials do not include a complete reconciliation of all AVS guest VMs against authenticated Nessus scan coverage. No particular unscanned required guest VM was identified in the supplied evidence.
+
+**Assessment and rationale:** Document actual scan execution and tool onboarding. Scanner coverage and finding remediation are distinct concerns; avoid treating reported vulnerabilities as proof that vulnerability scanning itself failed.
+
+---
+
+### 28. Container Scanning
+
+**PDF reference:** Current STARS PDF, pages 10–11  
+**Application team's implementation description:** The implementation narrative says containers are not used within core STARS, but also says containers support deployment of OSA and ORA. The November 6 ISD validation proposed Not Applicable because STARS does not utilize containers.
+
+**Initial Validation / Action Required:** No distinct follow-up request is shown for this control. The reported Not Applicable basis is the absence of containers within STARS itself.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** The STARS implementation documentation states that containers are not used within the core STARS application. It also states that containers are used to support deployment of the OSA and ORA applications.
+
+The November 6 ISD note proposed a Not Applicable determination based on the absence of containers within STARS. That justification supports Not Applicable only for the core application if OSA/ORA deployment containers are outside the assessed container-scanning scope. The provided source does not establish whether those deployment images or workloads are included within the STARS assessment boundary.
+
+This is a documented scope inconsistency rather than proof that an in-scope container was deployed without required scanning. A blanket Not Applicable conclusion for the entire STARS/OSA/ORA boundary is not substantiated by the submitted description alone.
+
+**Assessment and rationale:** Preserve the source's distinction between STARS core and OSA/ORA deployment. A narrowly scoped N/A may be justified; do not claim no containers exist anywhere, and do not assert an unscanned container without evidence.
+
+---
+
+### 29. Cloud Platform Security Scanning
+
+**PDF reference:** Current STARS PDF, page 11  
+**Application team's implementation description:** The implementation narrative cites the Audit and Accountability SOP, Splunk alerting and daily/monthly review procedures rather than cloud baseline scanning. The October 28 ISD entry says STARS is in the AVS Azure subscription and is reported to be scanned through Microsoft Defender for Cloud, while ISD lacks subscription access.
+
+**Initial Validation / Action Required:** October 28 ISD requested confirmation of CIS 1.3.0 and ASC Default implementation. The November 10 reviewer assigned Cloud Platform Security Scanning to AHS as an inherited AVS infrastructure responsibility.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** STARS is hosted in the FNA AVS environment. The October 28 ISD validation states that the AVS subscription is reported to be scanned through Microsoft Defender for Cloud, although direct subscription access was not available to the ISD reviewers.
+
+Per the November 10 reviewer feedback, AVS cloud-platform security scanning is an inherited infrastructure function managed by the AHS/AVS control owner, not independently implemented by the STARS application team. The application description documents related Splunk monitoring but does not itself demonstrate the AVS platform scanning configuration or the named CIS/ASC benchmark settings.
+
+The reviewed materials identify the inherited scanning mechanism and its owner without showing a specific confirmed unscanned AVS platform resource or missing platform scan. No application-team implementation failure is concluded solely from ISD's lack of access to the AVS subscription.
+
+**Assessment and rationale:** Treat AHS inheritance as the platform control boundary; do not confuse Splunk monitoring with security baseline scanning, and do not claim Microsoft Defender for Cloud coverage was independently verified.
+
+---
+
+### 30. Static Application Security Testing
+
+**PDF reference:** Current STARS PDF, pages 11–12; SonarQube results summarized on page 13  
+**Application team's implementation description:** The legacy implementation excerpt for this row discusses database backup and contingency documentation, not static analysis. The November 6 ISD note reports STARS source code onboarded to SonarQube. Elsewhere the checklist describes regular SonarQube scans and a November 6 report with seven vulnerabilities and 871 Security Hotspots.
+
+**Initial Validation / Action Required:** The November 6 ISD validation proposed Fully Implemented because the STARS codebase is onboarded to SonarQube. No separate outstanding application-team question is shown for this control.
+
+#### Exact text for Final Validation Results
+
+**2026-11-19 ISD Final Validation:** ISD documented that the STARS application codebase is onboarded to SonarQube for static application security testing. The annual review includes a SonarQube scan dated November 6, 2026, reporting seven vulnerabilities and 871 Security Hotspots.
+
+The reported scan results provide direct evidence that static code analysis was performed. Security Hotspots are items requiring security review, not automatically confirmed vulnerabilities. The recorded vulnerabilities and hotspot review dispositions should be tracked through the existing Vulnerability Management process rather than treated as proof that SAST is not implemented.
+
+The application-team implementation excerpt discusses backup and contingency arrangements and is not evidence for this specific testing control. The SonarQube onboarding and scan results support implementation of SAST; the source does not independently establish that every STARS repository or production build is subject to an automated security release gate.
+
+**Assessment and rationale:** Use November 6 SonarQube execution to support SAST. Keep tool operation separate from vulnerability remediation and from any unverified CI/CD gate claims.
+
+---
+
 ## Summary for reviewer
 
 | # | Control | Final validation conclusion |
@@ -414,6 +604,16 @@ The 2025 Auditable Events Form review is addressed under control #3. The reviewe
 | 18 | Platform Audit Logging | Splunk forwarding documented; AHS owns platform logs; AEF request cross-referenced only |
 | 19 | Host Audit Logging | Host/web audit categories documented; some Apache logs retained locally rather than forwarded |
 | 20 | Database Audit Logging | INTEG/UAT/Production database logs forwarded; some detailed SQL/Common DB events remain local |
+| 21 | Application Audit Logging | Not a separate control in updated PDF; application logging described elsewhere |
+| 22 | Endpoint Security/AV | MDE and Tanium documented; full Windows VM sensor coverage not independently reconciled |
+| 23 | Storage Security | Native Azure Storage Account applicability differs from general AVS/SQL storage protection |
+| 24 | Database Security | SQL access/auditing and security scans documented; current finding remediation not shown |
+| 25 | Limiting Public Access | Public OSA/ORA services exist; no specific unauthorized public endpoint established |
+| 26 | Web Application Scanning | Invicti UAT scans documented on three dates with zero reported findings |
+| 27 | Operating System Vulnerability Scanning | Tenable/Nessus and dated server scans substantiate vulnerability scanning |
+| 28 | Container Scanning | Core STARS reports no containers, but OSA/ORA deployment uses containers; scope matters |
+| 29 | Cloud Platform Security Scanning | AHS/AVS inherited platform scanning; reported Defender for Cloud not independently verified |
+| 30 | Static Application Security Testing | SonarQube scan performed; seven vulnerabilities and 871 hotspots reported |
 
 ## Rules to apply before pasting into the final worksheet
 
