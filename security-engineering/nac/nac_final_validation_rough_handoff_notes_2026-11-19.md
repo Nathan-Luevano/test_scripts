@@ -179,3 +179,93 @@ Mike clarified NAC **must** have external web/app/API entry points for state age
 
 ---
 
+### 26. Web Application Scanning (p.5)
+
+Real evidence, not just vendor onboarding. Current ISD 10/19 says **NAC_QueryTool-TEST** and **NAC_Dashboard-TEST** are onboarded to Invicti. Their last scans were **10/16/26**; vulnerability-management detail lists **2 Medium findings for each**. Earlier application text says Netsparker/Invicti integration complete and all web apps scanned on a regular basis. So I should NOT say zero vulnerabilities, and should not claim Production coverage just because TEST targets were scanned. Better final: Invicti DAST is deployed and has executed recent scans on the documented NAC test apps; findings go into vulnerability management. The two medium findings on each target are separate remediation items, not proof scanning isn't implemented. Look at inventory of all active targets if needed, but one updated scanning report is better than generic "confirm you use Invicti."
+
+---
+
+### 27. Operating System Vulnerability Scanning (p.5)
+
+No customer-managed OS in NAC hosting boundary, so standard guest OS Nessus scanning N/A. ISD 10/19 specifically states NAC Prod and Pre-Prod have no VMs/OS. The actual vulnerability assessment of PaaS services happens under Defender for Cloud, Invicti and SonarQube, not by pretending Azure PaaS is scanned like an agency-owned Windows Server. Suggested Final Validation: "NAC uses Azure managed PaaS without customer-managed guest operating systems. OS vulnerability scanning for VMs is Not Applicable; application and platform scanning remain implemented under their own controls." Don't overlook an out-of-bound build runner, but no such host is identified in source.
+
+---
+
+### 28. Container Scanning (p.5)
+
+Both app descriptions say **no containers**, and 10/19 ISD says mark Not Applicable for Prod and Pre-Prod. Unlike STARS (OSA/ORA deployment issue), no contradictory NAC container reference appears in this scan. The clean answer is a scoped N/A: NAC runtime inventory contains no application-owned containers/container registries in this assessment. Don't make statements about Azure-managed internals or every CI/CD build stage if we haven't inventoried them. Can close without more app questions unless the architecture changed.
+
+---
+
+### 29. Cloud Platform Security Scanning (p.5)
+
+App team says Defender for Cloud is fully implemented for NAC Prod and Pre-Prod; October 16 ISD refers to assigned CIS 1.3.0 and ASC Default policies and other agency benchmarks. This is operating security assessment, not just a tool license. Source also has unresolved security configuration recommendations, so final should say Defender performs cloud posture/configuration monitoring and the actual findings go through Vulnerability Management. Distinguish #12 hardening (enforcement/configuration) from #29 scanning (ongoing assessment). The existence of 35/37 recommendations doesn't mean scanning failed. If something is actually unsupervised/unmonitored, identify the specific Azure resource/plan or excluded scope.
+
+---
+
+### 30. Static Application Security Testing (p.6)
+
+Strong evidence: app says **SonarQube scans source code on every commit** and SAST/DAST integrated with CI/CD. ISD 10/19 says SonarQube onboarded, no identified vulnerabilities or security hotspots in the cited codebase snapshot. This is not "tool mentioned", this is actual commit cadence and result. Final line could credit SonarQube automatic SAST scanning each commit with findings tracked through the vulnerability program. Caution: a scan of one repo does not prove every historical branch and dependency is covered or that a release is automatically blocked; don't overstate the gate if no evidence. If zero vulnerabilities from dated 6/18 snapshot, make date explicit. And don't confuse SAST with Invicti DAST.
+
+---
+
+### 31. Code Repository (p.6; Mike feedback)
+
+ISD 10/19 asked whether NAC Code Repository is **FNA Azure GitHub**, separate requests routed to N/O. Reviewer already said NAC uses FNA GitHub and asked us to check with Dom or JP **internally before asking the app team**. Best edit: no generic question "Do you have a repository?" because FNA GitHub is already understood. Use approved GitHub repo inventory/owner evidence (whatever is in agency's code tools) and differentiate repository access/branch protection from the question simply asking which repo is used. Final direction: enterprise FNA GitHub is used for NAC source management; exact source and ownership should be linked in internal evidence. Don't accidentally identify this personal test_scripts repository as the agency source-code repo.
+
+---
+
+### 32. Security Information Event Monitoring (p.6)
+
+NAC Prod and Pre-Prod are integrated with Splunk and application team says logs analyzed in real time. Initial ISD repeats 2023 AEF question. This is the SIEM control, so evidence is *central monitoring* and event correlation/alerts, not just receiving Azure subscription events. A final line could say Splunk ingests the documented NAC security and activity sources for ISD monitoring and response. Do not write "all logs" unless source matrix supports it; likewise not a gap just because the 2023 form review remains an unanswered annual question. Cross-reference #3. For each environment note actual Splunk source/index if the peer has read access; don't invent a tested alert action.
+
+---
+
+### 33. DevSecOps Tools (p.6; Mike feedback)
+
+The 10/19 ISD question asks what DevSecOps tools are used for development, maintenance and deployment. But we already have **FNA GitHub**, **SonarQube**, **Invicti**, **CI/CD pipelines** and **Defender for Cloud** documented in other controls. Mike said after checking FNA GitHub with Dom/JP, ask only about tools beyond GitHub, if any. Do not make this into "app team gave no list therefore DevSecOps absent." Final angle: NAC uses enterprise code repository and automated CI/CD with commit-triggered SAST and recurring DAST; cloud security monitoring is handled separately by Defender. If we don't have the pipeline platform name, don't invent Jenkins, Azure DevOps, or GitHub Actions. It's okay to say CI/CD pipelines without naming orchestrator.
+
+---
+
+### 34. Multi-Factor Authentication (p.6)
+
+October 16 ISD notes Azure environment only accessible via **P accounts**, which use Azure AD/Entra SSO and eAuthentication enabled for Azure access; app says AD/SSO enforced. Based on prior review, ICAM/eAuth supports phishing-resistant MFA for applicable users. Crucial distinction: platform admin sign-in is not automatically the auth method for state agencies using NAC's public web app. Final should describe enterprise P-account MFA/eAuth within admin scope and separate external app populations if the control applies to them. Don't write all NAC users are PIV users without application user-population evidence. Identity controls can cite one shared enterprise SSO/MFA source instead of 5 repetitive paragraphs.
+
+---
+
+### 35. Password Policy (p.6)
+
+App team wrote same "fully integrated with AD, SSO enforced" under Password Policy, which is actually not a password policy description. The inherited enterprise Entra/ICAM policy is probably the control. Need write a better final fact: privileged NAC access uses Entra/eAuth centrally controlled auth/password policy for covered accounts. Do NOT claim we verified exact minimum length, lockout, rotation or local service credentials from generic SSO sentence; those details aren't in this PDF. Passwordless/PIV/SSO paths can reduce use of traditional passwords but do not eliminate local account concerns automatically. If Mike's evidence already covers inherited standard, use it; not another app-team questionnaire.
+
+---
+
+### 36. PII Storage and Protection (if applicable) (p.6; same as #9/#10)
+
+Existing app says PII in Azure NAC is protected and encrypted. October 19 ISD gives actual storage/Cosmos counts and says encryption is enabled with Microsoft-managed Storage keys and Service Managed Keys for Cosmos; then asks to implement CMK if those resources hold PII. Important: **don't claim every Storage or Cosmos account contains PII** simply because NAC uses sensitive data. Need data classification. Also, use TLS note correctly: a 1.2 *minimum* doesn't mean 1.3 is disabled. Final should state documented provider-managed at-rest encryption, restricted access controls and the separate CMK policy-applicability question. Avoid the broad statement "fully encrypted and all controls pass" unless PII store inventory and access are actually mapped. Link #9/#10/#23/#24; no duplicated 29-resource CMK ask.
+
+---
+
+### 37. Federated Identity (if applicable) (p.6)
+
+App says Azure cloud is integrated with AD/SSO; ISD October 16 specifically documents Entra (Azure AD) P accounts with eAuthentication enabled. This is good enterprise federated identity evidence for NAC administration. Final: NAC Azure management uses enterprise identity integration and SSO through Entra/eAuth for privileged accounts. If the application itself federates state-agency user identities, that is separate and is not proven by P-account portal SSO. Do not mark a federation gap because we haven't seen public end-user login details; just be precise about scope of the documented control.
+
+---
+
+### 38. Device Posture-Based Access (p.6)
+
+The app team says "no client devices deployed in environment"; ISD 10/19 proposed Not Applicable because no VMs or client devices within NAC Prod or Pre-Prod. Need be careful here: a PaaS environment indeed doesn't run app-owned desktops, but *users access NAC from devices*. If this checklist requirement literally concerns client-device security posture before access, lack of NAC-hosted devices alone does not establish not-applicable. Previous zero-trust work distinguished guest VM existence from conditional-access posture enforcement. My final note should say there are no NAC-hosted client devices/VMs, and therefore NAC-hosted device management is N/A; do not automatically assert risk-based conditional access is enabled for every external state-agency client. If reviewer accepts scoped N/A, use exact scope. This is a concept clarification, not proof of missing device enforcement.
+
+---
+
+### 39. Software Asset Inventory Automation and Reconciliation (pp.6-7)
+
+Current NAC inventory is subscription/SSP/CM Plan based because Azure PaaS has no agency-managed VMs. ISD Oct 19 wrote this item relates to **Tanium onboarding** for detecting software running and suggested N/A where no VMs exist. That is reasonable for traditional Tanium endpoint software inventory, but the broader control may still require cloud resource/service inventories. Distinguish them: Tanium agent scanning N/A on guest OS; Azure Resource Graph/CMDB inventory applies to PaaS resources. Final can cite automated cloud resource inventory and explain that guest software agent reconciliation isn't applicable to NAC hosting. Don't say no software assets exist simply because there is no VM.
+
+---
+
+### 40. Threat Hunting (p.7)
+
+Application text says "Waiting for ISD to complete testing of threat hunting tools, not NAC responsibility." That's a *service ownership* statement, not a documented hunt result. ISD 9/29 again repeated AEF 2023 request. What I would put in final: threat hunting is provided as an ISD/enterprise security capability and STARS/NAC app team doesn't administer hunting tools; NAC log telemetry is onboarded to Splunk and vulnerability/alert mechanisms exist. Do not call it N/A merely because it is inherited. If no proof of any NAC-specific hunt, also don't pretend a hunt was executed. Reviewer said the form-only question belongs once under #3, so no duplicate Partial here. We need only an inherited SOC source/reference if standard shared-control evidence is accessible.
+
+---
+
