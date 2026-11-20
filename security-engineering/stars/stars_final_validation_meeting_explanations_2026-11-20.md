@@ -13,7 +13,7 @@
 
 **Layout below:** For each control I include the source location, the team's statement, ISD's initial action, the central claim in Final Validation, my reasoning, and an explanation I can say aloud. Text labeled `Source summary` is a paraphrase of the scanned PDF and existing evidence trace, not an exact quotation.
 
-## Controls 1–25
+## Controls 1–50
 
 ### 1. Complete Inventory
 
@@ -413,5 +413,405 @@
 **How I'd explain it in the meeting:** I wrote that authorized web endpoints are expected and no specific unintended exposure was identified in the reviewed PDF. Public accessibility is not the same thing as unauthenticated access to a backend database.
 
 **Important limitation if questioned:** No exhaustive Tenable exposure inventory or application firewall rule trace appears in that row; do not assert all exposed services are approved.
+
+---
+### 26. Web Application Scanning
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 11.  
+**Application team / source summary:** UAT Invicti scans documented for STARS_ORA-UAT (Nov 1), STARS-UAT (Oct 29) and STARS OSAWEB-UAT (Oct 22), 2026.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented based on those UAT targets being onboarded.
+
+**The claim I was supporting in Final Validation:** ISD documented that STARS UAT web applications are onboarded to Invicti for web application vulnerability scanning. The reviewed results include STARS ORA-UAT scanned on November 1, 2026, STARS-UAT on October 29, 2026, and STARS OSAWEB-UAT on October 22, 2026. Each of these individual scans reported zero vulnerabilities at the time of execution.
+
+**Why I wrote it that way:** 26
+
+**How I'd explain it in the meeting:** The November 6 ISD result names real Invicti targets and their last scan dates: ORA-UAT 11/1, STARS-UAT 10/29 and OSAWEB-UAT 10/22, with zero reported vulnerabilities in each result. This is positive proof scanning ran, not just a statement that a license exists. It should not be extrapolated to production or to permanent absence of vulnerabilities.
+
+**Important limitation if questioned:** The reason I used scan dates and the three UAT names is that those are testable facts from the worksheet. I kept remediation separate because the scanning control measures whether scans are being performed.
+
+---
+### 27. Operating System Vulnerability Scanning
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 11.  
+**Application team / source summary:** Implementation text is mainly audit-log review, not host vulnerability scanning.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented because STARS is onboarded to Tenable Nessus.
+
+**The claim I was supporting in Final Validation:** STARS is documented as onboarded to the enterprise Tenable Nessus vulnerability scanning program. The annual checklist includes July 23, 2026, server baseline/STIG results covering Windows, Linux, SQL Server, and other STARS technologies, as well as a November 6 Nessus report identifying vulnerabilities across the scanned environment.
+
+**Why I wrote it that way:** 27
+
+**How I'd explain it in the meeting:** The ISD note explicitly reports STARS onboarded to Tenable Nessus. July STIG assessments and November Nessus results elsewhere in the file show scans were actually performed against STARS-related server technologies. That supports vulnerability scanning even though findings exist.
+
+**Important limitation if questioned:** I relied on both the tool onboarding statement and the dated scan results. A vulnerability reported by Nessus is a finding the program must manage, not proof that Nessus failed to scan.
+
+---
+### 28. Container Scanning
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 10-11.  
+**Application team / source summary:** One implementation entry says containers are used for OSA/ORA deployment; Container Scanning validation says STARS has no containers.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Not Applicable because STARS does not utilize containers.
+
+**The claim I was supporting in Final Validation:** The STARS implementation documentation states that containers are not used within the core STARS application. It also states that containers are used to support deployment of the OSA and ORA applications.
+
+**Why I wrote it that way:** 28
+
+**How I'd explain it in the meeting:** The November 6 ISD note says Not Applicable because STARS does not use containers. But another implementation sentence says containers are used to deploy OSA/ORA. The two statements create an assessment-boundary ambiguity, not proof of an unscanned deployed container.
+
+**Important limitation if questioned:** I did not simply accept 'no containers anywhere' because the source itself mentions OSA/ORA deployment containers. I preserved the narrower distinction between core STARS runtime and deployment components.
+
+---
+### 29. Cloud Platform Security Scanning
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 11.  
+**Application team / source summary:** Implementation discusses Splunk and administrator audit monitoring, not actual AVS platform security scanning; ISD cannot see AVS subscription.
+
+**What ISD originally noted or asked:** 2026-10-28: ISD asks about CIS 1.3.0 / ASC Default implementation.
+
+**The claim I was supporting in Final Validation:** STARS is hosted in the FNA AVS environment. The October 28 ISD validation states that the AVS subscription is reported to be scanned through Microsoft Defender for Cloud, although direct subscription access was not available to the ISD reviewers.
+
+**Why I wrote it that way:** 29
+
+**How I'd explain it in the meeting:** The October 28 ISD record says STARS is in the AVS subscription and Microsoft Defender for Cloud was reported as the scanning mechanism. Mike expressly categorized cloud-platform security scanning as inherited through AHS/AVS. The application paragraph mostly describes Splunk event monitoring, which is a different control.
+
+**Important limitation if questioned:** I changed the reasoning from 'app team must prove their cloud scan' to 'this is an inherited platform function'. I recorded the reported Defender mechanism, but did not claim my own subscription access or an exported policy compliance result.
+
+---
+### 30. Static Application Security Testing
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 11-12.  
+**Application team / source summary:** Old implementation begins with unrelated MariaDB backup discussion, but recent ISD note establishes SonarQube onboarding.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented; STARS codebase on SonarQube.
+
+**The claim I was supporting in Final Validation:** ISD documented that the STARS application codebase is onboarded to SonarQube for static application security testing. The annual review includes a SonarQube scan dated November 6, 2026, reporting seven vulnerabilities and 871 Security Hotspots.
+
+**Why I wrote it that way:** 30
+
+**How I'd explain it in the meeting:** The November 6 source states STARS code is onboarded to SonarQube. The later vulnerability-management section includes an actual SonarQube result with seven vulnerabilities and 871 Security Hotspots. This is direct evidence of SAST activity even though this particular row's pasted narrative is about backups.
+
+**Important limitation if questioned:** I anchored the SAST conclusion to the SonarQube evidence elsewhere in the current checklist rather than the unrelated Contingency Plan material in this row. The findings belong to vulnerability management for tracking.
+
+---
+### 31. Code Repository
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 12.  
+**Application team / source summary:** Updated app response says USDA/FNA GitHub tracks STARS, OSA and ORA application/database code.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented, referencing app-team confirmation.
+
+**The claim I was supporting in Final Validation:** The STARS application team confirmed that USDA/FNA GitHub is used for source-code management, including application and database code for STARS, OSA, and ORA.
+
+**Why I wrote it that way:** 31
+
+**How I'd explain it in the meeting:** The application-team statement is specific: USDA GitHub stores application and database code for STARS, OSA and ORA. The November 6 ISD note records that confirmation. This directly responds to the repository requirement and is stronger than an inferred repository from CI/CD references.
+
+**Important limitation if questioned:** I used the app team's own identified repository and the set of applications it covers. There is no need to claim GitHub configuration settings that were never in this control.
+
+---
+### 32. Security Information Event Monitoring
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 12.  
+**Application team / source summary:** Implementation discusses inherited IAL/AAL identity controls, while ISD says Splunk has system logs.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD records Splunk onboarding and repeats Auditable Events Form request.
+
+**The claim I was supporting in Final Validation:** ISD documented STARS onboarding to FNA Splunk for centralized security information and event monitoring. The Audit and Accountability SOP describes security event reporting, audit review, and escalation procedures.
+
+**Why I wrote it that way:** 32
+
+**How I'd explain it in the meeting:** The November 6 ISD note says STARS is onboarded to FNA Splunk; AU SOP describes reporting, review and investigation. The application narrative in this row happens to discuss IAL2 identity assurance, not SIEM. Related audit sections document some local-only event categories.
+
+**Important limitation if questioned:** I wrote about Splunk and AU procedures because those are the SIEM-relevant facts. I avoided repeating the identity section as SIEM evidence and avoided the blanket claim that every event is forwarded.
+
+---
+### 33. DevSecOps Tools
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 12.  
+**Application team / source summary:** App states Jenkins CI/CD is used, and the broader checklist references SonarQube, Invicti, Tenable.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD asks what other DevSecOps tools besides Jenkins are used.
+
+**The claim I was supporting in Final Validation:** The STARS implementation description identifies Jenkins as the CI/CD platform used for application code deployments across Integration, UAT, and Production. The application team also documents coordination among development, security, and operations personnel.
+
+**Why I wrote it that way:** 33
+
+**How I'd explain it in the meeting:** The app describes Jenkins for CI/CD across INTEG, UAT and Production. SonarQube, Invicti and Tenable appear throughout the rest of the current checklist as deployed security tools. The original ISD question about additional DevSecOps tools is a request for completeness, not proof Jenkins is missing.
+
+**Important limitation if questioned:** I connected the different tool references to explain the lifecycle: Jenkins deploys, SonarQube checks source, Invicti tests web apps, Tenable finds infrastructure vulnerabilities. I did not claim all scanners automatically block the pipeline.
+
+---
+### 34. Multi-Factor Authentication
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 12.  
+**Application team / source summary:** Implementation says MFA inherited from EAD, FNS I-GSS and ICAM.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented via OCIO ICAM/eAuth.
+
+**The claim I was supporting in Final Validation:** The STARS implementation description identifies Multi-Factor Authentication as an inherited enterprise control provided through Enterprise Active Directory, FNS I-GSS, and ICAM Shared Services. ISD's November 6 assessment also records STARS use of OCIO ICAM/eAuthentication.
+
+**Why I wrote it that way:** 34
+
+**How I'd explain it in the meeting:** The application description names Enterprise Active Directory, FNS I-GSS and ICAM as shared MFA mechanisms. The Access Control SOP also acknowledges a nonbadged contractor-investigator path using an eAuthentication username and password rather than USDA PIV. We need to carry both facts, not hide the exception.
+
+**Important limitation if questioned:** I supported inherited MFA for applicable populations based on the SSP and ISD note, while not saying every user receives the same PIV/phishing-resistant method. That is why the conclusion is carefully scoped.
+
+---
+### 35. Password Policy
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 12-13.  
+**Application team / source summary:** AC SOP specifies AAL2 and PIV options; it also describes nonbadged contractor users on eAuth username/password single-factor.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented via OCIO ICAM/eAuth.
+
+**The claim I was supporting in Final Validation:** STARS uses OCIO ICAM/eAuthentication and inherits applicable enterprise password-management controls. The STARS Access Control SOP documents identity-assurance requirements, while the related FNS I-GSS implementation description identifies Enterprise Active Directory Group Policy enforcement of password requirements, including a 12-character minimum and complexity rules for covered accounts.
+
+**Why I wrote it that way:** 35
+
+**How I'd explain it in the meeting:** The row documents identity assurance, the FNS I-GSS Active Directory GPO, a 12-character minimum and complexity requirements for passwords. Mike pointed out that the prior phrase 'will be marked fully implemented' sounds like unfinished work when preparing a final validation.
+
+**Important limitation if questioned:** I wrote a completed evidence statement naming ICAM/eAuthentication and the specific Group Policy controls, rather than promising that we would mark it implemented later. Password policy is separate from MFA enforcement.
+
+---
+### 36. PII Storage and Protection
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** Current implementation cell references FNS I-GSS GPO password policies, not direct PII data protection. PIA/SSP elsewhere cite PII encryption and RBAC.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD asks if all PII is protected with USDA/FNA-managed CMKs instead of Microsoft PMKs.
+
+**The claim I was supporting in Final Validation:** The STARS SSP and Privacy Impact Assessment document the handling and protection of sensitive personal information. Elsewhere in the implementation record, the application team identifies field-level encryption of sensitive data, including Social Security numbers and dates of birth, along with application access restrictions.
+
+**Why I wrote it that way:** 36
+
+**How I'd explain it in the meeting:** The application response under this heading repeats password-policy text, not PII encryption architecture. Other STARS PIA/SSP and application descriptions address sensitive data and field-level encryption. ISD asked about customer-managed keys, a separate question from whether encryption exists.
+
+**Important limitation if questioned:** I supported implemented protection using the PIA and field encryption descriptions, and identified the specific CMK ownership uncertainty separately. I did not conclude PII is plaintext because the key type was unanswered.
+
+---
+### 37. Federated Identity (if applicable)
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** SSP discusses external partner/public identities and federation, but references IA-5/IA-8 rows as Not Applicable in historical material.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented using OCIO ICAM/eAuth.
+
+**The claim I was supporting in Final Validation:** The STARS SSP describes external and non-organizational user populations and identifies ICAM Shared Services as the enterprise mechanism supporting applicable external identity and authentication functions. ISD's November 6 validation also records STARS use of OCIO ICAM/eAuthentication.
+
+**Why I wrote it that way:** 37
+
+**How I'd explain it in the meeting:** The SSP talks about external non-organizational users and ICAM Shared Services. The older IA controls also call certain federation provisions Not Applicable and state that the STARS Access Control SOP does not specifically demonstrate federation for STARS 2.0. That is a real applicability tension.
+
+**Important limitation if questioned:** I did not equate 'uses ICAM/eAuthentication' with proof that every external user path uses a specific federated trust. I acknowledged enterprise shared identity and preserved the documented Not Applicable analysis.
+
+---
+### 38. Device Posture-Based Access
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** Source includes HR-integrated account disablement and identity controls but little direct proof of device posture gating.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD asks application team whether Device Posture-Based Access is Not Applicable.
+
+**The claim I was supporting in Final Validation:** The STARS Access Control SOP documents use of eAuthentication and Enterprise Active Directory for identity and account lifecycle management, including automated account disablement following personnel termination.
+
+**Why I wrote it that way:** 38
+
+**How I'd explain it in the meeting:** The Access Control SOP used in this row describes HR-linked Active Directory account disablement, not client device health. Mike described device posture as historically inherited through eAuthentication and Splunk. Splunk can observe activity; that does not mean it enforces a compliant-device access decision.
+
+**Important limitation if questioned:** I recorded the inherited enterprise claim Mike mentioned, but separated it from the unrelated HR deactivation evidence. I avoided asserting a verified device compliance gate when the actual decision control is not described.
+
+---
+### 39. Software Asset Inventory Automation and Reconciliation
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** Application implementation material mixes threat-hunting text; source ISD references Tanium's ability to discover installed software.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented through Tanium, with AVS assets managed by infrastructure.
+
+**The claim I was supporting in Final Validation:** The November 6 ISD validation identifies Tanium as the enterprise tooling used to discover software installed on STARS servers. It also records that STARS assets within FNA AVS are managed by the infrastructure team.
+
+**Why I wrote it that way:** 39
+
+**How I'd explain it in the meeting:** The November 6 ISD note states Tanium discovers software installed on STARS servers and that AVS infrastructure assets are managed by the appropriate team. The actual app-team text under this item discusses RA-10 Threat Hunting, which is not a software asset inventory statement.
+
+**Important limitation if questioned:** I used the relevant Tanium discovery finding and identified the infrastructure owner, rather than pretending the copied threat-hunting paragraph supported reconciliation. Inventory tooling exists, but a full reconciliation record is a different claim.
+
+---
+### 40. Threat Hunting
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** Historical SSP states USDA threat hunting/common control, but isn't proof the STARS source is actively included.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD records Splunk integration and repeats 2025 Auditable Events Form request.
+
+**The claim I was supporting in Final Validation:** The STARS SSP identifies USDA enterprise threat-hunting functions through the applicable agency-level cyber incident response and threat intelligence capabilities. ISD's November 6 review also documents STARS onboarding to FNA Splunk for security event collection and analysis.
+
+**Why I wrote it that way:** 40
+
+**How I'd explain it in the meeting:** The SSP references agency threat hunting and the Threat Hunting and Intelligence Branch as an inherited capability; ISD confirms Splunk onboarding. The same 2025 Auditable Events Form question appears here too, and Mike specifically said to avoid replicating that form issue as multiple separate gaps.
+
+**Important limitation if questioned:** I wrote that enterprise hunting and telemetry exist, not that a particular hunt had been completed for STARS. The lack of an updated form by itself does not prove an analyst or hunting process was missing.
+
+---
+### 41. SDLC Security Capabilities
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** Implementation lists daily SonarQube, monthly Invicti UAT, and Tenable multiple times weekly in INTEG/UAT and weekly in Production.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented based on SDLC tooling.
+
+**The claim I was supporting in Final Validation:** The STARS application team documented security testing throughout the software development lifecycle using SonarQube, Invicti, and Tenable. The submitted implementation states that SonarQube performs daily code analysis, Tenable scans the Integration and UAT environments multiple times per week and Production weekly, and Invicti scans the UAT web application environment monthly.
+
+**Why I wrote it that way:** 41
+
+**How I'd explain it in the meeting:** The app team gives operating frequencies: SonarQube scans daily, Tenable multiple times a week in INTEG/UAT and weekly in Production, and Invicti monthly in UAT. Those frequencies demonstrate routine SDLC security activity. The source loosely groups Tenable with SAST, but Tenable is a vulnerability scanner rather than SonarQube-style code SAST.
+
+**Important limitation if questioned:** I described the tool roles and scan frequencies because they are stronger evidence than just naming products. I corrected the category distinction without changing the app team's reported cadence.
+
+---
+### 42. Vulnerability Management
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 13.  
+**Application team / source summary:** Nov 6 Nessus summary: 1,191 findings (283 Critical, 717 High, 181 Medium, 10 Low). Invicti UAT reports zero for three named targets; SonarQube reports 7 vulnerabilities and 871 hotspots.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD says control tracks vulnerabilities/hotspots/weaknesses detected by enterprise tooling.
+
+**The claim I was supporting in Final Validation:** STARS documents an established vulnerability-management process involving daily review of security scan results, application-team remediation, coordination with ICB and ISD on platform-related findings, weekly reporting to the STARS COR and business leadership, and participation in biweekly vulnerability-management meetings.
+
+**Why I wrote it that way:** 42
+
+**How I'd explain it in the meeting:** The application team describes daily scanner-result review, weekly reporting to the COR/leadership and coordination with ISD/ICB. November 6 tool results show Nessus 1,191 findings (283 Critical, 717 High, 181 Medium, 10 Low), three Invicti UAT scans reporting zero, and SonarQube seven vulnerabilities plus 871 hotspots. This is real vulnerability-management activity with real issues.
+
+**Important limitation if questioned:** I used the exact tool counts and operating cadence to support the existence of a working vulnerability-management process. I avoided classifying all 1,191 findings as overdue, because the report alone does not show age, accepted risks or remediation dates.
+
+---
+### 43. Attribute Visibility/Analytics
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 14.  
+**Application team / source summary:** Source notes STARS onboarded to Splunk and historical audit form; no distinct attribute analytics evidence shown.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD requests 2025 Auditable Events Form review again.
+
+**The claim I was supporting in Final Validation:** ISD's November 6 annual review documents STARS onboarding to FNA Splunk for security event collection and monitoring. This establishes an enterprise security visibility capability for the documented STARS log sources.
+
+**Why I wrote it that way:** 43
+
+**How I'd explain it in the meeting:** The source states STARS is onboarded to FNA Splunk. That supports centralized visibility for the log sources sent to it. However, the row does not separately describe attribute correlation, entity context, automated analytics or a particular behavior model.
+
+**Important limitation if questioned:** I supported what is visible: central security event collection. I did not promote Splunk onboarding into proof of advanced attribute-based analytics, nor count the repeated 2025 Auditable Events Form review as a new issue.
+
+---
+### 44. Identity Risk Profile
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 14.  
+**Application team / source summary:** Source explicitly documents IAL2/AAL2 and a nonbadged contractor path using eAuth username/password single-factor.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented by OCIO ICAM/eAuth.
+
+**The claim I was supporting in Final Validation:** The STARS Access Control SOP documents identity assurance and authentication requirements, including IAL2/AAL2 for the applicable user categories. The source distinguishes USDA employees and badged contractors who can use PIV authentication from nonbadged contractor investigators who use eAuthentication credentials without USDA PIV cards.
+
+**Why I wrote it that way:** 44
+
+**How I'd explain it in the meeting:** The STARS Access Control SOP describes IAL2/AAL2 categories and the differing PIV/non-PIV user populations. ISD also identifies inherited OCIO ICAM/eAuthentication. That supports enterprise identity assurance, but it is different from a dynamic risk profile based on ongoing signals.
+
+**Important limitation if questioned:** I described the documented assurance and inherited identity controls rather than claiming automated risk scoring purely from IAL/AAL assignments. The control label is broader than the evidence.
+
+---
+### 45. Automated Access Revocation
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 14.  
+**Application team / source summary:** SSP elsewhere documents HR-triggered EAD account disablement but current end-user role/database revocation is not independently shown.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD proposes Fully Implemented because STARS uses OCIO ICAM/eAuth.
+
+**The claim I was supporting in Final Validation:** STARS relies on OCIO ICAM/eAuthentication and Enterprise Active Directory for applicable enterprise identity and account-management functions. The STARS Access Control SOP describes an HR-integrated account lifecycle process under which applicable Enterprise Active Directory accounts are automatically disabled following a personnel termination action.
+
+**Why I wrote it that way:** 45
+
+**How I'd explain it in the meeting:** The Access Control SOP documents accounts being automatically disabled in Enterprise Active Directory following a human resources termination event. That is a more concrete automated revocation mechanism than simply saying 'uses ICAM'.
+
+**Important limitation if questioned:** I used the HR-to-AD workflow as the positive evidence for automated account disablement. I avoided claiming the same exact automation reaches every STARS-local application role, SQL account or service identity.
+
+---
+### 46. Database Backup
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 14.  
+**Application team / source summary:** The scanned ISD note says the app team considers the database-backup control N/A because STARS uses SQL Server via AVS; earlier contingency material includes RTO 96h/RPO 24h for several STARS functions.
+
+**What ISD originally noted or asked:** 2026-11-09: ISD records app team's N/A statement.
+
+**The claim I was supporting in Final Validation:** The application team designated this item Not Applicable because STARS uses SQL Server hosted on FNA Azure VMware Solution (AVS), rather than an Azure PaaS database service.
+
+**Why I wrote it that way:** 46
+
+**How I'd explain it in the meeting:** The row's scope is geo-redundant backups for an Azure PaaS database offering, with Azure Database for MariaDB mentioned in the requirement. The application team responded 'N/A, STARS uses SQL server via AVS.' That explains N/A for the specific PaaS service, but not for the general obligation to back up a SQL database.
+
+**Important limitation if questioned:** I kept the N/A narrowly scoped to a service STARS does not use. I did not state STARS has no database backups or no backup obligation, because the SSP/CP discusses broader continuity.
+
+---
+### 47. Log Alerts for Policy Changes
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 14.  
+**Application team / source summary:** The validation note refers to Splunk and 2025 Auditable Events Form without identifying a separate policy-change alert rule.
+
+**What ISD originally noted or asked:** 2026-11-06: ISD repeats AEF review request.
+
+**The claim I was supporting in Final Validation:** ISD's annual review records STARS onboarding to FNA Splunk for centralized security monitoring, with documented event collection and audit review processes supporting enterprise alerting operations.
+
+**Why I wrote it that way:** 47
+
+**How I'd explain it in the meeting:** The ISD statement identifies Splunk integration, and the 2025 Auditable Events Form question is repeated. Neither fact independently shows which policy-change event triggers an alert. Mike asked not to invent separate gaps from an unanswered form review.
+
+**Important limitation if questioned:** I described the supported monitoring integration and left the specific policy-change alert rule unasserted. The absence of a rule name in the PDF is not the same as proof such a rule does not exist.
+
+---
+### 48. Alert Email Address
+
+**Where I saw it:** Updated `Scanned Documents.pdf`, page(s) 14.  
+**Application team / source summary:** Alert Email Address validation explicitly requests recipient POCs for STARS security alerts.
+
+**What ISD originally noted or asked:** 2026-11-09: App Team asked to update implementation text with security-alert recipient contacts.
+
+**The claim I was supporting in Final Validation:** ISD requested on November 9, 2026 that the STARS application team identify the current points of contact who should receive notifications for security issues affecting the application.
+
+**Why I wrote it that way:** 48
+
+**How I'd explain it in the meeting:** The November 9 ISD Action Required asked the application team to identify POCs receiving STARS security alerts. The current PDF does not show a response in that control. This is a contact/notification-routing documentation question, not evidence a Splunk alert engine is broken.
+
+**Important limitation if questioned:** I preserved the specific annual request and explained that recipient information wasn't in the supplied scan. I did not state that no alerts go out, because that would require alert-action/configuration evidence.
+
+---
+### 49. Diagnostic Logs are not enabled
+
+**Where I saw it:** Historical 50-control reference only; not a separately identifiable control in the reviewed 14-page PDF.  
+**Application team / source summary:** The updated 14-page PDF does not separately display the historical 'Diagnostic Logs are not enabled' control.
+
+**What ISD originally noted or asked:** No November ISD note identified in this PDF.
+
+**The claim I was supporting in Final Validation:** No independently supported Final Validation status is assigned from the reviewed PDF; this is a historical source-reconciliation entry.
+
+**Why I wrote it that way:** 49
+
+**How I'd explain it in the meeting:** The earlier 50-control checklist contains the Diagnostic Logs are not enabled heading, but this newer reviewed 14-page PDF does not show that row separately. Related audit controls do discuss Splunk and logging, but they do not give the exact scope of a missing current diagnostic-logging row.
+
+**Important limitation if questioned:** I kept this only as a historical reconciliation placeholder so the numbering stayed consistent. I did not fabricate a final implementation status or a missing App Service diagnostic switch.
+
+---
+### 50. Other
+
+**Where I saw it:** Historical 50-control reference only; not a separately identifiable control in the reviewed 14-page PDF.  
+**Application team / source summary:** The historical 'Other' row is not separately visible in the new 14-page scan.
+
+**What ISD originally noted or asked:** No November ISD note identified in this PDF.
+
+**The claim I was supporting in Final Validation:** No independently supported Final Validation status is assigned from the reviewed PDF; this is a historical source-reconciliation entry.
+
+**Why I wrote it that way:** 50
+
+**How I'd explain it in the meeting:** The earlier baseline contains an Other heading, but the latest reviewed STARS PDF does not show a separately identifiable Other control or application response. This is materially different from NAC, whose Other row has a documented API key/ISA issue.
+
+**Important limitation if questioned:** I did not import NAC's key-rotation issue into STARS or invent a new Other finding to fill out 50. The correct explanation is that the current source provides 48 numbered active matches minus #21, #49 and #50, leaving 47 separately identifiable controls.
 
 ---
