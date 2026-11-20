@@ -812,6 +812,6 @@
 
 **How I'd explain it in the meeting:** The earlier baseline contains an Other heading, but the latest reviewed STARS PDF does not show a separately identifiable Other control or application response. This is materially different from NAC, whose Other row has a documented API key/ISA issue.
 
-**Important limitation if questioned:** I did not import NAC's key-rotation issue into STARS or invent a new Other finding to fill out 50. The correct explanation is that the current source provides 48 numbered active matches minus #21, #49 and #50, leaving 47 separately identifiable controls.
+**Important limitation if questioned:** I did not import NAC's key-rotation issue into STARS or invent a new Other finding to fill out 50. The current reviewed PDF contains 47 separately identifiable controls from the historical 50-item list; #21, #49 and #50 were not located as standalone rows.
 
 ---
