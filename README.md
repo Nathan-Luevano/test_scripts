@@ -17,6 +17,7 @@ Working scripts, security engineering notes, data-call materials, and Security I
 
 New SIA reference files use `sia/<application>/<YYYY-MM-DD>/` (review date). Historical references have been moved into dated folders using the original file creation commit dates. Update any saved bookmarks. Keep completed internal SIAs and confidential evidence in approved locations.
 
+- [2026-12-09 MEMS NextGen public research and section guide](sia/mems-nextgen/2026-12-09/SIA_public_research_and_section_guide.md)
 - [2026-12-09 SIA public research and section guide](sia/alert/2026-12-09/SIA_public_research_and_section_guide.md)
 - [RFS Release 41.1 SIA review](sia/rfs/2026-10-28/RFS_41.1_SIA_Review.md)
 - [DG observations](sia/dg/2026-10-08/DG_ISD_Security_Observations.md)
