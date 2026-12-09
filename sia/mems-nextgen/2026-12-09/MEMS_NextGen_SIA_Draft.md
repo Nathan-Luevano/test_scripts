@@ -46,11 +46,27 @@ ISD has identified positive security impacts from this MEMS NextGen Release 7.0 
 
 ## 5. ISD Security Observations
 
-- **Apache Tomcat:** The release includes an upgrade to 10.1.62 or newer. CVE-2026-133325 remains applicable to certain TLS 1.3 clustering configurations in 10.1.62. Confirm the final version and applicability of this vulnerability.
-- **Elasticsearch (ELK):** The release includes an upgrade to 9.5.7 or newer, which addresses the identified Elasticsearch findings based on their listed fixed-version thresholds. Validate remediation in subsequent scans.
-- **Spring Boot 4:** The release includes upgrades for secondary applications. Confirm the final Spring Boot and Spring Security versions to ensure the identified Spring Security vulnerabilities are addressed and the servlet container is compatible.
-- **MySQL:** The release includes an upgrade; however, the target version is not specified in the supplied release notes.
-- **Session Management:** The release includes timeout and 30-minute idle notification updates. Ensure existing session termination controls remain effective.
+- **Apache Tomcat:** The release includes an upgrade to [10.1.62](https://tomcat.apache.org/security-10.html) or newer.
+  - **Critical:** [CVE-2026-133325](https://tomcat.apache.org/security-10.html) affects [10.1.62](https://tomcat.apache.org/security-10.html) with TLS 1.3/TLS-PSK clustering. Apache recommends TLS 1.2 until [10.1.63](https://tomcat.apache.org/security-10.html) is released.
+  - **Medium (Apache: Moderate):** [CVE-2026-95517](https://tomcat.apache.org/security-10.html) concerns the deprecated EncryptInterceptor; if used, migrate to vendor-supported TLS encryption.
+  - **Review:** Confirm the final deployed version and whether the affected clustering features are enabled.
+
+- **Elasticsearch (ELK):** The release includes an upgrade to [9.5.7](https://www.elastic.co/downloads/past-releases/elasticsearch-9-5-7) or newer.
+  - **High:** [CVE-2026-114938](https://discuss.elastic.co/t/elasticsearch-logstash-8-19-26-9-4-10-9-5-7-and-elastic-cloud-enterprise-3-8-7-4-2-2-java4shell-cve-2026-114938-security-update-esa-2026-vpcg-q2wh/391703), Java4Shell, affects certain x86-64 systems running the vulnerable bundled JDK. Fixed in [9.5.7](https://www.elastic.co/downloads/past-releases/elasticsearch-9-5-7).
+  - **Medium:** [CVE-2026-133891](https://discuss.elastic.co/t/elasticsearch-9-5-7-security-update-esa-2026-j72g-whpg/391844), field-level authorization bypass. Fixed in [9.5.7](https://www.elastic.co/downloads/past-releases/elasticsearch-9-5-7).
+  - **Review:** Confirm the final Elasticsearch version and validate remediation through rescanning; verify other ELK component versions separately.
+
+- **Spring Boot / Spring Security:** The release includes upgrades to [Spring Boot 4](https://docs.spring.io/spring-boot/4.0/system-requirements.html) for secondary applications.
+  - **High:** [CVE-2026-59330](https://spring.io/security/cve-2026-59330/) (WebAuthn signature counter), [CVE-2026-59331](https://spring.io/security/cve-2026-59331/) (RSocket denial of service), and [CVE-2026-59333](https://spring.io/security/cve-2026-59333/) (IP/CIDR matching bypass; affects the 7.1 branch).
+  - **Medium:** [CVE-2026-59273](https://spring.io/security/cve-2026-59273/) (conditional remote code execution).
+  - **Low:** [CVE-2026-59329](https://spring.io/security/cve-2026-59329/) (username enumeration).
+  - **Review:** Confirm an applicable patched Spring Security version, such as [7.0.9](https://spring.io/security/cve-2026-59273/) or [7.1.3](https://spring.io/security/cve-2026-59333/), and a Servlet 6.1-compatible container for Spring Boot 4 (e.g., [Tomcat 11](https://docs.spring.io/spring-boot/4.0/system-requirements.html)).
+
+- **MySQL:** The change request includes a database upgrade.
+  - **Review:** Confirm current and target versions to assess applicable security fixes.
+
+- **Session Management:** The release includes timeout changes and a 30-minute idle notification.
+  - **Review:** Verify that idle session termination and associated security controls remain effective.
 
 ## 6. Security Tool Vulnerability Summaries
 
@@ -73,7 +89,7 @@ The following counts reproduce the supplied generator output, not a recalculatio
 **Critical (18):**
 
 - Apache Tomcat 10.1.62 < 10.1.63: 4 instances, first seen 11/21/2026.
-  - **Status note:** The application team stated that Release 7.0 includes Tomcat upgrades through 10.1.62+ (MEMSNG-7752). Confirm the final version and applicability of CVE-2026-133325; remediation has not been scan-verified.
+  - **Status note:** The application team stated that Release 7.0 includes Tomcat upgrades through 10.1.62+ (MEMSNG-7752). Confirm the final version and applicability of [CVE-2026-133325](https://nvd.nist.gov/vuln/detail/CVE-2026-133325); remediation has not been scan-verified.
 - Elasticsearch 8.12.1 < 8.19.24 / 9.0.x < 9.4.9 / 9.5.x < 9.5.6 (ESA-2026-227): 5 instances, 11/06/2026. Vendor severity is High; retain scanner severity separately.
   - **Status note:** The application team stated that Release 7.0 includes an ELK upgrade to 9.5.7+ (MEMSNG-7753). This exceeds the listed 9.5.x fixed-version threshold; verification is pending deployment and rescanning.
 - KB5099540, Windows Server 2022 / Azure Stack HCI 22H2 Security Update (July 2026): 1 instance, 08/23/2026; scanner KEV due date 07/28/2026.
@@ -172,7 +188,7 @@ The following counts reproduce the supplied generator output, not a recalculatio
 | Finding | Instances | First seen | Remediation status / application team communication |
 |---|---:|---|---|
 | Amazon Linux 2023 libzstd packages (ALAS2023-2026-3572) | 12 | 12/06/2026 | No specific remediation update provided; retain for normal remediation tracking and verify owner. |
-| Node.js Permission Model Bypass (CVE-2026-106071) | 5 | 12/06/2026 | No specific remediation update provided; confirm ownership and patched version. |
+| Node.js Permission Model Bypass ([CVE-2026-106071](https://nvd.nist.gov/vuln/detail/CVE-2026-106071)) | 5 | 12/06/2026 | No specific remediation update provided; confirm ownership and patched version. |
 | Spring Security Username Enumeration | 9 | 12/03/2026 | Spring Boot 4 upgrade is planned for secondary applications; exact resolved Spring Security version and remediation of this finding are not confirmed. |
 
 **Platform Owner: High (22)**
@@ -219,7 +235,7 @@ No current Defender for Cloud results were supplied. MEMS NextGen is identified 
 
 ISD recommends conditional approval with the following conditions:
 
-- The application team must confirm the final Apache Tomcat, ELK and Spring Security versions and address applicable security findings. For CVE-2026-133325, confirm non-applicability, vendor-recommended mitigation, or deployment of a released fixed version within the applicable remediation deadline.
+- The application team must confirm the final Apache Tomcat, ELK and Spring Security versions and address applicable security findings. For [CVE-2026-133325](https://nvd.nist.gov/vuln/detail/CVE-2026-133325), confirm non-applicability, vendor-recommended mitigation, or deployment of a released fixed version within the applicable remediation deadline.
 - The application team must coordinate with the ALF Platform Team and provide ISD/VPMWG with remediation status and specific remediation dates for outstanding Windows Server and Node.js KEVs, as applicable to the confirmed owners. Escalate any unmet mandatory deadline through the established vulnerability management process.
 - Prioritize remediation of overdue vulnerabilities based on risk posed and severity. Remediate vulnerabilities within applicable USDA and CISA remediation timeframes, including the risk-based BOD 26-04 requirements as implemented by the Department.
 - Validate remediation of vulnerabilities addressed by Release 7.0 through subsequent security scans or other ISD-approved verification.
@@ -263,12 +279,12 @@ RA-5 is consistent with prior release SIAs. Consider SI-2 (Flaw Remediation), AC
 
 | Component | Verified public research | SIA implication |
 |---|---|---|
-| Tomcat | Apache lists 10.1.62 as released 11/16/2026 and 10.1.63 as not yet released. CVE-2026-133325 (Critical) concerns TLS 1.3/TLS-PSK clustering. CVE-2026-95517 concerns deprecated EncryptInterceptor and is not corrected merely by a version upgrade. | Confirm exact build and affected clustering configuration. Do not mandate an unreleased version by the deployment date; use vendor-approved interim mitigation if applicable and track fixed release. |
-| Elasticsearch | Vendor ESA-2026-227 (High 7.4) and ESA-2026-201 (High 7.5) are fixed in 8.19.24/9.4.9/9.5.6. 9.5.7 contains additional fixes. ESA-2026-j72g-whpg/CVE-2026-133891 addresses field authorization on columnar geo_shape data. ESA-2026-vpcg-q2wh covers the bundled-JDK Java4Shell vulnerability on applicable platforms. Elastic lists 9.6.0 released 12/07/2026. | 9.5.7 is a reasonable minimum for the reviewed 9.5.x thresholds. No need to insist on a minor-version jump solely because 9.6.0 is newer; confirm supported patched release and actual affected components. |
+| Tomcat | Apache lists 10.1.62 as released 11/16/2026 and 10.1.63 as not yet released. [CVE-2026-133325](https://nvd.nist.gov/vuln/detail/CVE-2026-133325) (Critical) concerns TLS 1.3/TLS-PSK clustering. [CVE-2026-95517](https://nvd.nist.gov/vuln/detail/CVE-2026-95517) concerns deprecated EncryptInterceptor and is not corrected merely by a version upgrade. | Confirm exact build and affected clustering configuration. Do not mandate an unreleased version by the deployment date; use vendor-approved interim mitigation if applicable and track fixed release. |
+| Elasticsearch | Vendor ESA-2026-227 (High 7.4) and ESA-2026-201 (High 7.5) are fixed in 8.19.24/9.4.9/9.5.6. 9.5.7 contains additional fixes. ESA-2026-j72g-whpg/[CVE-2026-133891](https://nvd.nist.gov/vuln/detail/CVE-2026-133891) addresses field authorization on columnar geo_shape data. ESA-2026-vpcg-q2wh covers the bundled-JDK Java4Shell vulnerability on applicable platforms. Elastic lists 9.6.0 released 12/07/2026. | 9.5.7 is a reasonable minimum for the reviewed 9.5.x thresholds. No need to insist on a minor-version jump solely because 9.6.0 is newer; confirm supported patched release and actual affected components. |
 | Spring Boot | Spring published Boot 4.0.10 and 4.1.3 on 11/20/2026 and 4.2.0 on 11/19/2026. | Exact branch is unspecified. Confirm dependency tree/BOM, not just the parent version; verify compatible Servlet 6.1 containers and patched Spring Security and Framework versions. |
-| Spring Security | 11/19 advisories include CVE-2026-59330 (High), CVE-2026-59333 (High, 7.1 only), CVE-2026-59273 (Medium), CVE-2026-59331, CVE-2026-59329 and CVE-2026-59400. Vendor lists 7.0.9 and 7.1.3 as OSS fixes for applicable advisories; 7.0.8.1 and 7.1.2.1 are enterprise-only fixes. | Confirm actual available fixed version for the selected support channel and current deployment. Scanner severity and vendor severity are not interchangeable. |
-| Node.js | October 21 fixes for CVE-2026-111497 include 22.23.4, 24.22.1 and 26.12.1. November 11 further security fixes include 22.23.5, 24.22.3 and 26.13.1. December 9 advisory links new versions 22.24.0, 24.24.0 and 26.15.0 and lists High-severity issues. | Prefer latest tested patched build in the supported branch, including current security release, where applicable. Verify build vs runtime paths and owner. Do not claim the release fixes Node.js unless confirmed. |
-| Tanium | TAN-2026-116 / CVE-2026-108323 (Medium) vendor advisory identifies fixed 7.7.3.8351, 7.8.2.1263, 7.8.4.1399 or later in matching lines. | This is a separate client flaw; do not automatically group it with embedded OpenSSL. Approved vendor package availability must be checked. |
+| Spring Security | 11/19 advisories include [CVE-2026-59330](https://nvd.nist.gov/vuln/detail/CVE-2026-59330) (High), [CVE-2026-59333](https://nvd.nist.gov/vuln/detail/CVE-2026-59333) (High, 7.1 only), [CVE-2026-59273](https://nvd.nist.gov/vuln/detail/CVE-2026-59273) (Medium), [CVE-2026-59331](https://nvd.nist.gov/vuln/detail/CVE-2026-59331), [CVE-2026-59329](https://nvd.nist.gov/vuln/detail/CVE-2026-59329) and [CVE-2026-59400](https://nvd.nist.gov/vuln/detail/CVE-2026-59400). Vendor lists 7.0.9 and 7.1.3 as OSS fixes for applicable advisories; 7.0.8.1 and 7.1.2.1 are enterprise-only fixes. | Confirm actual available fixed version for the selected support channel and current deployment. Scanner severity and vendor severity are not interchangeable. |
+| Node.js | October 21 fixes for [CVE-2026-111497](https://nvd.nist.gov/vuln/detail/CVE-2026-111497) include 22.23.4, 24.22.1 and 26.12.1. November 11 further security fixes include 22.23.5, 24.22.3 and 26.13.1. December 9 advisory links new versions 22.24.0, 24.24.0 and 26.15.0 and lists High-severity issues. | Prefer latest tested patched build in the supported branch, including current security release, where applicable. Verify build vs runtime paths and owner. Do not claim the release fixes Node.js unless confirmed. |
+| Tanium | TAN-2026-116 / [CVE-2026-108323](https://nvd.nist.gov/vuln/detail/CVE-2026-108323) (Medium) vendor advisory identifies fixed 7.7.3.8351, 7.8.2.1263, 7.8.4.1399 or later in matching lines. | This is a separate client flaw; do not automatically group it with embedded OpenSSL. Approved vendor package availability must be checked. |
 | OpenSSL | 3.5.10 security patch published 12/01/2026; 3.5 LTS supported through 04/08/2030. 1.0.2 is an extended-support legacy line. | Verify product/library paths, vendor-supported package or distribution backports. Do not replace embedded dependencies independently. |
 | Windows Server | Microsoft updates are typically cumulative within the relevant servicing branch. | Confirm affected host/OS build and supersedence using MSRC and scan evidence. Do not treat seven plugin rows as seven unique hosts or assume each KB requires a separate install. |
 
