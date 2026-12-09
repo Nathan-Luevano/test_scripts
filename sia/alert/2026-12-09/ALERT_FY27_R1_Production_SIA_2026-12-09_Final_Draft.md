@@ -47,40 +47,25 @@ This change request includes the following software updates:
 
 ### Apache Tomcat
 
-- The previous UAT review confirmed Apache Tomcat 11.0.27, with a planned upgrade to 11.0.29. The current release notes specify Tomcat 11 without an exact patch version; the Production target is presumed to be 11.0.29 based on the prior correspondence and should be verified against deployment evidence. Nessus continues to report older 10.1.x components. Both 10.1.x and 11.0.x are supported branches; Apache does not publish a fixed EOL date for either in the reviewed version table. Tomcat 10.0.x reached EOL on 10/31/2022 and is a distinct branch.
-- Nessus identifies four Critical occurrences associated with older Tomcat 10.1.x releases. The ALERT team stated these will be addressed in this release. Vendor and Tenable references identify the following relevant CVEs:
-  - CVE-2026-101296: authentication bypass in certain JNDI realm configurations; fixed in 10.1.61 / 11.0.27.
-  - CVE-2026-101356: HTTP/2 asynchronous request/response mix-up; fixed in 10.1.61 / 11.0.27.
-  - CVE-2026-88041 and CVE-2026-93446: incomplete cleanup leading to cross-request trailer leakage and intermittent TLS 1.3 connection failure, respectively; addressed in the 10.1.61 advisory.
-  - CVE-2026-106012 (dispatch authorization), CVE-2026-116830 (HTTP/2 DoS), CVE-2026-118028 (rewrite processing after redirect), and CVE-2026-117517 (incomplete open-redirect fix) are covered by the 10.1.62 / 11.0.29 advisories.
-  - CVE-2026-95517 concerns deprecated EncryptInterceptor cluster encryption. Migration to TLS-based clustering rather than a version update alone is relevant if that feature is used.
-- CVE-2026-133325 (Critical; Tenable plugin 383826) affects Tomcat 11.0.28 through 11.0.29, 10.1.62, and 9.0.124. Under the affected cluster TLS 1.3/TLS-PSK configuration, peer authentication is insufficient. Six Critical occurrences are reported by the current scan. The ALERT team confirmed on 12/07/2026 that clustering is not enabled on its Tomcat instances; therefore the vulnerable configuration is reportedly not utilized. The findings remain subject to documented applicability review and/or subsequent scanning.
-- Apache publicly announced Tomcat **11.0.30 on 12/08/2026** (the documentation/changelog is dated 12/03/2026). This release addresses CVE-2026-133325 and is now the preferred security-fixed version on the 11.0.x branch. ISD recommends evaluating 11.0.30 for a tested release. The team's configuration statement supports non-applicability but does not confirm installation of the fixed version.
+- Upgrade to Tomcat 11.0.29, based on the prior UAT confirmation (Production patch version pending verification). Tomcat 10.1.x and 11.0.x remain supported, with no announced EOL date.
+- The upgrade addresses applicable vulnerabilities in older releases, including CVE-2026-101296 (authentication bypass) and CVE-2026-101356 (HTTP/2 information disclosure), fixed in 11.0.27, and CVE-2026-106012, CVE-2026-116830, CVE-2026-118028 and CVE-2026-117517, covered by the 11.0.29 advisories.
+- CVE-2026-133325 (Critical) affects 11.0.29 when clustering uses TLS 1.3/TLS-PSK. The ALERT team confirmed clustering is disabled. Tomcat 11.0.30, announced 12/08/2026, addresses this vulnerability. ISD recommends evaluating the newer version and verifying remediation of the older Tomcat findings.
 
 ### Spring Framework
 
-- The ALERT team confirmed version 7.0.9 as its tested version and stated on 12/07/2026 that moving to 7.0.11 would require an additional patch release. The exact previously installed version is not established by the supplied materials. Version ranges in scanner signatures are not proof of the actual installed version.
-- Spring Framework 7.0.x remains supported (OSS support through July 2027, subject to vendor policy). Older 5.3.x and 6.2.x branches reached the end of OSS support in August 2024 and June 2026 respectively; enterprise support may be available. Version 7.0.9 was published 08/20/2026 and is superseded by 7.0.11 on the same branch, published 11/19/2026. The 7.1.x feature branch is also available; a major/minor migration is not needed to obtain the 7.0.11 fixes.
-- The current Nessus scan identifies 14 Spring Framework occurrences reported outside the legacy remediation timeframes (8 Critical, 4 High, 2 Low). The team states these will be addressed in this release. The following vendor CVEs map to named findings:
-  - CVE-2026-47892: WebFlux functional endpoint header predicate bypass.
-  - CVE-2026-47890 and CVE-2026-59313: corruption of Server-Sent Event streams under applicable rendering configurations; exact plugin/CVE mapping should be checked in the raw scan.
-  - CVE-2026-47888: RSocket SETUP-frame memory leak.
-  - CVE-2026-47885: failure to enforce the configured WebFlux multipart size limit in specific conditions.
-  - CVE-2026-59314: HTTP response or multipart framing splitting associated with Content-Disposition handling.
-  - All these vendor advisories list 7.0.9 as the OSS fixed release. For the two generic multiple-vulnerability plugin groups, retrieve the actual plugin IDs/CVE lists rather than assuming that every August advisory is a detected finding. Nessus severity and vendor CVE severity can differ; retain the scanner's reported severity in the vulnerability summary.
-- Additional vulnerabilities disclosed 11/19/2026 affect 7.0.9 and have fixes in 7.0.11. Examples include CVE-2026-59374 (High, data binding restrictions bypass), CVE-2026-59419 (HTTP client observations DoS), CVE-2026-59418 (WebFlux streaming decoding DoS), CVE-2026-59390 (WebSocket origin validation), CVE-2026-59391 (STOMP message smuggling), CVE-2026-59431 (SpEL collection selection DoS), CVE-2026-59389 (multipart part smuggling), CVE-2026-59398 (parameter-based content negotiation DoS), CVE-2026-59393 (Jaxb2Decoder memory limit bypass), and CVE-2026-59429 (PathPattern DoS). These are vendor advisories, not additional confirmed Nessus occurrences. Applicability depends on the features and configuration used.
-- ISD recommends assessing applicable vulnerabilities in 7.0.9, prioritizing the High data-binding issue, and coordinating a tested upgrade to 7.0.11 or a later security-fixed 7.0.x release within applicable timelines. An additional patch release has not been scheduled in the supplied correspondence.
+- Upgrade to Spring Framework 7.0.9. The exact previous version is unconfirmed. Spring 5.3.x and 6.2.x reached OSS EOL in August 2024 and June 2026, respectively; 7.0.x remains supported through July 2027 under the published OSS lifecycle.
+- Version 7.0.9 addresses CVE-2026-47892 (header predicate bypass), CVE-2026-47890 and CVE-2026-59313 (SSE stream corruption), CVE-2026-47888 (memory leak), CVE-2026-47885 (multipart size limit bypass) and CVE-2026-59314 (response splitting). The team stated the outstanding Spring findings will be addressed in this release.
+- Version 7.0.11, released 11/19/2026, addresses additional vulnerabilities affecting 7.0.9, including CVE-2026-59374 (High, data binding restrictions bypass) and multiple DoS and WebSocket/STOMP vulnerabilities. The team stated a separate patch release is required. ISD recommends assessing applicability and implementing security fixes within applicable remediation timeframes.
 
 ### Microsoft OLE DB Driver for SQL Server
 
-- ALT-4774 replaces SQL Server Native Client 11 (SQLNCLI11) connection managers and applicable SQL Server Agent jobs with the supported Microsoft OLE DB Driver. The previously confirmed target is 19.4.1.0. The exact legacy binary build remains unknown. Microsoft deprecated SNAC for application connectivity and no longer includes it in SQL Server 2022 or SSMS 19; limited component-specific support exceptions apply to SQL Server 2012-2019. The SQL Server 2012 product lifecycle is not automatically the lifecycle of every SQLNCLI11 redistribution.
-- Microsoft OLE DB Driver 19 remains supported, with mainstream support ending 01/11/2028 and no extended support date currently listed (subject to the vendor's future SQL Server release policy). Version 19.4.1 was released 05/09/2025. The team previously explained that it was the latest release when its development effort began.
-- Microsoft released 19.4.4 on 11/30/2026, including security corrections in parameter handling and server-response processing. The release notes do not associate these corrections with specific CVE identifiers. Specific CVE remediation cannot be established without identifying the legacy binary build and matching the applicable vendor advisories. No current Nessus entry is specifically attributed to OLE DB in the supplied scan summary.
-- The ALERT team stated on 12/07/2026 that 19.4.4 is not currently planned but can be tested and deployed later if required. ISD recommends evaluating the newer security-fixed release and validating database connectivity, authentication, encryption/certificate validation, and SSIS/SQL Agent compatibility during testing. The additional driver update is recommended for evaluation; no applicable mandatory remediation requirement for this driver has been established from the supplied evidence.
+- Replace deprecated SQL Server Native Client 11 (SQLNCLI11) with Microsoft OLE DB Driver 19.4.1.0. The exact legacy build is unconfirmed; Native Client has limited component-specific support exceptions. Driver 19 mainstream support ends 01/11/2028.
+- Version 19.4.4, released 11/30/2026, includes additional security fixes involving parameter handling and server-response processing. Specific CVEs are not identified in the release notes, and no driver-specific Nessus finding is established.
+- The team selected 19.4.1.0 when development began and stated that 19.4.4 can be tested and deployed later if required. ISD recommends evaluating the newer version and validating database connectivity, authentication and encryption.
 
 ### Application functionality and integration
 
-- Validate that Terminal ID exclusions and CAD/CSR changes preserve reporting accuracy, authorized access, auditability, and the integrity of the underlying transaction data. Regression testing should include the shared STARS database views, multiple return reasons, and monthly activity totals. The supplied scope does not establish a new data category or authorization change.
+- Validate reporting accuracy, authorized access and transaction data integrity for Terminal ID exclusions, CAD/CSR changes and shared STARS database views.
 
 ## Security Tool Vulnerability Summaries
 
@@ -184,6 +169,47 @@ RA-5 is consistent with the previous template; SI-2 and optional CM-3 are propos
 ---
 
 ## Analyst Appendix (internal review only; not part of the proposed CCB-facing SIA)
+
+### Detailed software security research (supporting evidence)
+
+This change request includes the following software updates:
+
+#### Apache Tomcat
+
+- The previous UAT review confirmed Apache Tomcat 11.0.27, with a planned upgrade to 11.0.29. The current release notes specify Tomcat 11 without an exact patch version; the Production target is presumed to be 11.0.29 based on the prior correspondence and should be verified against deployment evidence. Nessus continues to report older 10.1.x components. Both 10.1.x and 11.0.x are supported branches; Apache does not publish a fixed EOL date for either in the reviewed version table. Tomcat 10.0.x reached EOL on 10/31/2022 and is a distinct branch.
+- Nessus identifies four Critical occurrences associated with older Tomcat 10.1.x releases. The ALERT team stated these will be addressed in this release. Vendor and Tenable references identify the following relevant CVEs:
+  - CVE-2026-101296: authentication bypass in certain JNDI realm configurations; fixed in 10.1.61 / 11.0.27.
+  - CVE-2026-101356: HTTP/2 asynchronous request/response mix-up; fixed in 10.1.61 / 11.0.27.
+  - CVE-2026-88041 and CVE-2026-93446: incomplete cleanup leading to cross-request trailer leakage and intermittent TLS 1.3 connection failure, respectively; addressed in the 10.1.61 advisory.
+  - CVE-2026-106012 (dispatch authorization), CVE-2026-116830 (HTTP/2 DoS), CVE-2026-118028 (rewrite processing after redirect), and CVE-2026-117517 (incomplete open-redirect fix) are covered by the 10.1.62 / 11.0.29 advisories.
+  - CVE-2026-95517 concerns deprecated EncryptInterceptor cluster encryption. Migration to TLS-based clustering rather than a version update alone is relevant if that feature is used.
+- CVE-2026-133325 (Critical; Tenable plugin 383826) affects Tomcat 11.0.28 through 11.0.29, 10.1.62, and 9.0.124. Under the affected cluster TLS 1.3/TLS-PSK configuration, peer authentication is insufficient. Six Critical occurrences are reported by the current scan. The ALERT team confirmed on 12/07/2026 that clustering is not enabled on its Tomcat instances; therefore the vulnerable configuration is reportedly not utilized. The findings remain subject to documented applicability review and/or subsequent scanning.
+- Apache publicly announced Tomcat **11.0.30 on 12/08/2026** (the documentation/changelog is dated 12/03/2026). This release addresses CVE-2026-133325 and is now the preferred security-fixed version on the 11.0.x branch. ISD recommends evaluating 11.0.30 for a tested release. The team's configuration statement supports non-applicability but does not confirm installation of the fixed version.
+
+#### Spring Framework
+
+- The ALERT team confirmed version 7.0.9 as its tested version and stated on 12/07/2026 that moving to 7.0.11 would require an additional patch release. The exact previously installed version is not established by the supplied materials. Version ranges in scanner signatures are not proof of the actual installed version.
+- Spring Framework 7.0.x remains supported (OSS support through July 2027, subject to vendor policy). Older 5.3.x and 6.2.x branches reached the end of OSS support in August 2024 and June 2026 respectively; enterprise support may be available. Version 7.0.9 was published 08/20/2026 and is superseded by 7.0.11 on the same branch, published 11/19/2026. The 7.1.x feature branch is also available; a major/minor migration is not needed to obtain the 7.0.11 fixes.
+- The current Nessus scan identifies 14 Spring Framework occurrences reported outside the legacy remediation timeframes (8 Critical, 4 High, 2 Low). The team states these will be addressed in this release. The following vendor CVEs map to named findings:
+  - CVE-2026-47892: WebFlux functional endpoint header predicate bypass.
+  - CVE-2026-47890 and CVE-2026-59313: corruption of Server-Sent Event streams under applicable rendering configurations; exact plugin/CVE mapping should be checked in the raw scan.
+  - CVE-2026-47888: RSocket SETUP-frame memory leak.
+  - CVE-2026-47885: failure to enforce the configured WebFlux multipart size limit in specific conditions.
+  - CVE-2026-59314: HTTP response or multipart framing splitting associated with Content-Disposition handling.
+  - All these vendor advisories list 7.0.9 as the OSS fixed release. For the two generic multiple-vulnerability plugin groups, retrieve the actual plugin IDs/CVE lists rather than assuming that every August advisory is a detected finding. Nessus severity and vendor CVE severity can differ; retain the scanner's reported severity in the vulnerability summary.
+- Additional vulnerabilities disclosed 11/19/2026 affect 7.0.9 and have fixes in 7.0.11. Examples include CVE-2026-59374 (High, data binding restrictions bypass), CVE-2026-59419 (HTTP client observations DoS), CVE-2026-59418 (WebFlux streaming decoding DoS), CVE-2026-59390 (WebSocket origin validation), CVE-2026-59391 (STOMP message smuggling), CVE-2026-59431 (SpEL collection selection DoS), CVE-2026-59389 (multipart part smuggling), CVE-2026-59398 (parameter-based content negotiation DoS), CVE-2026-59393 (Jaxb2Decoder memory limit bypass), and CVE-2026-59429 (PathPattern DoS). These are vendor advisories, not additional confirmed Nessus occurrences. Applicability depends on the features and configuration used.
+- ISD recommends assessing applicable vulnerabilities in 7.0.9, prioritizing the High data-binding issue, and coordinating a tested upgrade to 7.0.11 or a later security-fixed 7.0.x release within applicable timelines. An additional patch release has not been scheduled in the supplied correspondence.
+
+#### Microsoft OLE DB Driver for SQL Server
+
+- ALT-4774 replaces SQL Server Native Client 11 (SQLNCLI11) connection managers and applicable SQL Server Agent jobs with the supported Microsoft OLE DB Driver. The previously confirmed target is 19.4.1.0. The exact legacy binary build remains unknown. Microsoft deprecated SNAC for application connectivity and no longer includes it in SQL Server 2022 or SSMS 19; limited component-specific support exceptions apply to SQL Server 2012-2019. The SQL Server 2012 product lifecycle is not automatically the lifecycle of every SQLNCLI11 redistribution.
+- Microsoft OLE DB Driver 19 remains supported, with mainstream support ending 01/11/2028 and no extended support date currently listed (subject to the vendor's future SQL Server release policy). Version 19.4.1 was released 05/09/2025. The team previously explained that it was the latest release when its development effort began.
+- Microsoft released 19.4.4 on 11/30/2026, including security corrections in parameter handling and server-response processing. The release notes do not associate these corrections with specific CVE identifiers. Specific CVE remediation cannot be established without identifying the legacy binary build and matching the applicable vendor advisories. No current Nessus entry is specifically attributed to OLE DB in the supplied scan summary.
+- The ALERT team stated on 12/07/2026 that 19.4.4 is not currently planned but can be tested and deployed later if required. ISD recommends evaluating the newer security-fixed release and validating database connectivity, authentication, encryption/certificate validation, and SSIS/SQL Agent compatibility during testing. The additional driver update is recommended for evaluation; no applicable mandatory remediation requirement for this driver has been established from the supplied evidence.
+
+#### Application functionality and integration
+
+- Validate that Terminal ID exclusions and CAD/CSR changes preserve reporting accuracy, authorized access, auditability, and the integrity of the underlying transaction data. Regression testing should include the shared STARS database views, multiple return reasons, and monthly activity totals. The supplied scope does not establish a new data category or authorization change.
 
 ### Required ISD actions before submission
 
