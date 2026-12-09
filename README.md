@@ -13,6 +13,9 @@ Working scripts, security engineering notes, data-call materials, and Security I
 
 ## SIA
 
+New SIA reference files use `sia/<application>/<YYYY-MM-DD>/` (review date). Existing historical links remain unchanged. Keep completed internal SIAs and confidential evidence in approved locations.
+
+- [2026-12-09 SIA public research and section guide](sia/alert/2026-12-09/SIA_public_research_and_section_guide.md)
 - [RFS Release 41.1 SIA review](sia/rfs/RFS_41.1_SIA_Review.md)
 - [DG observations](sia/dg/DG_ISD_Security_Observations.md)
 - [DG presentation preparation](sia/dg/DG_SIA_Presentation_Prep.md)
