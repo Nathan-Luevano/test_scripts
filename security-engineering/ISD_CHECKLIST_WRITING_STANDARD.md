@@ -7,7 +7,7 @@
 
 A dated **ISD:** entry must say what is true or supported by actual configuration evidence, direct internal inspection, an authoritative technical source, or an established application architecture. **Never quote or cite the checklist itself as evidence for the same checklist.** A self-reference is circular and does not validate anything.
 
-Use one concise declarative paragraph per control and environment. State the observed control, how it operates, and the security implication if useful. Favor NAC-specific wording, not generic definitions or a list of checks to perform.
+Use one sufficiently detailed, declarative observation per control and environment. Preserve **specific technical findings, applicable configurations, important exceptions, reviewer-provided context, and established factual explanations** from the existing ISD text unless the reviewer explicitly asks to remove them or contrary evidence shows they are wrong. Do not arbitrarily shorten entries to a single generic sentence. Avoid repetition and unsupported expansion; preserve useful detail without turning the cell into a checklist of tasks.
 
 ### Evidence hierarchy
 
@@ -29,10 +29,11 @@ the application team owns, when necessary].
 Please provide a response in Technical Party POC Updates, column N.
 ```
 
-- **L = PROD**, response in **column N**; **M = Pre-Prod**, response in **column O**.
+- **NAC PROD** uses initial validation **column L** and response **column N**; **NAC Pre-Prod** uses initial validation **column M** and response **column O**. Spell these environment names exactly and consistently, including uppercase `PROD`.
 - **ISD:** is observations only. No `pending validation`, `ISD will check`, `please confirm`, questions, or promises of future work. Do not cite `the NAC checklist` as evidence.
-- **Action Required:** one precise, justified application-team request when truly needed. Keep the existing response-column instruction. Do not ask the application team for evidence ISD can get with existing read access.
+- **Action Required:** one precise, justified application-team request when truly needed. Keep the existing response-column instruction. Do not ask the application team for evidence ISD can get with existing read access. In the separate copy/paste working document, label **NAC PROD | Action Required** and **NAC Pre-Prod | Action Required** for every reviewed control; when no request is necessary, write **Not needed at this stage** outside the actual copy/paste cell, rather than inserting a non-action into the worksheet.
 - **ISD internal follow-up** and **Status guidance** belong in working notes outside the copy/paste cell text; they do not belong in the dated ISD statement.
+- When reviewing Mike's 12 specified controls, provide distinct, complete **NAC PROD observation**, **NAC PROD Action Required decision**, **NAC Pre-Prod observation**, and **NAC Pre-Prod Action Required decision** for each. For checklist controls outside the review scope, keep the existing ISD and application-team wording intact, unless separately instructed.
 - Do not repeat the same application question across controls unless the scope differs materially.
 - Do not declare a control fully implemented solely because Azure supports the feature.
 
