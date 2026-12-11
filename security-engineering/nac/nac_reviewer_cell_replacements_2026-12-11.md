@@ -6,17 +6,19 @@
 
 **Evidence limitation:** Both supplied exports display the Pre-Prod folder and matching aggregate results. Treat the labeled Pre-Prod export as preliminary evidence; PROD-specific results are not independently established. Confirm the selected subscription and rerun or retrieve the correct PROD export before closing. The supplied exports are configuration summaries, not evidence of effective traffic routing or all service settings. The wording below intentionally avoids raw resource identifiers, screenshots and exact environment inventories.
 
-**Paste instructions:** Copy the text under each cell only. Status suggestions and internal follow-ups are outside the cells. Action Required is reserved for specific application team responses. Do not issue conditional questions until the prerequisite internal check is complete.
+**Required writing standard:** Every dated `ISD:` entry is declarative and limited to observations, documented statements or facts established by the cited evidence. No `ISD:` entry should say “pending confirmation,” “ISD will review,” “please confirm,” or otherwise include tasks or requests. Describe the evidence source where a fact is reported rather than independently verified. Under `Action Required:`, specify exactly what the application team must provide, followed by the unchanged response instruction (`Please provide a response in Technical Party POC Updates, column N/O.`). Internal ISD checks belong only under **ISD internal follow-up**, never inside paste-ready ISD text. Avoid assuming that cloud product capability proves resource configuration.
+
+**Paste instructions:** Copy only the `ISD:` paragraph and any `Action Required:` paragraph in each cell. Status guidance and internal follow-ups are not part of the worksheet paste text.
 
 ## 8. Encryption in Transit (row 9)
 
 **L9 | PROD**
 
-2026-12-11 ISD: ISD understands that a configured minimum TLS version of 1.2 does not prevent negotiation of TLS 1.3 where supported. PROD-specific configuration validation is pending confirmation of the Azure export scope.
+2026-12-11 ISD: The NAC checklist documents HTTPS with TLS 1.2 for its application and function services. TLS 1.2 is a minimum protocol version, not a restriction preventing the use of TLS 1.3 where the Azure service supports it.
 
 **M9 | Pre-Prod**
 
-2026-12-11 ISD: ISD identified a minimum TLS version of 1.2 for Storage Accounts, Cosmos DB and Event Hubs. HTTPS-only is enabled for the identified App Services and deployment slots. TLS 1.0 and 1.1 are disabled in APIM frontend and backend settings. A minimum TLS version of 1.2 does not preclude TLS 1.3 where supported. App Service minimum TLS settings were not returned and will be validated internally.
+2026-12-11 ISD: Azure configuration results show a minimum TLS version of 1.2 for identified Storage Accounts, Cosmos DB and Event Hubs; HTTPS-only is enabled for identified App Services and deployment slots. APIM frontend and backend settings disable TLS 1.0 and 1.1. A configured minimum of TLS 1.2 permits TLS 1.3 negotiation where supported.
 
 **Status guidance:** Retain existing Fully Implemented status provisionally; TLS 1.2 minimum alone is not a deficiency. Verify remaining settings internally.
 
@@ -26,11 +28,11 @@
 
 **L15 | PROD**
 
-2026-12-11 ISD: ISD understands that Azure APIM, access control lists and WAFs are utilized for boundary protection. APIM without WAF coverage in all instances was previously discussed with ISD, considering cost and the adequacy of other security measures. PROD-specific configuration validation is pending.
+2026-12-11 ISD: The NAC checklist describes Azure APIM, access control lists and WAF protections as boundary security measures. The documented architecture does not include WAF coverage for APIM in all instances; this design was previously discussed with ISD in the context of cost and other protective measures.
 
 **M15 | Pre-Prod**
 
-2026-12-11 ISD: ISD identified Azure APIM, Network Security Groups, Application Gateways and WAF policies. Access control lists are also used for boundary protection, per prior ISD discussions. APIM without WAF coverage in all instances was previously discussed with ISD, considering cost and the adequacy of other security measures.
+2026-12-11 ISD: Azure configuration results identify APIM, Network Security Groups, Application Gateways and WAF policies. NAC documentation also identifies access control lists for boundary protection. The documented APIM design does not include WAF coverage in all instances and was previously discussed with ISD regarding cost and alternative protections.
 
 **Status guidance:** Partially Implemented, per reviewer recommendation; confirm prior validation.
 
@@ -40,11 +42,11 @@
 
 **L16 | PROD**
 
-2026-12-11 ISD: ISD understands that NAC PROD web applications and APIs are externally facing and utilized by state agencies. WAF coverage and alternative measures for APIM were previously discussed with ISD. PROD-specific WAF configuration validation is pending.
+2026-12-11 ISD: NAC Production web applications and APIs are externally facing for authorized state agency use. NAC documentation describes WAF protection for portions of the application boundary, with APIM excluded from WAF coverage in some instances under the previously discussed design.
 
 **M16 | Pre-Prod**
 
-2026-12-11 ISD: ISD identified Azure Front Door and Application Gateway WAF policies, including enabled policies in Prevention mode. NAC Pre-Prod web applications and APIs are externally facing and utilized by state agencies. WAF coverage and alternative measures for APIM were previously discussed with ISD.
+2026-12-11 ISD: Azure configuration results identify Front Door and Application Gateway WAF policies, including policies enabled in Prevention mode. NAC Pre-Prod web applications and APIs are externally facing for authorized state agency use. NAC documentation describes an exception to WAF coverage for some APIM instances.
 
 **Status guidance:** Partially Implemented, provisional; verify effective WAF coverage.
 
@@ -54,11 +56,11 @@
 
 **L17 | PROD**
 
-2026-12-11 ISD: ISD will review Azure RBAC role assignments and applicable privileges through existing Azure read access to validate least privilege for NAC PROD. PROD-specific export validation is pending.
+2026-12-11 ISD: The NAC checklist identifies Azure-based identity and access controls and describes NAC application access testing under the assessment's access-control requirements.
 
 **M17 | Pre-Prod**
 
-2026-12-11 ISD: ISD identified Azure RBAC role assignments at the subscription, resource group and resource levels. Most role names were not resolved by the Resource Graph query. ISD will review the applicable roles and privileges through Azure IAM to validate least privilege.
+2026-12-11 ISD: Azure Resource Graph results identify role assignments at subscription, resource-group and resource scopes. The query output does not resolve most role names; assignment scope alone does not establish whether the assigned permissions satisfy least privilege.
 
 **Status guidance:** Retain existing status until permissions are evaluated.
 
@@ -68,13 +70,13 @@
 
 **L24 | PROD**
 
-2026-12-11 ISD: ISD understands that NAC utilizes Azure Storage Accounts and that network access requirements may be driven by the cloud architecture. PROD-specific configuration validation is pending.
+2026-12-11 ISD: NAC architecture includes Azure Storage Accounts. Storage network restrictions and private connectivity are applicable to these resources; public service endpoints and anonymous data access are separate security settings.
 
 Action Required: Application Team, please confirm whether the existing Storage Account network access configurations, where public access is required, are due to the NAC Azure cloud architecture, operational requirements or other considerations, such as cost. Please provide a response in Technical Party POC Updates, column N.
 
 **M24 | Pre-Prod**
 
-2026-12-11 ISD: ISD identified secure transfer enforcement, disabled anonymous blob access and private endpoint connection records for Azure Storage Accounts. Network access restrictions are configured for most accounts; some have a default network action of Allow.
+2026-12-11 ISD: Azure configuration results identify secure transfer enforcement, disabled anonymous blob access and private endpoint connection records for Storage Accounts. Most identified accounts use network access restrictions; some show a default network action of Allow.
 
 Action Required: Application Team, please confirm whether the existing Storage Account network access configurations allowing public network access are due to the NAC Azure cloud architecture, operational requirements or other considerations, such as cost. Please provide a response in Technical Party POC Updates, column O.
 
@@ -86,13 +88,13 @@ Action Required: Application Team, please confirm whether the existing Storage A
 
 **L25 | PROD**
 
-2026-12-11 ISD: ISD confirmed that Azure Cosmos DB supports private endpoints. PROD-specific database networking configuration validation is pending.
+2026-12-11 ISD: The NAC checklist identifies Azure-hosted database services as part of the application architecture. Azure Cosmos DB supports private endpoints and network restrictions, including controls that limit access through public service endpoints.
 
 Action Required: Application Team, please confirm whether continued use of public endpoints for Azure Cosmos DB, where applicable, is due to the NAC Azure cloud architecture, operational requirements or other considerations, such as cost. Please provide a response in Technical Party POC Updates, column N.
 
 **M25 | Pre-Prod**
 
-2026-12-11 ISD: ISD identified Azure Cosmos DB accounts configured with a minimum TLS version of 1.2, IP and virtual network restrictions, and private endpoint connection records. Public network access remains enabled. Azure Cosmos DB supports private endpoints.
+2026-12-11 ISD: Azure configuration results identify Cosmos DB accounts with a minimum TLS version of 1.2, IP and virtual-network restrictions, and private endpoint connection records. Public network access is enabled for the identified accounts; this does not by itself establish unrestricted database access.
 
 Action Required: Application Team, please confirm whether continued use of public endpoints for Azure Cosmos DB is due to the NAC Azure cloud architecture, operational requirements or other considerations, such as cost. Please provide a response in Technical Party POC Updates, column O.
 
@@ -104,13 +106,13 @@ Action Required: Application Team, please confirm whether continued use of publi
 
 **L26 | PROD**
 
-2026-12-11 ISD: ISD understands that NAC PROD web applications and APIs are externally facing and utilized by state agencies. Certain Azure resources require public endpoints to support application functionality. PROD-specific configuration validation is pending.
+2026-12-11 ISD: NAC Production web applications and APIs are intentionally externally facing to serve authorized state agencies. The need for public web/API entry points is distinct from public network exposure of supporting databases and storage services.
 
 Action Required: Application Team, please confirm whether public network access for supporting Azure resources, where applicable, is required by the NAC Azure cloud architecture and operational requirements. Please provide a response in Technical Party POC Updates, column N.
 
 **M26 | Pre-Prod**
 
-2026-12-11 ISD: ISD understands that NAC Pre-Prod web applications and APIs are externally facing and utilized by state agencies. Certain Azure resources require public endpoints to support application functionality. ISD identified public network access settings and private endpoint connection records for supporting Azure resources.
+2026-12-11 ISD: NAC Pre-Prod web applications and APIs are intentionally externally facing to serve authorized state agencies. Azure configuration results identify both public network access settings and private endpoint connection records for supporting resources.
 
 Action Required: Application Team, please confirm whether public network access for supporting Azure resources is required by the NAC Azure cloud architecture and operational requirements. Please provide a response in Technical Party POC Updates, column O.
 
@@ -122,11 +124,11 @@ Action Required: Application Team, please confirm whether public network access 
 
 **L32 | PROD**
 
-2026-12-11 ISD: ISD understands that NAC utilizes FNA GitHub for source code management. ISD will confirm this with the AppSec team.
+2026-12-11 ISD: Existing NAC checklist documentation identifies FNA GitHub as the source code management platform used for NAC.
 
 **M32 | Pre-Prod**
 
-2026-12-11 ISD: ISD understands that NAC utilizes FNA GitHub for source code management. ISD will confirm this with the AppSec team.
+2026-12-11 ISD: Existing NAC checklist documentation identifies FNA GitHub as the source code management platform used for NAC.
 
 **Status guidance:** Retain existing status until AppSec confirms repository use.
 
@@ -136,13 +138,13 @@ Action Required: Application Team, please confirm whether public network access 
 
 **L34 | PROD**
 
-2026-12-11 ISD: ISD understands that NAC utilizes FNA GitHub for source code management, pending confirmation with AppSec.
+2026-12-11 ISD: Existing NAC documentation identifies FNA GitHub as a source code management platform. Source code hosting and the security tools integrated into build and deployment pipelines are separate DevSecOps capabilities.
 
 Action Required: Application Team, please confirm whether any additional DevSecOps tools are utilized in support of NAC PROD development and deployment, in addition to FNA GitHub. Please provide a response in Technical Party POC Updates, column N.
 
 **M34 | Pre-Prod**
 
-2026-12-11 ISD: ISD understands that NAC utilizes FNA GitHub for source code management, pending confirmation with AppSec.
+2026-12-11 ISD: Existing NAC documentation identifies FNA GitHub as a source code management platform. Source code hosting and the security tools integrated into build and deployment pipelines are separate DevSecOps capabilities.
 
 Action Required: Application Team, please confirm whether any additional DevSecOps tools are utilized in support of NAC Pre-Prod development and deployment, in addition to FNA GitHub. Please provide a response in Technical Party POC Updates, column O.
 
@@ -154,11 +156,11 @@ Action Required: Application Team, please confirm whether any additional DevSecO
 
 **L37 | PROD**
 
-2026-12-11 ISD: ISD understands that PII is reported to be protected and encrypted. A configured minimum TLS version of 1.2 does not prevent TLS 1.3 negotiation where supported. PROD-specific TLS configuration validation is pending.
+2026-12-11 ISD: The NAC team reports that PII in the Azure environment is protected and encrypted. The documented TLS 1.2 minimum is compatible with TLS 1.3 negotiation where supported; a minimum TLS setting alone does not establish all aspects of PII protection.
 
 **M37 | Pre-Prod**
 
-2026-12-11 ISD: ISD understands that PII is reported to be protected and encrypted. Applicable Azure resources reviewed have a minimum TLS version of 1.2. This does not preclude TLS 1.3 negotiation where supported. The query results do not independently establish which resources contain PII.
+2026-12-11 ISD: The NAC team reports that PII in the Azure environment is protected and encrypted. Azure configuration results show a TLS 1.2 minimum for applicable identified services, which permits TLS 1.3 negotiation where supported. Transport encryption is one component of PII protection.
 
 **Status guidance:** Retain existing status and prior non-TLS analysis.
 
@@ -168,11 +170,11 @@ Action Required: Application Team, please confirm whether any additional DevSecO
 
 **L49 | PROD**
 
-2026-12-11 ISD: ISD will coordinate with the ISD Splunk team to identify the email distribution list utilized for NAC PROD Splunk alerts.
+2026-12-11 ISD: NAC documentation identifies Splunk alerting and an Alert Email Address control. The existing checklist materials do not identify a specific Production alert notification distribution list.
 
 **M49 | Pre-Prod**
 
-2026-12-11 ISD: ISD will coordinate with the ISD Splunk team to identify the email distribution list utilized for NAC Pre-Prod Splunk alerts.
+2026-12-11 ISD: NAC documentation identifies Splunk alerting and an Alert Email Address control. The existing checklist materials do not identify a specific Pre-Prod alert notification distribution list.
 
 **Status guidance:** Retain existing status until confirmed.
 
@@ -182,11 +184,11 @@ Action Required: Application Team, please confirm whether any additional DevSecO
 
 **L51 | PROD**
 
-2026-12-11 ISD: ISD understands that NAC API keys are rotated on a two-year schedule, as previously indicated. ISD will coordinate with the RMF team to confirm whether the applicable ISAs reflect this schedule.
+2026-12-11 ISD: NAC documentation describes a two-year API key rotation schedule. The applicable interconnection security agreements (ISAs) are the authoritative records for agreed key rotation requirements.
 
 **M51 | Pre-Prod**
 
-2026-12-11 ISD: ISD understands that NAC API keys are rotated on a two-year schedule, as previously indicated. ISD will coordinate with the RMF team to confirm whether the applicable ISAs reflect this schedule.
+2026-12-11 ISD: NAC documentation describes a two-year API key rotation schedule. The applicable interconnection security agreements (ISAs) are the authoritative records for agreed key rotation requirements.
 
 **Status guidance:** Retain existing status pending RMF confirmation.
 
