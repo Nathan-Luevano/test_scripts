@@ -373,11 +373,7 @@ Please provide a response in Technical Party POC Updates, column O.
 
 **Reviewer-only status guidance:** Retain the existing implementation status. The ISA excerpt establishes annual rotation language, not formal approval or actual enforcement of a two-year interval. Raise the reported ISA expiration separately with the reviewer.
 
-**ISD internal follow-up (not worksheet text):** Ask Mike Chapman whether the API key rotation language can be updated to reflect the proposed two-year interval when the ISAs are renewed once the CMA is finalized.
-
-**Teams follow-up draft:**
-
-Thanks Mike! Do you know if the API key rotation language can be updated to reflect the two-year interval when the ISAs are renewed once the CMA is finalized?
+**ISD internal follow-up (not worksheet text):** None at this time. RMF provided the existing annual rotation language and explained the status of the ISAs. Any additional coordination is at the reviewer's discretion. The expiration of the ISAs does not establish that API key rotation is no longer required.
 
 ---
 
