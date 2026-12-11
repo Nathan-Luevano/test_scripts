@@ -354,7 +354,7 @@ Please provide a response in Technical Party POC Updates, column O.
 **NAC PROD | Initial Validation, column L**
 
 ```text
-2026-12-11 ISD: NAC has proposed a two-year API key rotation interval for its integrations. The relevant interconnection security agreements (ISAs) define the agreed security requirements for exchanging information with partner systems, including any key rotation obligations. The proposal of a two-year interval does not, by itself, establish that existing NAC PROD keys are rotated on that interval or that every applicable ISA has been updated from any previous annual requirement.
+2026-12-11 ISD: The NAC application team previously agreed to a proposed two-year API key rotation interval. However, the ISA language provided by the NAC RMF POC specifies annual API key rotation. The NAC RMF POC indicated that the existing Interconnection Security Agreements (ISAs) are currently expired due to the associated Computer Matching Agreement (CMA) being on hold for over a year.
 ```
 
 **NAC PROD | Action Required, response column N**
@@ -364,16 +364,20 @@ Please provide a response in Technical Party POC Updates, column O.
 **NAC Pre-Prod | Initial Validation, column M**
 
 ```text
-2026-12-11 ISD: NAC has proposed a two-year API key rotation interval for its integrations, including where corresponding keys are used in NAC Pre-Prod. The applicable interconnection security agreements (ISAs) provide the formal schedule and obligations for the connected systems. Proposed operational timing and an agreed contractual or interconnection requirement are distinct; the reviewed materials do not independently establish that the two-year interval has been incorporated into every applicable ISA or implemented for each key.
+2026-12-11 ISD: The NAC application team previously agreed to a proposed two-year API key rotation interval. However, the ISA language provided by the NAC RMF POC specifies annual API key rotation. The NAC RMF POC indicated that the existing Interconnection Security Agreements (ISAs) are currently expired due to the associated Computer Matching Agreement (CMA) being on hold for over a year.
 ```
 
 **NAC Pre-Prod | Action Required, response column O**
 
 **Not needed at this stage.** Do not add an Action Required sentence to the Pre-Prod cell.
 
-**Reviewer-only status guidance:** No application-team request yet. Mike specifically directed consultation with Mike Chapman, NAC RMF POC, before asking the team to change or explain the ISA interval.
+**Reviewer-only status guidance:** Retain the existing implementation status. The ISA excerpt establishes annual rotation language, not formal approval or actual enforcement of a two-year interval. Raise the reported ISA expiration separately with the reviewer.
 
-**ISD internal follow-up (not worksheet text):** Ask Mike Chapman whether applicable NAC ISAs specify annual rotation or a two-year interval. If they specify annual rotation, request the status and agreement-renewal timeline for aligning ISAs to the proposed two-year schedule. Do not claim the two-year interval is formally approved or currently enforced without confirmation.
+**ISD internal follow-up (not worksheet text):** Ask Mike Chapman whether the API key rotation language can be updated to reflect the proposed two-year interval when the ISAs are renewed once the CMA is finalized.
+
+**Teams follow-up draft:**
+
+Thanks Mike! Do you know if the API key rotation language can be updated to reflect the two-year interval when the ISAs are renewed once the CMA is finalized?
 
 ---
 
