@@ -322,30 +322,34 @@ Please provide a response in Technical Party POC Updates, column O.
 **NAC PROD | Initial Validation, column L**
 
 ```text
-2026-12-11 ISD: NAC PROD is integrated with Splunk for security log monitoring and alerting. The alert email recipient or distribution group is a separate operational setting from forwarding logs to Splunk; it determines where triggered notifications are delivered. The reviewed NAC Azure Resource Graph configuration does not establish the actual NAC PROD Splunk alert recipient, so no specific mailbox is attributed without independent alerting evidence.
+2026-12-11 ISD: The ISD Splunk team identified NACTEAM-Security@usda.gov as the email distribution address utilized for NAC Splunk alerts.
+
+Action Required: Application Team, please confirm that the identified email distribution address remains accurate for NAC PROD.
+
+Please provide a response in Technical Party POC Updates, column N.
 ```
 
 **NAC PROD | Action Required, response column N**
 
-**Not needed at this stage.** Do not add an Action Required sentence to the PROD cell.
+Application Team to confirm the accuracy of the identified distribution address, as included in the paste-ready cell above.
 
 **NAC Pre-Prod | Initial Validation, column M**
 
 ```text
-2026-12-11 ISD: NAC Pre-Prod uses Splunk for security event monitoring in the established NAC monitoring design. The alert recipient or distribution list determines who receives notifications and is separate from whether logs are collected or analyzed. The reviewed Azure resource inventory does not identify the actual NAC Pre-Prod Splunk notification mailbox; a recipient should be named only after inspection of the applicable Splunk alert configuration or confirmation from the ISD monitoring team.
+2026-12-11 ISD: The ISD Splunk team identified NACTEAM-Security@usda.gov as the email distribution address utilized for NAC Splunk alerts.
+
+Action Required: Application Team, please confirm that the identified email distribution address remains accurate for NAC Pre-Prod.
+
+Please provide a response in Technical Party POC Updates, column O.
 ```
 
 **NAC Pre-Prod | Action Required, response column O**
 
-**Not needed at this stage.** Do not add an Action Required sentence to the Pre-Prod cell.
+Application Team to confirm the accuracy of the identified distribution address, as included in the paste-ready cell above.
 
-**Conditional follow-up only after ISD identifies actual alert recipients:**
-- NAC PROD: Once Hunter or Celeste identifies the verified NAC PROD distribution list: Action Required: Application Team, please confirm that the [verified NAC PROD Splunk alert distribution address] remains the correct recipient for NAC PROD security alerts. Please provide a response in Technical Party POC Updates, column N.
-- NAC Pre-Prod: Once Hunter or Celeste identifies the verified NAC Pre-Prod distribution list: Action Required: Application Team, please confirm that the [verified NAC Pre-Prod Splunk alert distribution address] remains the correct recipient for NAC Pre-Prod security alerts. Please provide a response in Technical Party POC Updates, column O.
+**Reviewer-only status guidance:** Celeste from the ISD Splunk team identified the NAC alert distribution address on 2026-12-11 in response to the inquiry covering PROD and Pre-Prod. This establishes the address reported by ISD, not independently tested alert delivery or separate environment-specific routing. Application Team confirmation of the address remains requested.
 
-**Reviewer-only status guidance:** No application-team request until ISD identifies the actual alert distribution list. Mike directed confirmation with Hunter or Celeste, followed by application-team confirmation of continued accuracy.
-
-**ISD internal follow-up (not worksheet text):** Contact Hunter and Celeste to identify the actual NAC PROD and Pre-Prod Splunk alert email addresses/distribution lists. Check alert rule or delivery evidence internally. Once confirmed, include the real address in the appropriate dated observation and use the conditional Action Required text below.
+**ISD internal follow-up (not worksheet text):** No additional address-discovery follow-up is needed at this time. Retain Celeste's confirmation in the approved evidence location.
 
 ---
 
