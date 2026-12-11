@@ -1,53 +1,76 @@
-# ISD Initial Validation Writing Standard
+# ISD Security Engineering Checklist Writing Standard
 
-**Scope:** ISD Security Engineering checklists, including NAC and future PROD/Pre-Prod initial validation revisions.
+**Updated:** 2026-12-11  
+**Applies to:** PROD and Pre-Prod Initial Validation cells in NAC and future security engineering checklists.
 
-## Mandatory cell structure
+## Core rule: ISD entries are independent security observations
+
+A dated **ISD:** entry must say what is true or supported by actual configuration evidence, direct internal inspection, an authoritative technical source, or an established application architecture. **Never quote or cite the checklist itself as evidence for the same checklist.** A self-reference is circular and does not validate anything.
+
+Use one concise declarative paragraph per control and environment. State the observed control, how it operates, and the security implication if useful. Favor NAC-specific wording, not generic definitions or a list of checks to perform.
+
+### Evidence hierarchy
+
+1. **Direct configuration evidence:** Azure Resource Graph output, Azure Portal settings, relevant connected services, or an independent scan. Write `NAC Pre-Prod uses...`, `NAC has...`, or `The reviewed resources are configured...` only when the observed result actually supports it.
+2. **Verified architecture/operational fact:** Such as NAC's external state-agency web/API use or an established APIM/WAF exception discussed with ISD. State the fact naturally, without referring to its checklist row.
+3. **Microsoft service behavior:** Explain a relevant platform fact (e.g. Azure Cosmos DB supports private endpoints, or a TLS 1.2 minimum does not disable TLS 1.3). **Do not mistake service capability for proof of an individual resource's configuration.**
+4. **Unverified team assertion:** If necessary, attribute the assertion directly to the responsible team, not to an earlier checklist cell. Never convert an unverified assertion into an independently validated fact.
+
+**Environment boundary:** PROD and Pre-Prod evidence are distinct. A Pre-Prod-only export is not evidence of PROD settings. If independent PROD evidence is unavailable, restrict the PROD ISD paragraph to independently established architecture/platform facts; put the missing technical check in a separate **ISD internal follow-up**, not inside the dated ISD statement. Never invent a PROD result.
+
+### Required cell layout
 
 ```text
-YYYY-MM-DD ISD: [Concise declarative statement identifying the observed configuration,
-documented application behavior, or other evidence-supported fact.]
+YYYY-MM-DD ISD: [Independent, affirmative, concise observation of what the
+service or NAC environment is doing, with only the detail supported by evidence.]
 
-Action Required: Application Team, please [specific question, response, artifact,
-or configuration rationale needed from the application team].
+Action Required: Application Team, please [specific information or rationale
+the application team owns, when necessary].
 Please provide a response in Technical Party POC Updates, column N.
 ```
 
-- For **PROD**, use response **column N**; for **Pre-Prod**, **column O**.
-- **Only include Action Required when application-team input is actually needed.**
-- Statements under `ISD:` are **observations, not tasks, plans or validation work orders**.
-- Do not write `pending validation`, `ISD will verify`, `we need to check`, `please confirm`, or a hypothetical unproven condition inside the dated ISD paragraph.
-- Where a fact is from the **application team's submitted documentation**, attribute it: `The NAC checklist states...` or `The application team reports...`. Do not rebrand an assertion as an independently verified observation.
-- Where a fact is from Azure Resource Graph, say `Azure configuration results identify...`. Do not infer runtime enforcement from cloud service capability, or infer all PROD resources from a Pre-Prod-only export.
-- Separate the internal ISD/reviewer follow-ups from worksheet paste-ready text. Reviewer notes and status guidance belong outside the dated ISD paragraph.
-- Do not add a question simply to fill the Action Required section. Avoid duplicate questions across controls.
-- Retain dated entries and keep language concise and specific to the control.
+- **L = PROD**, response in **column N**; **M = Pre-Prod**, response in **column O**.
+- **ISD:** is observations only. No `pending validation`, `ISD will check`, `please confirm`, questions, or promises of future work. Do not cite `the NAC checklist` as evidence.
+- **Action Required:** one precise, justified application-team request when truly needed. Keep the existing response-column instruction. Do not ask the application team for evidence ISD can get with existing read access.
+- **ISD internal follow-up** and **Status guidance** belong in working notes outside the copy/paste cell text; they do not belong in the dated ISD statement.
+- Do not repeat the same application question across controls unless the scope differs materially.
+- Do not declare a control fully implemented solely because Azure supports the feature.
 
-## Encryption-in-transit example
+## Example: Encryption in Transit
 
 ```text
-YYYY-MM-DD ISD: Azure configuration results identify a minimum TLS version
-of 1.2 for the reviewed services. A minimum of TLS 1.2 permits TLS 1.3
-connections where supported by the Azure service.
+2026-12-11 ISD: NAC Pre-Prod Storage Accounts, Cosmos DB and Event Hubs
+have a configured minimum TLS version of 1.2. Reviewed App Services
+require HTTPS, and APIM settings disable TLS 1.0 and 1.1. TLS 1.2 is a
+minimum version, not a maximum, so compatible Azure endpoints also
+permit TLS 1.3 connections.
 ```
 
-A TLS 1.2 **minimum** does not mean TLS 1.3 is disabled. Do not claim TLS 1.3 has been negotiated by a particular resource without supporting evidence. Microsoft documents TLS 1.2 as the default minimum for Azure App Service and Azure Storage; Storage supports TLS 1.3 but currently does not allow setting TLS 1.3 as the account minimum.
+**Technical nuance:** A `minimum TLS version = 1.2` permits TLS 1.2 and later supported protocols. Microsoft documents TLS 1.3 support in Azure App Service, Azure Functions (App Service-hosted), API Management and Azure Storage. Azure Storage supports TLS 1.3 but does **not** currently permit configuring 1.3 as the storage-account *minimum*. TLS 1.3 *support* is not proof that a specific NAC client connection negotiated TLS 1.3. Azure App Service's site and SCM (deployment) TLS settings are separate, and Azure Resource Graph may not return `siteConfig`; do not assert those minimum settings were inspected when they were not.
 
-**References:**
-- [Azure App Service TLS](https://learn.microsoft.com/en-us/azure/app-service/overview-tls)
-- [Azure Storage minimum TLS](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version)
-
-## Action Required example
+## Example: Database Security
 
 ```text
-YYYY-MM-DD ISD: Azure configuration results identify public network access
-enabled with IP and virtual network restrictions on the reviewed Cosmos DB
-accounts.
+2026-12-11 ISD: NAC Pre-Prod Cosmos DB accounts have private endpoint
+connection records and IP/virtual-network restrictions. Public network
+access is enabled, but this does not mean the accounts allow
+unrestricted or unauthenticated access.
 
 Action Required: Application Team, please explain the architectural or
-operational requirement for retaining public network access to these
-database accounts.
+operational reason for retaining public network access for these accounts.
 Please provide a response in Technical Party POC Updates, column O.
 ```
 
-**No ungrounded educated guesses:** For uncertain points, provide the most defensible high-level observation with the evidence source identified. Keep assumptions in separate internal notes, or request material missing facts through a precise Action Required when it belongs to the application team.
+Private endpoint records do not alone establish that the connection is approved, in use, or that the public endpoint is disabled. Azure Storage public network access and anonymous blob access are separate settings. WAF policy presence alone does not establish attachment to every public route. RBAC role-assignment presence alone does not establish least privilege.
+
+## Internal evidence and review
+
+Keep the link to each relevant Azure query/export, portal inspection, owner correspondence, or technical reference in **reviewer notes** outside the cell. If the evidence does not establish a NAC-specific claim, do not manufacture one. Prefer a narrowly true factual observation and keep the unresolved check internal. Additional app-team questions belong only where the team must supply architecture/rationale not otherwise observable.
+
+## Technical references (outside worksheet text)
+
+- [App Service and Functions: minimum inbound and SCM TLS configuration](https://learn.microsoft.com/en-us/azure/app-service/tls-minimum-version)
+- [Azure Storage minimum TLS requirements and TLS 1.3 support](https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version)
+- [Azure API Management TLS security](https://learn.microsoft.com/en-us/azure/api-management/secure-api-management)
+- [Azure Cosmos DB private endpoints](https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-configure-private-endpoints)
+- [Azure RBAC scope](https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview)
