@@ -1,0 +1,157 @@
+**Security Impact Analysis**
+
+ALF-SPW Release 6.5 \| Final reviewer draft
+
+CR202612040855 • Planned deployment: 12/18/2026 • Updated: 12/16/2026
+
+# 1. Proposed Change Summary
+
+SPW Release 6.5
+
+# 2. Description of Proposed Changes
+
+SPW Release 6.5 is a maintenance release that includes software upgrades to MediaWiki, PHP, and Matomo to address security vulnerabilities and maintain application functionality. Retain the official release notes as an attachment.
+
+| Software        | Target version                       |
+|-----------------|--------------------------------------|
+| MediaWiki       | 1.43.11                              |
+| PHP             | 8.2.35                               |
+| Matomo          | 5.14.3                               |
+| AWS RDS (MySQL) | 8.4.9 (not identified as an upgrade) |
+
+# 3. ISD Recommendation
+
+**Conditionally Approve**
+
+# 4. ISD Analysis: Potential Cybersecurity/Privacy Issues and Challenges
+
+ISD has identified positive security impacts from this SPW Release 6.5 change request due to software upgrades addressing security vulnerabilities. However, outstanding security vulnerabilities remain associated with the proposed software versions. There are also outstanding vulnerabilities identified by the following vulnerability scanning tool(s): Tenable Nessus and Invicti.
+
+# 5. ISD Security Observations
+
+## MediaWiki 1.43.11
+
+- MediaWiki 1.43 is a Long-Term Support (LTS) release supported through December 2027. Subsequent security releases 1.43.12 and 1.43.14 address additional vulnerabilities involving access control, cross-site scripting (XSS), and information disclosure.
+
+- The application team stated that version 1.43.14 cannot be incorporated into the December 18 release due to implementation, testing, and UAT requirements. The team plans to implement the latest stable version during its Q2 maintenance release.
+
+- ISD recommends upgrading to the latest supported security-patched version within applicable remediation timeframes.
+
+*References:* [<u>MediaWiki 1.43 release notes</u>](https://www.mediawiki.org/wiki/Release_notes/1.43)
+
+# 5. ISD Security Observations (continued)
+
+## PHP 8.2.35
+
+- The application team reported that the two PHP KEVs, CVE-2026-109618 and CVE-2026-109619, have been addressed and provided supporting correspondence. Remediation must be validated against applicable CPOC findings and the actual SPW deployment runtime.
+
+- PHP 8.2 reaches upstream end of life on 12/31/2026. ISD recommends migrating to a supported PHP branch or documenting applicable extended vendor security support.
+
+*References:* [<u>PHP 8.2.35</u>](https://www.php.net/releases/8_2_35.php) \| [<u>CVE-2026-109618</u>](https://nvd.nist.gov/vuln/detail/CVE-2026-109618) \| [<u>CVE-2026-109619</u>](https://nvd.nist.gov/vuln/detail/CVE-2026-109619) \| [<u>CISA KEV Catalog</u>](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) \| [<u>PHP support lifecycle</u>](https://www.php.net/supported-versions.php)
+
+## Matomo 5.14.3
+
+- Matomo 5.14.3 is a maintenance release containing general fixes. Matomo 5.14.4 was identified in the prior review as a subsequent release containing security improvements. ISD recommends reviewing applicable security updates and incorporating them within permitted remediation timeframes.
+
+*References:* [<u>Matomo 5.14.3</u>](https://matomo.org/changelog/matomo-5-14-3/) \| [<u>Matomo 5.14.4</u>](https://matomo.org/changelog/matomo-5-14-4/)
+
+## AWS RDS (MySQL) 8.4.9
+
+- MySQL 8.4.9 is listed in the release documentation; however, a database version upgrade is not identified as part of this change request.
+
+*References:* [<u>AWS RDS MySQL version management</u>](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html)
+
+# 6. Security Tool Vulnerability Summaries
+
+## Tenable Nessus Vulnerability Summary
+
+Retain the existing generated scan summary, dates, and vulnerability counts. Insert the following notes beneath the corresponding outside-remediation findings:
+
+**1 Critical: Amazon Linux 2023 mariadb-connector-c**
+
+The application team stated that they are coordinating with ISD to investigate and address this finding, which may be associated with older package versions retained following DNF updates. Remediation status is pending validation.
+
+**6 High: acl, graphite2, lcms2, libde265 (two findings), policycoreutils**
+
+The application team stated that they are coordinating with ISD to investigate and address these findings, which may be associated with older package versions retained following DNF updates. Remediation status is pending validation.
+
+**2 Medium: libgcrypt and libXpm**
+
+The application team stated that they are coordinating with ISD to investigate and address these findings. Remediation status is pending validation.
+
+**15 High: OpenSSL versions prior to 3.5.10**
+
+As per the application team, these vulnerabilities were remediated on 12/15/2026. Remediation is pending verification through subsequent vulnerability scan results.
+
+# 6. Security Tool Vulnerability Summaries (continued)
+
+## Invicti Vulnerability Summary
+
+Retain the existing generated summary. Add the following note beneath the High severity out-of-date Moment.js finding:
+
+The application team has reached out to the appropriate ISD point of contact requesting an update regarding this finding. Remediation status and the planned corrective action are pending confirmation.
+
+## SonarQube Vulnerability Summary
+
+Retain the existing summary reporting zero identified vulnerabilities, subject to confirmation that the scan covers the applicable codebase and release.
+
+# 7. Detailed ISD Recommendation with Conditions
+
+ISD recommends conditional approval with the following conditions:
+
+- The application team must address applicable MediaWiki and Matomo security vulnerabilities within permitted remediation timeframes.
+
+- The application team must migrate to a supported PHP version prior to PHP 8.2 reaching end of life on 12/31/2026 or provide documentation of applicable extended vendor security support.
+
+- The application team must coordinate with ISD to validate the outstanding Amazon Linux package findings and provide remediation status and planned remediation dates for any remaining applicable vulnerabilities.
+
+- The application team must provide ISD with an update and planned remediation date for the outstanding High severity Invicti Moment.js finding.
+
+- Prioritize the delayed remediation of overdue vulnerabilities based on risk posed and severity score.
+
+- Remediate vulnerabilities within applicable remediation timeframes in accordance with USDA Departmental Regulation (DR) 3530-006, Scanning and Remediation of Configuration and Patch Vulnerabilities, and applicable departmental vulnerability remediation guidance.
+
+# 8. Risk Management Summary
+
+| Question                                                                  | Response |
+|---------------------------------------------------------------------------|----------|
+| Is the technical/project lead aware of potential security-related issues? | Yes      |
+| Have components and/or software been scanned?                             | Yes      |
+| Are there known vulnerabilities?                                          | Yes      |
+| Were privacy/PII concerns identified from the change request?             | No       |
+| Were records management concerns identified from the change request?      | No       |
+
+# 9. Impacted NIST SP 800-53 Controls
+
+| Control | Description                           | Status                                                           |
+|---------|---------------------------------------|------------------------------------------------------------------|
+| RA-5    | Vulnerability Monitoring and Scanning | Remediate findings within applicable timeframes.                 |
+| SI-2    | Flaw Remediation                      | Maintain supported versions and apply required security updates. |
+
+# 10. Reviewer Verification \| Internal Working Notes
+
+The following items are reviewer checks, not additional approved SIA conditions. Complete them in the authorized work environment before CCB submission.
+
+- Confirm the actual PHP runtime in SPW and validate KEV remediation with UV/CPOC. The supporting correspondence shows a different PHP branch than the release notes; the evidence does not independently establish coverage of the target runtime.
+
+- Recheck current vendor advisories for the exact target PHP, MediaWiki, and Matomo versions, including subsequent PHP 8.2 security releases, and establish applicable remediation dates. Public advisory links are carried forward from the prior draft and have not been independently revalidated in this formatting pass.
+
+- Confirm whether any remaining applicable KEVs affect publicly exposed assets and trigger mandatory remediation or shutdown requirements. Conditional approval does not override these obligations.
+
+- Confirm that the proposed Q2 MediaWiki schedule complies with applicable remediation deadlines; do not treat the proposed schedule as an authorized exception.
+
+- Reconcile the nine overdue Amazon Linux findings with the correspondence referencing ten breached findings. Do not classify retained DNF packages as false positives without validation.
+
+- Verify the reported OpenSSL remediation against a subsequent scan. Retain original counts until validated; the 24 instances discussed in the correspondence are not necessarily the full scan total.
+
+- Confirm the detected Moment.js version, applicable advisory, and corrective action. Do not assign a specific CVE without matching the scanner evidence.
+
+- Retain the verified CR metadata, ATO information, complete scanner tables, standard USDA/FNA requirements, and approved handling markings from the official SIA template. These source sections are not reproduced in full here.
+
+## Recommendation rationale
+
+The release provides positive security improvements and the application team has supplied responses to outstanding findings. Conditional approval is a proposed ISD recommendation, subject to the applicable KEV requirements and reviewer validation. If a mandatory restriction applies, reassess the recommendation before CCB submission.
+
+## Handling
+
+Use only within the authorized work environment. Preserve applicable source-document handling restrictions and confirm the required markings before forwarding.
