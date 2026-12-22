@@ -13,6 +13,9 @@ Working scripts, security engineering notes, data-call materials, and Security I
 
 ## SIA
 
+- **[SIA review and drafting playbook](sia/tools/SIA_review_and_drafting_playbook.md)** - Start here for change scope, reviewer expectations, lifecycle analysis, vulnerability evidence, conditions, infrastructure reviews and concise wording.
+- [Software version, CVE and lifecycle standard](sia/tools/SIA_security_observations_version_CVE_standard.md)
+
 - [PSTTT public research and section guide (2026-12-09)](sia/psttt/2026-12-09/SIA_public_research_and_section_guide.md)
 
 New SIA reference files use `sia/<application>/<YYYY-MM-DD>/` (review date). Historical references have been moved into dated folders using the original file creation commit dates. Update any saved bookmarks. Keep completed internal SIAs and confidential evidence in approved locations.
