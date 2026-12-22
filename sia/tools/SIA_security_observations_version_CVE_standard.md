@@ -1,6 +1,6 @@
 # SIA Security Observations: Version, CVE, and Lifecycle Standard
 
-**Purpose:** Reusable, concise guidance for ISD Security Impact Analyses (SIAs) involving upgrades, patch releases, framework migrations, or vulnerable software. Apply only where a software version actually changes. Infrastructure retirement/decommissioning SIAs use decommissioning and exposure-reduction observations instead.
+**Purpose:** Reusable, concise guidance for ISD Security Impact Analyses (SIAs) involving upgrades, patch releases, framework migrations, or vulnerable software. Use the full version-to-version CVE analysis when a software version actually changes. When existing software is identified as out of support, or a team explains deferred remediation by citing lifecycle upgrades, use the separate support analysis below even if no software upgrade is in scope for the CR. Infrastructure retirement/decommissioning SIAs use change-specific observations. See the [SIA review and drafting playbook](SIA_review_and_drafting_playbook.md) for scope, wording, vulnerability evidence, lifecycle follow-up, and infrastructure guidance.
 
 ## Required research and evidence, per component
 
@@ -12,6 +12,20 @@
 6. **Support / EOL.** Record the vendor-confirmed support status and EOL/end-of-security-support date for both the proposed and recommended versions. EOL generally applies to a **major/minor support line**, not individual patch builds: explicitly say so when both versions share the same lifecycle. Differentiate end of general maintenance, end of security support, and final EOL if the vendor distinguishes them. Link the official lifecycle page.
 7. **Team communication.** When the proposed release omits known applicable fixes, ask a single targeted, non-duplicative question: why that version, whether the patched same-branch release can be adopted, and whether a compatibility, testing, vendor, freeze, or rollout constraint exists. Record the team's response faithfully with date, attribution, and any specific timeline, not assumptions. Ask only what supplied release notes and correspondence do not already answer.
 8. **Decision relevance.** Clearly distinguish **new risks introduced by the CR**, **existing inherited platform findings**, and **mitigations accomplished by this release**. Escalate Critical/High, confirmed KEVs, overdue remediation, and exposure to public-facing assets under verified applicable departmental guidance. Consult responsible platform owners when findings belong to vendor-controlled or managed packages; do not recommend independent COTS dependency updates.
+
+## Existing software lifecycle analysis (reviewer feedback, December 22, 2026)
+
+When existing software and planned upgrades are mentioned in connection with a vulnerability or deferred remediation, record the owner's reported **current** version, vendor/distribution, target version if known, scheduled release or timeframe, tracking status and reason for deferment. Distinguish future upgrade activities from the change under review.
+
+- Independently verify support status for each current support line using official vendor links. Distinguish active or maintenance security support, end of open-source support, extended/commercial coverage, last planned update and EOL. Do not assume the same support dates for all Java distributions or package sources.
+- Compare the supported-through date with the planned upgrade date and explicitly identify a gap or unsupported period when applicable. If a team only provides a year, retain that precision.
+- In the relevant vulnerability note, separate **Application team statement** from **ISD Comments**. Use brief bullets such as "[Product branch] | No longer supported. [Linked lifecycle milestone] ended [date]." or "[Product branch] | Still supported. [Linked support end date]; planned upgrade [date/timeframe]."
+- If healthy and scoped enterprise scans did not identify vulnerabilities for that product, state the scoped scan observation with a date. Unsupported status still warrants assessment even if no scanner findings were identified, and still-supported status does not establish that all security patches are installed.
+- Where the actual distribution or support coverage is uncertain, explicitly qualify the lifecycle determination and confirm when decision-relevant.
+- Identify confirmed out-of-support software for the applicable VPMWG replacement-progress follow-up condition. List only the applicable EOL components and dates. Supported software may require separate vulnerability or schedule action where justified.
+- Apply the detailed current-to-proposed CVE comparison above to actual version changes. For a future upgrade not in the CR, avoid implying remediation or requiring an exact future patch target unless a particular risk or reviewer question makes it necessary.
+
+See the [playbook's lifecycle section](SIA_review_and_drafting_playbook.md#3-software-support-and-lifecycle-analysis) for example wording and verified public reference sources.
 
 ## Standard output format (copy and paste)
 
