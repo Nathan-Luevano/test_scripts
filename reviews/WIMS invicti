@@ -1,0 +1,210 @@
+# WIMS Public-UAT | Invicti Finding(s) Review
+
+## Affected URLs (Representative Evidence)
+
+- https://fncs--uat.sandbox.my.site.com/wims/s/
+- https://fncs--uat.sandbox.my.site.com/wims/.well-known/
+- https://fncs--uat.sandbox.my.site.com/wims/login
+- https://fncs--uat.sandbox.my.site.com/dataset/login?startURL=%2Fdataset%2Fsfsites%2F
+
+## Table of Vulnerabilities
+
+| Severity | Vulnerability | Status |
+|---|---|---|
+| Medium | Open Redirection (DOM based) (8 instances) | False Positive (proposed disposition) |
+
+## Detailed Vulnerability Review
+
+### WIMS Public-UAT
+
+**1. Open Redirection (DOM based): False Positive**
+
+These findings have been identified as False Positives. DOM-based open redirection occurs when an application uses unvalidated user input to redirect a user to an unauthorized external website. An example is where an attacker uses a trusted application URL to redirect a user to a fraudulent login page.
+
+The responses associated with `/wims/s/` and `/wims/.well-known/` contain the `redirectOnLoad()` function, which uses `window.location.replace()` and `window.location.href` to direct users to a predefined, same-origin Salesforce login URL. The `startURL` parameter preserves the originally requested resource as a relative, URL-encoded application path.
+
+The responses associated with `/wims/login` and `/dataset/login` contain the JavaScript statement `top.location = self.location`, which attempts to prevent the login page from being embedded within another webpage. This functionality, known as frame busting, is further supported by the following HTTP response headers:
+
+- `Content-Security-Policy: frame-ancestors 'none'`
+- `X-Frame-Options: DENY`
+
+The reviewed responses demonstrate legitimate Salesforce authentication redirection and frame-busting functionality rather than demonstrating an attacker-controlled redirect to an unauthorized external website.
+
+## HTTP Request and Response Data
+
+The following four representative captures cover the distinct request and response patterns observed across the eight findings. The excerpts have been shortened and reformatted for readability. `[...]` denotes omitted content.
+
+### 1. /wims/s/ (Vulnerability 8)
+
+**HTTP Request**
+
+```http
+GET /wims/s/ HTTP/1.1
+Host: fncs--uat.sandbox.my.site.com
+Referer: https://fncs--uat.sandbox.my.site.com/wims/
+[...]
+```
+
+**HTTP Response**
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+[...]
+
+<script>
+function redirectOnLoad() {
+    if (this.SfdcApp && this.SfdcApp.projectOneNavigator) {
+        SfdcApp.projectOneNavigator.handleRedirect(
+            'https://fncs--uat.sandbox.my.site.com/wims/login?ec=302&startURL=%2Fwims%2Fs%2F'
+        );
+    } else {
+        if (window.location.replace) {
+            window.location.replace(
+                'https://fncs--uat.sandbox.my.site.com/wims/login?ec=302&startURL=%2Fwims%2Fs%2F'
+            );
+        } else {
+            window.location.href =
+                'https://fncs--uat.sandbox.my.site.com/wims/login?ec=302&startURL=%2Fwims%2Fs%2F';
+        }
+    }
+}
+redirectOnLoad();
+</script>
+[...]
+```
+
+### 2. /wims/.well-known/ (Vulnerability 7)
+
+**HTTP Request**
+
+```http
+GET /wims/.well-known/ HTTP/1.1
+Host: fncs--uat.sandbox.my.site.com
+[...]
+```
+
+**HTTP Response**
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: text/html; charset=UTF-8
+[...]
+
+<script>
+function redirectOnLoad() {
+    var escapedHash = '';
+    var url = 'https://fncs--uat.sandbox.my.site.com/wims/login?ec=302&inst=SK&startURL=%2Fwims%2F.well-known%2F';
+
+    if (window.location.hash) {
+        escapedHash = '%23' + window.location.hash.slice(1);
+    }
+
+    if (window.location.replace) {
+        window.location.replace(url + escapedHash);
+    } else {
+        window.location.href = url + escapedHash;
+    }
+}
+redirectOnLoad();
+</script>
+[...]
+```
+
+### 3. /wims/login (Vulnerability 3)
+
+**HTTP Request**
+
+```http
+POST /wims/login HTTP/1.1
+Host: fncs--uat.sandbox.my.site.com
+Content-Type: application/x-www-form-urlencoded
+Referer: https://fncs--uat.sandbox.my.site.com/wims/s/
+
+[...]&startURL=%2Fwims%2Fs%2F&[...]
+```
+
+**HTTP Response**
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Content-Security-Policy: frame-ancestors 'none'; upgrade-insecure-requests
+X-Frame-Options: DENY
+[...]
+
+<script type="text/javascript">
+if (self == top) {
+    document.documentElement.style.visibility = 'visible';
+} else {
+    [...]
+    top.location = self.location;
+    [...]
+}
+</script>
+
+[...]
+
+<form name="login" method="post" id="login_form"
+      [...]
+      action="https://fncs--uat.sandbox.my.site.com/wims/login"
+      target="_top" [...]>
+
+<input type="hidden" id="login_startUrl"
+       name="startURL" value="/wims/s/" />
+
+[...]
+```
+
+### 4. /dataset/login (Vulnerability 1)
+
+**HTTP Request**
+
+```http
+GET /dataset/login?startURL=%2Fdataset%2Fsfsites%2F HTTP/1.1
+Host: fncs--uat.sandbox.my.site.com
+Referer: https://fncs--uat.sandbox.my.site.com/dataset/sfsites/
+[...]
+```
+
+**HTTP Response**
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Content-Security-Policy: frame-ancestors 'none'; upgrade-insecure-requests
+X-Frame-Options: DENY
+[...]
+
+<script type="text/javascript">
+if (self == top) {
+    document.documentElement.style.visibility = 'visible';
+} else {
+    [...]
+    top.location = self.location;
+    [...]
+}
+</script>
+
+[...]
+
+<form name="login" method="post" id="login_form"
+      [...]
+      action="https://fncs--uat.sandbox.my.site.com/dataset/login"
+      target="_top" [...]>
+
+<input type="hidden" id="login_startUrl"
+       name="startURL" value="/dataset/sfsites/" />
+
+[...]
+```
+
+## Supporting References
+
+- [Salesforce: Redirect Users to Secure URLs](https://help.salesforce.com/s/articleView?id=sf.sso_provider_addl_params_redirect.htm&language=en_US&type=5)
+- [OWASP: Clickjacking Defense Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html)
+- [Invicti: Open Redirection (DOM based)](https://www.invicti.com/web-vulnerability-scanner/vulnerabilities/open-redirection-dom-based)
+
+## Draft Validation Note
+
+False Positive is the proposed disposition. The supplied HTTP captures support the description of normal Salesforce behavior but do not independently establish that Invicti's reported external redirect cannot be reproduced. Retain the original evidence and any authorized retest results for the final disposition.
