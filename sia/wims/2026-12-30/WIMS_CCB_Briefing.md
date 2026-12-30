@@ -1,13 +1,9 @@
-# WIMS | CCB Briefing
+# WIMS | Revised CCB Briefing
 
-So, for WIMS, ISD identified a neutral security impact.
+So, for WIMS, based on ISD's review of the proposed change, the available vulnerability scan results, and follow-up discussions with the application team, ISD has identified a neutral security impact.
 
-We reviewed the change request, the release notes, and the vulnerability scan results. This release is primarily organizational naming updates and the addition of an SSE Office field. The application team confirmed that there are no changes to existing access controls.
+This is primarily because the release supports organizational naming updates and adds an SSE Office field without affecting existing user permissions, record visibility, access restrictions, or notification recipients.
 
-*Brief pause*
+ISD recommends conditional approval with one condition, which is to ensure that vulnerabilities are remediated within the permitted remediation timeframes, in accordance with USDA and CISA requirements.
 
-There are outstanding Invicti findings currently under review by ISD, and the SonarQube findings cover the shared Salesforce repository, so their applicability to WIMS hasn't been confirmed.
-
-*Brief pause*
-
-Based on our review, we're recommending conditional approval, with the condition that outstanding vulnerabilities be addressed within applicable remediation requirements.
+**Estimated speaking time:** 35–45 seconds.
