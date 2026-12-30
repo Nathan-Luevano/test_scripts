@@ -1,15 +1,13 @@
-# WIMS | 45–60 Second Briefing
+# WIMS | CCB Briefing
 
-So, for WIMS, this is essentially Part 2 of the Regions to Hubs reorganization that we reviewed previously.
+So, for WIMS, ISD identified a neutral security impact.
 
-The changes are primarily terminology updates, the addition of a new SSE Office field, and the renaming of existing Salesforce roles.
-
-*Brief pause*
-
-From a security perspective, we haven't identified any direct security impacts, and the application team confirmed that these changes will not affect existing permissions, record visibility, or access restrictions.
-
-As far as vulnerabilities go, the eight outstanding Invicti findings are currently under review by ISD. The SonarQube findings encompass all Salesforce applications, so we can't necessarily attribute those directly to WIMS.
+We reviewed the change request, the release notes, and the vulnerability scan results. This release is primarily organizational naming updates and the addition of an SSE Office field. The application team confirmed that there are no changes to existing access controls.
 
 *Brief pause*
 
-So, we're recommending conditional approval, with the standard condition that vulnerabilities be remediated within the permitted remediation timeframes, in accordance with USDA and CISA requirements.
+There are outstanding Invicti findings currently under review by ISD, and the SonarQube findings cover the shared Salesforce repository, so their applicability to WIMS hasn't been confirmed.
+
+*Brief pause*
+
+Based on our review, we're recommending conditional approval, with the condition that outstanding vulnerabilities be addressed within applicable remediation requirements.
