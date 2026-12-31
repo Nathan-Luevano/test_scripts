@@ -1,7 +1,7 @@
-# WIMS | Revised CCB Briefing
+# WIMS | Final CCB Briefing
 
-So, for WIMS, based on ISD's review of the proposed change, the available vulnerability scan results, and follow-up discussions with the application team, ISD has identified a neutral security impact.
+So, for WIMS, based on our review of the CR, including the vulnerability scan results and discussions with the application team, we've identified a neutral security impact.
 
-ISD recommends conditional approval with one condition, which is to ensure vulnerabilities are remediated within the permitted remediation timeframes, in accordance with USDA and CISA requirements.
+We're recommending conditional approval, with one condition: that vulnerabilities be remediated within the required timeframes, in accordance with USDA and CISA requirements.
 
-**Estimated speaking time:** 25–30 seconds.
+**Estimated speaking time:** 20–30 seconds.
